@@ -459,6 +459,25 @@ void CSlotWindow::SetSlotCount(DWORD dwIndex, DWORD dwCount)
 	}
 }
 
+void CSlotWindow::GetValue(DWORD dwIndex, const char* number)
+{
+	TSlot * pSlot;
+	if (!GetSlotPointer(dwIndex, &pSlot))
+		return;
+
+	char szCount[16 + 1];
+	_snprintf(szCount, sizeof(szCount), "+%s", number);
+
+	if (!pSlot->pNumberLine)
+	{
+		CNumberLine * pNumberLine = new UI::CNumberLine(this);
+		pNumberLine->SetHorizontalAlign(CNumberLine::HORIZONTAL_ALIGN_RIGHT);
+		pNumberLine->Show();
+		pSlot->pNumberLine = pNumberLine;
+	}
+	pSlot->pNumberLine->SetNumber(szCount);
+}
+
 void CSlotWindow::SetSlotCountNew(DWORD dwIndex, DWORD dwGrade, DWORD dwCount)
 {
 	TSlot * pSlot;

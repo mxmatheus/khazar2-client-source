@@ -78,6 +78,9 @@ class CPythonSystem : public CSingleton<CPythonSystem>
 			bool			bAlwaysShowName;
 			bool			bShowDamage;
 			bool			bShowSalesText;
+#ifdef ENABLE_FOV_OPTION
+			bool			bExtendedFOV;
+#endif
 		} TConfig;
 
 	public:
@@ -122,6 +125,10 @@ class CPythonSystem : public CSingleton<CPythonSystem>
 		void							SetAlwaysShowNameFlag(int iFlag);
 		void							SetShowDamageFlag(int iFlag);
 		void							SetShowSalesTextFlag(int iFlag);
+#ifdef ENABLE_FOV_OPTION
+		bool							IsExtendedFOV();
+		void							SetExtendedFOV(int iFlag);
+#endif
 
 		// Window
 		void							SaveWindowStatus(int iIndex, int iVisible, int iMinimized, int ix, int iy, int iHeight);

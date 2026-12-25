@@ -1532,4 +1532,14 @@ void initapp()
 #else
 	PyModule_AddIntConstant(poModule, "__BL_RENDER_TARGET__",	0);
 #endif
+#ifdef ENABLE_REFINE_RENEWAL
+	PyModule_AddIntConstant(poModule, "ENABLE_REFINE_RENEWAL",	1);
+#else
+	PyModule_AddIntConstant(poModule, "ENABLE_REFINE_RENEWAL",	0);
+#endif
+#ifdef ENABLE_FOV_OPTION
+	PyModule_AddIntConstant(poModule, "ENABLE_FOV_OPTION",		1);
+#else
+	PyModule_AddIntConstant(poModule, "ENABLE_FOV_OPTION",		0);
+#endif
 }

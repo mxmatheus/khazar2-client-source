@@ -318,6 +318,9 @@ void CPythonSystem::SetDefaultConfig()
 	m_Config.bAlwaysShowName	= DEFAULT_VALUE_ALWAYS_SHOW_NAME;
 	m_Config.bShowDamage		= true;
 	m_Config.bShowSalesText		= true;
+#ifdef ENABLE_FOV_OPTION
+	m_Config.bExtendedFOV		= false;
+#endif
 }
 
 bool CPythonSystem::IsWindowed()
@@ -364,6 +367,18 @@ void CPythonSystem::SetShowSalesTextFlag(int iFlag)
 {
 	m_Config.bShowSalesText = iFlag == 1 ? true : false;
 }
+
+#ifdef ENABLE_FOV_OPTION
+bool CPythonSystem::IsExtendedFOV()
+{
+	return m_Config.bExtendedFOV;
+}
+
+void CPythonSystem::SetExtendedFOV(int iFlag)
+{
+	m_Config.bExtendedFOV = iFlag == 1 ? true : false;
+}
+#endif
 
 bool CPythonSystem::IsAutoTiling()
 {
@@ -462,6 +477,10 @@ bool CPythonSystem::LoadConfig()
 			m_Config.bShowDamage = atoi(value) == 1 ? true : false;
 		else if (!stricmp(command, "SHOW_SALESTEXT"))
 			m_Config.bShowSalesText = atoi(value) == 1 ? true : false;
+#ifdef ENABLE_FOV_OPTION
+		else if (!stricmp(command, "EXTENDED_FOV"))
+			m_Config.bExtendedFOV = atoi(value) == 1 ? true : false;
+#endif
 	}
 
 	if (m_Config.bWindowed)
@@ -548,6 +567,9 @@ bool CPythonSystem::SaveConfig()
 		fprintf(fp, "SHOW_DAMAGE		%d\n", m_Config.bShowDamage);
 	if (m_Config.bShowSalesText == 0)
 		fprintf(fp, "SHOW_SALESTEXT		%d\n", m_Config.bShowSalesText);
+#ifdef ENABLE_FOV_OPTION
+	fprintf(fp, "EXTENDED_FOV		%d\n", m_Config.bExtendedFOV);
+#endif
 
 	fprintf(fp, "USE_DEFAULT_IME		%d\n", m_Config.bUseDefaultIME);
 	fprintf(fp, "SOFTWARE_TILING		%d\n", m_Config.bSoftwareTiling);

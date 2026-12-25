@@ -32,6 +32,24 @@ PyObject * wndMgrSetMouseHandler(PyObject * poSelf, PyObject * poArgs)
 	return Py_BuildNone();
 }
 
+PyObject * wndMgrGetValue(PyObject * poSelf, PyObject * poArgs)
+{
+	UI::CWindow * pWin;
+	if (!PyTuple_GetWindow(poArgs, 0, &pWin))
+		return Py_BuildException();
+	int slot = 0;
+	if (!PyTuple_GetInteger(poArgs, 1, &slot))
+		return Py_BuildException();
+	char * szNumber = nullptr;
+	if (!PyTuple_GetString(poArgs, 2, &szNumber))
+		return Py_BuildException();
+
+	UI::CSlotWindow * pSlotWin = dynamic_cast<UI::CSlotWindow *>(pWin);
+	if (pSlotWin && szNumber)
+		pSlotWin->GetValue(static_cast<DWORD>(slot), szNumber);
+	return Py_BuildNone();
+}
+
 /////////////////////////////////////////////////////////////////////////////////////////////////
 ///// Register /////
 // Window
@@ -2491,6 +2509,7 @@ void initwndMgr()
 	{
 		// WindowManager
 		{ "SetMouseHandler",			wndMgrSetMouseHandler,				METH_VARARGS },
+		{ "GetValue",					wndMgrGetValue,						METH_VARARGS },
 		{ "SetScreenSize",				wndMgrSetScreenSize,				METH_VARARGS },
 		{ "GetScreenWidth",				wndMgrGetScreenWidth,				METH_VARARGS },
 		{ "GetScreenHeight",			wndMgrGetScreenHeight,				METH_VARARGS },

@@ -1,4 +1,5 @@
 #pragma once
+#define CAMERA_PERSPECTIVE 30.0f
 #if defined(__BL_RENDER_TARGET__)
 #include "../EterLib/RenderTargetManager.h"
 #include "PythonIllustratedManager.h"

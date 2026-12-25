@@ -372,6 +372,22 @@ PyObject * systemSetShadowLevel(PyObject * poSelf, PyObject * poArgs)
 	return Py_BuildNone();
 }
 
+#ifdef ENABLE_FOV_OPTION
+PyObject * systemSetExtendedFOV(PyObject * poSelf, PyObject * poArgs)
+{
+	int iFlag;
+	if (!PyTuple_GetInteger(poArgs, 0, &iFlag))
+		return Py_BuildException();
+	CPythonSystem::Instance().SetExtendedFOV(iFlag);
+	return Py_BuildNone();
+}
+
+PyObject * systemIsExtendedFOV(PyObject * poSelf, PyObject * poArgs)
+{
+	return Py_BuildValue("i", CPythonSystem::Instance().IsExtendedFOV());
+}
+#endif
+
 // MR-14: Fog update by Alaric
 PyObject * systemGetFogLevel(PyObject * poSelf, PyObject * poArgs)
 {
@@ -444,6 +460,10 @@ void initsystem()
 
 		{ "SetShowSalesTextFlag",		systemSetShowSalesTextFlag,		METH_VARARGS },
 		{ "IsShowSalesText",			systemIsShowSalesText,			METH_VARARGS },
+#ifdef ENABLE_FOV_OPTION
+		{ "SetExtendedFOV",				systemSetExtendedFOV,			METH_VARARGS },
+		{ "IsExtendedFOV",				systemIsExtendedFOV,			METH_VARARGS },
+#endif
 
 		{ "GetShadowLevel",				systemGetShadowLevel,			METH_VARARGS },
 		{ "SetShadowLevel",				systemSetShadowLevel,			METH_VARARGS },

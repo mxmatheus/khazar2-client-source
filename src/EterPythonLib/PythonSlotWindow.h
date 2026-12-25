@@ -110,6 +110,7 @@ namespace UI
 			void ClearSlot(DWORD dwIndex);
 			void SetSlot(DWORD dwIndex, DWORD dwVirtualNumber, BYTE byWidth, BYTE byHeight, CGraphicImage * pImage, D3DXCOLOR& diffuseColor);
 			void SetSlotCount(DWORD dwIndex, DWORD dwCount);
+			void GetValue(DWORD dwIndex, const char* number);
 			void SetSlotCountNew(DWORD dwIndex, DWORD dwGrade, DWORD dwCount);
 			void SetSlotCoolTime(DWORD dwIndex, float fCoolTime, float fElapsedTime = 0.0f);
 			void StoreSlotCoolTime(DWORD dwKey, DWORD dwSlotIndex, float fCoolTime, float fElapsedTime = .0f);
