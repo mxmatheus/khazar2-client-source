@@ -1777,6 +1777,11 @@ typedef struct packet_ground_add_item
     uint32_t       dwVID;
     uint32_t       dwVnum;
     uint32_t       dwSkillVnum;
+#ifdef ENABLE_EXTENDED_ITEMNAME_ON_GROUND
+    uint32_t       dwCount;
+    int32_t        alSockets[ITEM_SOCKET_SLOT_MAX_NUM];
+    TPlayerItemAttribute aAttrs[ITEM_ATTRIBUTE_SLOT_MAX_NUM];
+#endif
 } TPacketGCItemGroundAdd;
 
 typedef struct packet_ground_del_item

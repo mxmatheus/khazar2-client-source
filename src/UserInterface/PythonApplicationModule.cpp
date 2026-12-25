@@ -1558,4 +1558,24 @@ void initapp()
 #else
 	PyModule_AddIntConstant(poModule, "ENABLE_DAMAGE_PRINT_IMPROVE",	0);
 #endif
+#ifdef ENABLE_EXTENDED_ITEMNAME_ON_GROUND
+	PyModule_AddIntConstant(poModule, "ENABLE_EXTENDED_ITEMNAME_ON_GROUND",	1);
+#else
+	PyModule_AddIntConstant(poModule, "ENABLE_EXTENDED_ITEMNAME_ON_GROUND",	0);
+#endif
+#ifdef ENABLE_ANTI_EXP
+	PyModule_AddIntConstant(poModule, "ENABLE_ANTI_EXP",	1);
+#else
+	PyModule_AddIntConstant(poModule, "ENABLE_ANTI_EXP",	0);
+#endif
+#ifdef AUTO_SHOUT
+	PyModule_AddIntConstant(poModule, "AUTO_SHOUT",	1);
+#else
+	PyModule_AddIntConstant(poModule, "AUTO_SHOUT",	0);
+#endif
+#ifdef ENABLE_STATUS_UP_RENEWAL
+	PyModule_AddIntConstant(poModule, "ENABLE_STATUS_UP_RENEWAL",	1);
+#else
+	PyModule_AddIntConstant(poModule, "ENABLE_STATUS_UP_RENEWAL",	0);
+#endif
 }

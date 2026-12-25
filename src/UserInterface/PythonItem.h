@@ -96,7 +96,11 @@ class CPythonItem : public CSingleton<CPythonItem>
 		void	Render();
 		void	Update(const POINT& c_rkPtMouse);
 
+#ifdef ENABLE_EXTENDED_ITEMNAME_ON_GROUND
+		void	CreateItem(DWORD dwVirtualID, DWORD dwVirtualNumber, float x, float y, float z, bool bDrop=true, DWORD dwSkillVnum=0, DWORD dwCount=1, const int32_t* alSockets=nullptr, const TPlayerItemAttribute* aAttrs=nullptr);
+#else
 		void	CreateItem(DWORD dwVirtualID, DWORD dwVirtualNumber, float x, float y, float z, bool bDrop=true, DWORD dwSkillVnum=0);
+#endif
 		void	DeleteItem(DWORD dwVirtualID);		
 		void	SetOwnership(DWORD dwVID, const char * c_pszName);
 		bool	GetOwnership(DWORD dwVID, const char ** c_pszName);

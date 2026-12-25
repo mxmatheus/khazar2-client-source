@@ -7,6 +7,9 @@
 #include "pythonitem.h"
 #include "PythonTextTail.h"
 #include "PythonSkill.h"
+#ifdef ENABLE_EXTENDED_ITEMNAME_ON_GROUND
+#include "PythonNonPlayer.h"
+#endif
 
 const float c_fDropStartHeight = 100.0f;
 const float c_fDropTime = 0.5f;
@@ -288,7 +291,11 @@ DWORD	CPythonItem::__GetUseSoundType(const CItemData& c_rkItemData)
 	return USESOUND_DEFAULT;
 }
 
+#ifdef ENABLE_EXTENDED_ITEMNAME_ON_GROUND
+void CPythonItem::CreateItem(DWORD dwVirtualID, DWORD dwVirtualNumber, float x, float y, float z, bool bDrop, DWORD dwSkillVnum, DWORD dwCount, const int32_t* alSockets, const TPlayerItemAttribute* aAttrs)
+#else
 void CPythonItem::CreateItem(DWORD dwVirtualID, DWORD dwVirtualNumber, float x, float y, float z, bool bDrop, DWORD dwSkillVnum)
+#endif
 {
 	//CItemManager& rkItemMgr=CItemManager::Instance();
 
@@ -480,9 +487,43 @@ void CPythonItem::CreateItem(DWORD dwVirtualID, DWORD dwVirtualNumber, float x, 
 		if (CPythonSkill::Instance().GetSkillData(dwSkillVnum, &skill) && !skill->strName.empty())
 			itemName = skill->strName + " " + itemName;
 	}
+#ifdef ENABLE_EXTENDED_ITEMNAME_ON_GROUND
+	else if (pItemData->GetType() == CItemData::ITEM_TYPE_POLYMORPH && alSockets && alSockets[0] != 0)
+	{
+		const char* c_szMobName = nullptr;
+		if (CPythonNonPlayer::Instance().GetName(alSockets[0], &c_szMobName) && c_szMobName)
+			itemName = std::string(c_szMobName) + " " + itemName;
+	}
+	else if ((pItemData->GetType() == CItemData::ITEM_TYPE_SKILLBOOK || pItemData->GetType() == CItemData::ITEM_TYPE_SKILLFORGET) &&
+		alSockets && (dwVirtualNumber == 50300 || dwVirtualNumber == 70037) && alSockets[0] != 0)
+	{
+		CPythonSkill::TSkillData* skill = nullptr;
+		if (CPythonSkill::Instance().GetSkillData(alSockets[0], &skill) && !skill->strName.empty())
+			itemName = skill->strName + " " + itemName;
+	}
+
+	if (dwCount > 1)
+		itemName += " x" + std::to_string(dwCount);
+
+	bool bHasAttr = false;
+	if (aAttrs)
+	{
+		for (size_t i = 0; i < ITEM_ATTRIBUTE_SLOT_MAX_NUM; ++i)
+		{
+			if (aAttrs[i].bType != 0 && aAttrs[i].sValue != 0)
+			{
+				bHasAttr = true;
+				break;
+			}
+		}
+	}
 
 	CPythonTextTail::Instance().RegisterItemTextTail(
+		dwVirtualID, itemName.c_str(), &pGroundItemInstance->ThingInstance, bHasAttr);
+#else
+	CPythonTextTail::Instance().RegisterItemTextTail(
 		dwVirtualID, itemName.c_str(), &pGroundItemInstance->ThingInstance);
+#endif
 }
 
 void CPythonItem::SetOwnership(DWORD dwVID, const char * c_pszName)
