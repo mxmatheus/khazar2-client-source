@@ -39,6 +39,16 @@ int GetTextTag(const wchar_t * src, int maxLen, int & tagLen, std::wstring & ext
         tagLen = 2;
         return TEXT_TAG_HYPERLINK_END;
     }
+    else if (*cur == L'E') // emoji start |Epath|e
+    {
+        tagLen = 2;
+        return TEXT_TAG_EMOJI_START;
+    }
+    else if (*cur == L'e') // emoji end |e
+    {
+        tagLen = 2;
+        return TEXT_TAG_EMOJI_END;
+    }
 
     return TEXT_TAG_PLAIN;
 }

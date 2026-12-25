@@ -50,12 +50,23 @@ void CPythonPlayer::PickCloseItem()
 	TPixelPosition kPPosMain;
 	pkInstMain->NEW_GetPixelPosition(&kPPosMain);
 
+#ifdef ENABLE_INSTANT_PICKUP_SYSTEM
+	std::vector<DWORD> itemVidList;
+	CPythonItem& rkItem = CPythonItem::Instance();
+	if (!rkItem.GetCloseItemVector(pkInstMain->GetNameString(), kPPosMain, itemVidList))
+		return;
+	if (itemVidList.empty())
+		return;
+	for (size_t i = 0; i < itemVidList.size(); ++i)
+		SendClickItemPacket(itemVidList[i]);
+#else
 	DWORD dwItemID;
 	CPythonItem& rkItem=CPythonItem::Instance();
 	if (!rkItem.GetCloseItem(kPPosMain, &dwItemID, __GetPickableDistance()))
 		return;
 
 	SendClickItemPacket(dwItemID);
+#endif
 }
 
 bool CPythonPlayer::__IsTarget()

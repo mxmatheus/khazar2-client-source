@@ -186,39 +186,15 @@ UINT CInstanceBase::SHORSE::GetLevel()
 
 bool CInstanceBase::SHORSE::IsNewMount()
 {
-	if (!m_pkActor)
-		return false;
-	DWORD mount = m_pkActor->GetRace();
-
-	if ((20205 <= mount &&  20208 >= mount) ||
-		(20214 == mount) || (20217 == mount)			// 난폭한 전갑순순록, 난폭한 전갑암순록
-		)
-		return true;
-
-	// 고급 탈것
-	if ((20209 <= mount &&  20212 >= mount) || 
-		(20215 == mount) || (20218 == mount) ||			// 용맹한 전갑순순록, 용맹한 전갑암순록
-		(20220 == mount)
-		)
-		return true;
-
 	return false;
 }
 bool CInstanceBase::SHORSE::CanUseSkill()
 {
-	// 마상스킬은 말의 레벨이 3 이상이어야만 함.
-	if (IsMounting())
-		return 2 < GetLevel();
-
 	return true;
 }
 
 bool CInstanceBase::SHORSE::CanAttack()
 {
-	if (IsMounting())
-		if (GetLevel()<=1)
-			return false;
-
 	return true;
 }
 			

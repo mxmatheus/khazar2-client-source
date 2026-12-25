@@ -503,6 +503,12 @@ class CPythonNetworkStream : public CNetworkStream, public CSingleton<CPythonNet
 		bool SendTargetInfoPacket(DWORD dwVID);
 	protected:
 #endif
+#ifdef ENABLE_SHOW_CHEST_DROP
+		bool RecvChestDropInfo();
+	public:
+		bool SendChestDropInfo(DWORD dwChestVnum, TItemPos pos);
+	protected:
+#endif
 		bool RecvViewEquipPacket();
 		bool RecvDamageInfoPacket();
 

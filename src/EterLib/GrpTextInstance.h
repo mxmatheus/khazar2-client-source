@@ -3,6 +3,7 @@
 
 #include "Pool.h"
 #include "GrpText.h"
+#include "GrpImageInstance.h"
 
 class CGraphicTextInstance
 {
@@ -108,6 +109,14 @@ class CGraphicTextInstance
 			SHyperlink() : sx(0), ex(0) { }
 		};
 
+		struct SEmoji
+		{
+			short x;
+			CGraphicImageInstance* pInstance;
+
+			SEmoji() : x(0), pInstance(nullptr) { }
+		};
+
 	protected:
 		DWORD m_dwTextColor;
 		DWORD m_dwOutLineColor;
@@ -148,6 +157,7 @@ class CGraphicTextInstance
 		std::vector<float> m_kernVector;
 		std::vector<DWORD> m_dwColorInfoVector;
 		std::vector<SHyperlink> m_hyperlinkVector;
+		std::vector<SEmoji> m_emojiVector;
 		std::vector<int> m_logicalToVisualPos; // Maps logical cursor pos (UTF-16 with tags) to visual pos (rendered chars)
 		std::vector<int> m_visualToLogicalPos; // Reverse mapping: visual pos -> logical pos
 		ETextDirection m_direction = ETextDirection::Auto; // Will be overwritten by __Initialize()

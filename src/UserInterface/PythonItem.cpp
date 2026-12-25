@@ -543,6 +543,27 @@ void CPythonItem::DeleteItem(DWORD dwVirtualID)
 }
 
 
+#ifdef ENABLE_INSTANT_PICKUP_SYSTEM
+bool CPythonItem::GetCloseItemVector(const std::string& myName, const TPixelPosition& c_rPixelPosition, std::vector<DWORD>& itemVidList)
+{
+	const float maxDistSq = 1000.0f * 1000.0f;
+	for (auto& kv : m_GroundItemInstanceMap)
+	{
+		TGroundItemInstance* pInstance = kv.second;
+		if (!pInstance)
+			continue;
+
+		const float dx = c_rPixelPosition.x - pInstance->v3EndPosition.x;
+		const float dy = c_rPixelPosition.y - (-pInstance->v3EndPosition.y);
+		const float distSq = dx * dx + dy * dy;
+
+		if (distSq < maxDistSq && (pInstance->stOwnership.empty() || pInstance->stOwnership == myName))
+			itemVidList.push_back(kv.first);
+	}
+	return true;
+}
+#endif
+
 bool CPythonItem::GetCloseMoney(const TPixelPosition & c_rPixelPosition, DWORD * pdwItemID, DWORD dwDistance)
 {
 	DWORD dwCloseItemID = 0;

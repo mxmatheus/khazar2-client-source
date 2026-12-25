@@ -107,6 +107,9 @@ class CPythonItem : public CSingleton<CPythonItem>
 
 		bool	GetCloseItem(const TPixelPosition & c_rPixelPosition, DWORD* pdwItemID, DWORD dwDistance=300);
 		bool	GetCloseMoney(const TPixelPosition & c_rPixelPosition, DWORD* dwItemID, DWORD dwDistance=300);
+#ifdef ENABLE_INSTANT_PICKUP_SYSTEM
+		bool	GetCloseItemVector(const std::string& myName, const TPixelPosition& c_rPixelPosition, std::vector<DWORD>& itemVidList);
+#endif
 
 		DWORD	GetVirtualNumberOfGroundItem(DWORD dwVID);
 

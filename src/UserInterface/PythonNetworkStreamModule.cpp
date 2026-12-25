@@ -1642,6 +1642,28 @@ PyObject* netRequestTargetInfo(PyObject* poSelf, PyObject* poArgs)
 }
 #endif
 
+#ifdef ENABLE_SHOW_CHEST_DROP
+PyObject* netSendChestDropInfo(PyObject* poSelf, PyObject* poArgs)
+{
+	int vnum = 0;
+	int win = 0;
+	int cell = 0;
+	if (!PyTuple_GetInteger(poArgs, 0, &vnum))
+		return Py_BadArgument();
+	if (!PyTuple_GetInteger(poArgs, 1, &win))
+		return Py_BadArgument();
+	if (!PyTuple_GetInteger(poArgs, 2, &cell))
+		return Py_BadArgument();
+
+	TItemPos pos;
+	pos.window_type = static_cast<BYTE>(win);
+	pos.cell = static_cast<WORD>(cell);
+
+	CPythonNetworkStream::Instance().SendChestDropInfo(static_cast<DWORD>(vnum), pos);
+	return Py_BuildNone();
+}
+#endif
+
 void initnet()
 {
 	static PyMethodDef s_methods[] =
@@ -1802,6 +1824,9 @@ void initnet()
 		{ "RegisterErrorLog",						netRegisterErrorLog,						METH_VARARGS },
 #ifdef ENABLE_SEND_TARGET_INFO
 		{ "RequestTargetInfo",						netRequestTargetInfo,						METH_VARARGS },
+#endif
+#ifdef ENABLE_SHOW_CHEST_DROP
+		{ "SendChestDropInfo",						netSendChestDropInfo,						METH_VARARGS },
 #endif
 
 		{ NULL,										NULL,										NULL },

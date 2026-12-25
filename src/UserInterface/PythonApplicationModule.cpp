@@ -1473,6 +1473,12 @@ void initapp()
 	PyModule_AddIntConstant(poModule, "ENABLE_SEND_TARGET_INFO",	0);
 #endif
 
+#ifdef ENABLE_SHOW_CHEST_DROP
+	PyModule_AddIntConstant(poModule, "ENABLE_CHEST_INFO_SYSTEM",	1);
+#else
+	PyModule_AddIntConstant(poModule, "ENABLE_CHEST_INFO_SYSTEM",	0);
+#endif
+
 #ifdef ENABLE_ENERGY_SYSTEM
 	PyModule_AddIntConstant(poModule, "ENABLE_ENERGY_SYSTEM",	1);
 #else

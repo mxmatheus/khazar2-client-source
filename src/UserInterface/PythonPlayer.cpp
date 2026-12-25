@@ -1212,6 +1212,7 @@ void CPythonPlayer::SendClickItemPacket(DWORD dwIID)
 	if (IsObserverMode())
 		return;
 
+#ifndef ENABLE_NO_PICKUP_LIMIT
 	static DWORD s_dwNextTCPTime = 0;
 
 	DWORD dwCurTime=ELTimer_GetMSec();
@@ -1219,6 +1220,9 @@ void CPythonPlayer::SendClickItemPacket(DWORD dwIID)
 	if (dwCurTime >= s_dwNextTCPTime)
 	{
 		s_dwNextTCPTime=dwCurTime + 500;
+#else
+	{
+#endif
 
 		const char * c_szOwnerName;
 		if (!CPythonItem::Instance().GetOwnership(dwIID, &c_szOwnerName))

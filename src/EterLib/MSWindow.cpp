@@ -3,6 +3,40 @@
 
 #include <windowsx.h>
 #include <utf8.h>
+#include <dwmapi.h>
+#pragma comment(lib, "dwmapi.lib")
+
+#ifndef DWMWA_USE_IMMERSIVE_DARK_MODE
+#define DWMWA_USE_IMMERSIVE_DARK_MODE 20
+#endif
+#ifndef DWMWA_USE_IMMERSIVE_DARK_MODE_OLD
+#define DWMWA_USE_IMMERSIVE_DARK_MODE_OLD 19
+#endif
+
+static bool IsWindowsDarkModeEnabled()
+{
+	DWORD value = 1;
+	DWORD size = sizeof(value);
+	LONG result = RegGetValueA(
+		HKEY_CURRENT_USER,
+		"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+		"AppsUseLightTheme",
+		RRF_RT_REG_DWORD,
+		NULL,
+		&value,
+		&size
+	);
+	return (result == ERROR_SUCCESS) && (value == 0);
+}
+
+static void ApplyWindowTitleBarTheme(HWND hWnd)
+{
+	if (!hWnd)
+		return;
+	BOOL dark = IsWindowsDarkModeEnabled() ? TRUE : FALSE;
+	if (FAILED(DwmSetWindowAttribute(hWnd, DWMWA_USE_IMMERSIVE_DARK_MODE, &dark, sizeof(dark))))
+		DwmSetWindowAttribute(hWnd, DWMWA_USE_IMMERSIVE_DARK_MODE_OLD, &dark, sizeof(dark));
+}
 
 CMSWindow::TWindowClassSet CMSWindow::ms_stWCSet;
 HINSTANCE CMSWindow::ms_hInstance = NULL;
@@ -21,10 +55,17 @@ LRESULT CMSWindow::WindowProcedure(HWND hWnd, UINT uiMsg, WPARAM wParam, LPARAM 
 {
 	switch (uiMsg)
 	{
+		case WM_CREATE:
+			ApplyWindowTitleBarTheme(hWnd);
+			break;
 		case WM_SIZE:
 			OnSize(wParam, lParam);
+			ApplyWindowTitleBarTheme(hWnd);
 			break;
-
+		case WM_SETTINGCHANGE:
+			if (lParam && !lstrcmpiA((LPCSTR)lParam, "ImmersiveColorSet"))
+				ApplyWindowTitleBarTheme(hWnd);
+			break;
 		case WM_ACTIVATEAPP:
 			m_isActive = (wParam == WA_ACTIVE) || (wParam == WA_CLICKACTIVE);
 			break;
@@ -87,6 +128,7 @@ bool CMSWindow::Create(const char* c_szName, int brush, DWORD cs, DWORD ws, HICO
 	if (!m_hWnd)
 		return false;
 
+	ApplyWindowTitleBarTheme(m_hWnd);
 	SetWindowLongPtrW(m_hWnd, GWLP_USERDATA, (LONG_PTR)this);
 	return true;
 }

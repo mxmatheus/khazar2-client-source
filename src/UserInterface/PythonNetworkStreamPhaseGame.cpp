@@ -2556,6 +2556,54 @@ bool CPythonNetworkStream::RecvTargetInfoPacket()
 }
 #endif
 
+#ifdef ENABLE_SHOW_CHEST_DROP
+bool CPythonNetworkStream::SendChestDropInfo(DWORD dwChestVnum, TItemPos pos)
+{
+	TPacketCGChestDropInfo packet;
+	packet.header = CG::CHEST_DROP_INFO;
+	packet.length = sizeof(packet);
+	packet.dwChestVnum = dwChestVnum;
+	packet.pos = pos;
+
+	return Send(sizeof(packet), &packet);
+}
+
+bool CPythonNetworkStream::RecvChestDropInfo()
+{
+	TPacketGCChestDropInfo packet;
+	if (!Recv(sizeof(packet), &packet))
+		return false;
+
+	if (packet.length < sizeof(packet))
+		return false;
+
+	UINT remain = packet.length - sizeof(packet);
+	while (remain >= sizeof(TChestDropInfoTable))
+	{
+		TChestDropInfoTable kTab;
+		if (!Recv(sizeof(kTab), &kTab))
+			return false;
+
+		remain -= sizeof(kTab);
+		PyCallClassMemberFunc(
+			m_apoPhaseWnd[PHASE_WINDOW_GAME],
+			"BINARY_AddChestDropInfo",
+			Py_BuildValue("(iiiiiii)", packet.dwChestVnum, packet.pos.window_type, packet.pos.cell, kTab.bPageIndex, kTab.bSlotIndex, kTab.dwItemVnum, kTab.bItemCount)
+		);
+	}
+
+	if (remain > 0)
+	{
+		std::vector<char> dummy(remain);
+		if (!Recv(remain, dummy.data()))
+			return false;
+	}
+
+	PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "BINARY_RefreshChestDropInfo", Py_BuildValue("(i)", packet.dwChestVnum));
+	return true;
+}
+#endif
+
 bool CPythonNetworkStream::SendSyncPositionElementPacket(DWORD dwVictimVID, DWORD dwVictimX, DWORD dwVictimY)
 {
 	TPacketCGSyncPositionElement kSyncPos;

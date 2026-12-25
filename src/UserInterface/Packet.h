@@ -126,6 +126,9 @@ namespace CG
 #ifdef ENABLE_SEND_TARGET_INFO
     constexpr uint16_t TARGET_INFO        = 0x0A03;
 #endif
+#ifdef ENABLE_SHOW_CHEST_DROP
+    constexpr uint16_t CHEST_DROP_INFO    = 0x0A04;
+#endif
     constexpr uint16_t CHARACTER_POSITION = 0x0A60;
 
     // World
@@ -258,6 +261,9 @@ namespace GC
     constexpr uint16_t TARGET_CREATE_NEW  = 0x0A13;
 #ifdef ENABLE_SEND_TARGET_INFO
     constexpr uint16_t TARGET_INFO        = 0x0A14;
+#endif
+#ifdef ENABLE_SHOW_CHEST_DROP
+    constexpr uint16_t CHEST_DROP_INFO    = 0x0A15;
 #endif
     constexpr uint16_t AFFECT_ADD         = 0x0A20;
     constexpr uint16_t AFFECT_REMOVE      = 0x0A21;
@@ -1908,6 +1914,32 @@ typedef struct SPacketCGTargetInfo
     uint16_t       length;
     uint32_t       dwVID;
 } TPacketCGTargetInfo;
+#endif
+
+#ifdef ENABLE_SHOW_CHEST_DROP
+typedef struct SPacketCGChestDropInfo
+{
+    uint16_t       header;
+    uint16_t       length;
+    uint32_t       dwChestVnum;
+    TItemPos       pos;
+} TPacketCGChestDropInfo;
+
+typedef struct SChestDropInfoTable
+{
+    uint8_t        bPageIndex;
+    uint16_t       bSlotIndex;
+    uint32_t       dwItemVnum;
+    uint8_t        bItemCount;
+} TChestDropInfoTable;
+
+typedef struct SPacketGCChestDropInfo
+{
+    uint16_t       header;
+    uint16_t       length;
+    uint32_t       dwChestVnum;
+    TItemPos       pos;
+} TPacketGCChestDropInfo;
 #endif
 
 typedef struct packet_damage_info

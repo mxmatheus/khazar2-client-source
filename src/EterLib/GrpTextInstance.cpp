@@ -1,5 +1,6 @@
 #include "StdAfx.h"
 #include "GrpTextInstance.h"
+#include "ResourceManager.h"
 #include "StateManager.h"
 #include "IME.h"
 #include "TextTag.h"
@@ -107,6 +108,15 @@ void CGraphicTextInstance::Update()
 			m_kernVector.clear();
 			m_dwColorInfoVector.clear();
 			m_hyperlinkVector.clear();
+			for (auto& rEmo : m_emojiVector)
+			{
+				if (rEmo.pInstance)
+				{
+					CGraphicImageInstance::Delete(rEmo.pInstance);
+					rEmo.pInstance = nullptr;
+				}
+			}
+			m_emojiVector.clear();
 			m_textWidth = 0;
 			m_textHeight = spaceHeight; // Use space height instead of 0 for cursor rendering
 			m_computedRTL = IsRTL(); // Use global RTL setting
@@ -130,6 +140,15 @@ void CGraphicTextInstance::Update()
 	m_kernVector.clear();
 	m_dwColorInfoVector.clear();
 	m_hyperlinkVector.clear();
+	for (auto& rEmo : m_emojiVector)
+	{
+		if (rEmo.pInstance)
+		{
+			CGraphicImageInstance::Delete(rEmo.pInstance);
+			rEmo.pInstance = nullptr;
+		}
+	}
+	m_emojiVector.clear();
 
 	m_textWidth = 0;
 	m_textHeight = spaceHeight;
@@ -259,6 +278,8 @@ void CGraphicTextInstance::Update()
 		DWORD currentColor = dwColor;
 		int hyperlinkStep = 0; // 0=normal, 1=collecting metadata, 2=visible hyperlink
 		std::wstring hyperlinkMetadata;
+		int emojiStep = 0;
+		std::wstring emojiBuffer;
 
 		static std::vector<wchar_t> s_currentSegment;
 		s_currentSegment.clear();
@@ -464,9 +485,58 @@ void CGraphicTextInstance::Update()
 				}
 				i += tagLen;
 			}
+			else if (tagType == TEXT_TAG_EMOJI_START)
+			{
+				currentHyperlink.ex += FlushSegment(currentColor);
+				emojiStep = 1;
+				emojiBuffer.clear();
+				i += tagLen;
+			}
+			else if (tagType == TEXT_TAG_EMOJI_END)
+			{
+				if (emojiStep == 1 && !emojiBuffer.empty())
+				{
+					std::string relPath;
+					relPath.reserve(emojiBuffer.size());
+					for (wchar_t ch : emojiBuffer)
+						relPath.push_back(static_cast<char>(ch));
+
+					char szPath[256];
+					_snprintf_s(szPath, sizeof(szPath), _TRUNCATE, "icon/%s.tga", relPath.c_str());
+					if (CResourceManager::Instance().IsFileExist(szPath))
+					{
+						auto* pImage = static_cast<CGraphicImage*>(CResourceManager::Instance().GetResourcePointer(szPath));
+						if (pImage)
+						{
+							SEmoji kEmoji;
+							kEmoji.x = static_cast<short>(currentHyperlink.ex);
+							kEmoji.pInstance = CGraphicImageInstance::New();
+							kEmoji.pInstance->SetImagePointer(pImage);
+							m_emojiVector.push_back(kEmoji);
+
+							const int imgW = pImage->GetWidth();
+							int padW = 0;
+							while (padW < imgW)
+							{
+								const int adv = __DrawCharacter(pFontTexture, L' ', currentColor, 0);
+								if (adv <= 0) break;
+								padW += adv;
+							}
+							currentHyperlink.ex += padW;
+						}
+					}
+				}
+				emojiStep = 0;
+				emojiBuffer.clear();
+				i += tagLen;
+			}
 			else // TEXT_TAG_PLAIN or TEXT_TAG_TAG
 			{
-				if (hyperlinkStep == 1)
+				if (emojiStep == 1)
+				{
+					emojiBuffer.push_back(wTextBuf[i]);
+				}
+				else if (hyperlinkStep == 1)
 				{
 					// Collecting hyperlink metadata (hidden)
 					hyperlinkMetadata.push_back(wTextBuf[i]);
@@ -1053,6 +1123,18 @@ void CGraphicTextInstance::Render(RECT * pClipRect)
 	STATEMANAGER.SetRenderState(D3DRS_FOGENABLE, dwFogEnable);
 	STATEMANAGER.SetRenderState(D3DRS_LIGHTING, dwLighting);
 
+	if (!m_emojiVector.empty())
+	{
+		for (auto& rEmo : m_emojiVector)
+		{
+			if (rEmo.pInstance)
+			{
+				rEmo.pInstance->SetPosition(m_v3Position.x + rEmo.x, m_v3Position.y + 7.0f - (rEmo.pInstance->GetHeight() * 0.5f));
+				rEmo.pInstance->Render();
+			}
+		}
+	}
+
 	if (m_hyperlinkVector.size() != 0)
 	{
 		// FOR_ARABIC_ALIGN: RTL text is drawn with offset (m_v3Position.x - m_textWidth)
@@ -1396,6 +1478,15 @@ void CGraphicTextInstance::Destroy()
 	m_kernVector.clear();
 	m_dwColorInfoVector.clear();
 	m_hyperlinkVector.clear();
+	for (auto& rEmo : m_emojiVector)
+	{
+		if (rEmo.pInstance)
+		{
+			CGraphicImageInstance::Delete(rEmo.pInstance);
+			rEmo.pInstance = nullptr;
+		}
+	}
+	m_emojiVector.clear();
 	m_logicalToVisualPos.clear();
 	m_visualToLogicalPos.clear();
 
