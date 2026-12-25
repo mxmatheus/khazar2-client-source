@@ -65,3 +65,6 @@ void initquest();
 void initsafebox();
 void initguild();
 void initMessenger();
+#if defined(__BL_RENDER_TARGET__)
+void initRenderTarget();
+#endif

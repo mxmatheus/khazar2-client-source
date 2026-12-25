@@ -4,6 +4,7 @@
 #include "PythonIllustratedManager.h"
 #include "PythonMyShopDecoManager.h"
 #include "PythonYutnoriManager.h"
+#include "PythonItemPreviewManager.h"
 #endif
 
 #include "eterLib/MSApplication.h"
@@ -374,6 +375,7 @@ class CPythonApplication : public CMSApplication, public CInputKeyboard, public 
 		CPythonIllustratedManager	m_pyIllustratedManager;
 		CPythonMyShopDecoManager	m_pyMyShopDecoManager;
 		CPythonYutnoriManager		m_pyYutnoriManager;
+		CPythonItemPreviewManager	m_pyItemPreviewManager;
 #endif
 
 

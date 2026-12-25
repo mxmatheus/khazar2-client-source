@@ -167,6 +167,7 @@ void CPythonApplication::RenderGame()
 #if defined(__BL_RENDER_TARGET__)
 	CPythonIllustratedManager::Instance().RenderBackground();
 	CPythonMyShopDecoManager::Instance().RenderBackground();
+	CPythonItemPreviewManager::Instance().RenderBackground();
 #endif
 	float fAspect = m_kWndMgr.GetAspect();
 	float fFarClip = m_pyBackground.GetFarClip();
@@ -180,6 +181,7 @@ void CPythonApplication::RenderGame()
 	CPythonIllustratedManager::Instance().DeformModel();
 	CPythonMyShopDecoManager::Instance().DeformModel();
 	CPythonYutnoriManager::Instance().DeformModel();
+	CPythonItemPreviewManager::Instance().DeformModel();
 #endif
 
 	m_pyBackground.RenderCharacterShadowToTexture();
@@ -207,6 +209,7 @@ void CPythonApplication::RenderGame()
 	CPythonIllustratedManager::Instance().RenderModel();
 	CPythonMyShopDecoManager::Instance().RenderModel();
 	CPythonYutnoriManager::Instance().RenderModel();
+	CPythonItemPreviewManager::Instance().RenderModel();
 #endif
 	m_kChrMgr.Render();
 
@@ -369,6 +372,7 @@ bool CPythonApplication::Process()
 	CPythonIllustratedManager::Instance().UpdateModel();
 	CPythonMyShopDecoManager::Instance().UpdateModel();
 	CPythonYutnoriManager::Instance().UpdateModel();
+	CPythonItemPreviewManager::Instance().UpdateModel();
 #endif
 
 #ifdef __PERFORMANCE_CHECK__		
@@ -985,6 +989,9 @@ bool CPythonApplication::Create(PyObject * poSelf, const char * c_szName, int wi
 
 		if (!CRenderTargetManager::Instance().CreateA8R8G8B8Texture(m_dwWidth, m_dwHeight, CRenderTargetManager::ERENDERTARGETINDEX::RENDER_TARGET_INDEX_YUTNORI))
 			return false;
+
+		if (!CRenderTargetManager::Instance().CreateA8R8G8B8Texture(m_dwWidth, m_dwHeight, CRenderTargetManager::ERENDERTARGETINDEX::RENDER_TARGET_INDEX_ITEMPREVIEW))
+			return false;
 #endif
 
 		// ¹é¾÷
@@ -1122,6 +1129,7 @@ void CPythonApplication::Destroy()
 	m_pyIllustratedManager.Destroy();
 	m_pyMyShopDecoManager.Destroy();
 	m_pyYutnoriManager.Destroy();
+	m_pyItemPreviewManager.Destroy();
 #endif
 
 	m_pySystem.SaveInterfaceStatus();

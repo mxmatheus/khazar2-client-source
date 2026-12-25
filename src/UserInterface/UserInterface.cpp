@@ -182,6 +182,9 @@ bool RunMainScript(CPythonLauncher& pyLauncher, const char* lpCmdLine)
 	initchrmgr();
 	initPlayer();
 	initItem();
+#if defined(__BL_RENDER_TARGET__)
+	initRenderTarget();
+#endif
 	initNonPlayer();
 	initTrade();
 	initChat();
