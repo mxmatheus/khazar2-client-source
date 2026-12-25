@@ -6,6 +6,7 @@
 
 #include "pythonitem.h"
 #include "PythonTextTail.h"
+#include "PythonSkill.h"
 
 const float c_fDropStartHeight = 100.0f;
 const float c_fDropTime = 0.5f;
@@ -287,7 +288,7 @@ DWORD	CPythonItem::__GetUseSoundType(const CItemData& c_rkItemData)
 	return USESOUND_DEFAULT;
 }
 
-void CPythonItem::CreateItem(DWORD dwVirtualID, DWORD dwVirtualNumber, float x, float y, float z, bool bDrop)
+void CPythonItem::CreateItem(DWORD dwVirtualID, DWORD dwVirtualNumber, float x, float y, float z, bool bDrop, DWORD dwSkillVnum)
 {
 	//CItemManager& rkItemMgr=CItemManager::Instance();
 
@@ -472,11 +473,16 @@ void CPythonItem::CreateItem(DWORD dwVirtualID, DWORD dwVirtualNumber, float x, 
 
 	m_GroundItemInstanceMap.insert(TGroundItemInstanceMap::value_type(dwVirtualID, pGroundItemInstance));
 
-	CPythonTextTail& rkTextTail=CPythonTextTail::Instance();
-	rkTextTail.RegisterItemTextTail(
-		dwVirtualID,
-		pItemData->GetName(),
-		&pGroundItemInstance->ThingInstance);
+	std::string itemName = pItemData->GetName();
+	if (dwVirtualNumber == 50300 && dwSkillVnum != 0)
+	{
+		CPythonSkill::TSkillData* skill = nullptr;
+		if (CPythonSkill::Instance().GetSkillData(dwSkillVnum, &skill) && !skill->strName.empty())
+			itemName = skill->strName + " " + itemName;
+	}
+
+	CPythonTextTail::Instance().RegisterItemTextTail(
+		dwVirtualID, itemName.c_str(), &pGroundItemInstance->ThingInstance);
 }
 
 void CPythonItem::SetOwnership(DWORD dwVID, const char * c_pszName)

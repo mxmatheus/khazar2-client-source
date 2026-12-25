@@ -335,7 +335,8 @@ bool CPythonNetworkStream::RecvItemGroundAddPacket()
 									   packet_item_ground_add.dwVnum,
 									   packet_item_ground_add.lX,
 									   packet_item_ground_add.lY,
-									   packet_item_ground_add.lZ);
+									   packet_item_ground_add.lZ, true,
+									   packet_item_ground_add.dwSkillVnum);
 	return true;
 }
 

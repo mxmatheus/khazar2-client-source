@@ -96,7 +96,7 @@ class CPythonItem : public CSingleton<CPythonItem>
 		void	Render();
 		void	Update(const POINT& c_rkPtMouse);
 
-		void	CreateItem(DWORD dwVirtualID, DWORD dwVirtualNumber, float x, float y, float z, bool bDrop=true);
+		void	CreateItem(DWORD dwVirtualID, DWORD dwVirtualNumber, float x, float y, float z, bool bDrop=true, DWORD dwSkillVnum=0);
 		void	DeleteItem(DWORD dwVirtualID);		
 		void	SetOwnership(DWORD dwVID, const char * c_pszName);
 		bool	GetOwnership(DWORD dwVID, const char ** c_pszName);

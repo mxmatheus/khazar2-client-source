@@ -1770,6 +1770,7 @@ typedef struct packet_ground_add_item
 
     uint32_t       dwVID;
     uint32_t       dwVnum;
+    uint32_t       dwSkillVnum;
 } TPacketGCItemGroundAdd;
 
 typedef struct packet_ground_del_item
