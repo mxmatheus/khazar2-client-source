@@ -202,8 +202,9 @@ void CGraphicTextInstance::Update()
 		std::wstring wName = Utf8ToWide(m_chatName);
 		std::wstring wMsg = Utf8ToWide(m_chatMessage);
 
-		// Check if message has tags (hyperlinks)
-		bool msgHasTags = (std::find(wMsg.begin(), wMsg.end(), L'|') != wMsg.end());
+		// Check if name or message has tags (colors/hyperlinks/emojis)
+		bool msgHasTags = (std::find(wMsg.begin(), wMsg.end(), L'|') != wMsg.end()) ||
+			(std::find(wName.begin(), wName.end(), L'|') != wName.end());
 
 		if (!msgHasTags)
 		{
