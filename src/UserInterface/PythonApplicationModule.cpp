@@ -1578,4 +1578,39 @@ void initapp()
 #else
 	PyModule_AddIntConstant(poModule, "ENABLE_STATUS_UP_RENEWAL",	0);
 #endif
+#ifdef ENABLE_NEW_EXCHANGE_WINDOW
+	PyModule_AddIntConstant(poModule, "ENABLE_NEW_EXCHANGE_WINDOW",	1);
+#else
+	PyModule_AddIntConstant(poModule, "ENABLE_NEW_EXCHANGE_WINDOW",	0);
+#endif
+#ifdef __BL_CLIP_MASK__
+	PyModule_AddIntConstant(poModule, "__BL_CLIP_MASK__",	1);
+#else
+	PyModule_AddIntConstant(poModule, "__BL_CLIP_MASK__",	0);
+#endif
+#ifdef __BL_MOUSE_WHEEL_TOP_WINDOW__
+	PyModule_AddIntConstant(poModule, "__BL_MOUSE_WHEEL_TOP_WINDOW__",	1);
+#else
+	PyModule_AddIntConstant(poModule, "__BL_MOUSE_WHEEL_TOP_WINDOW__",	0);
+#endif
+#ifdef ENABLE_CHANNEL_SWITCH_SYSTEM
+	PyModule_AddIntConstant(poModule, "ENABLE_CHANNEL_SWITCH_SYSTEM",	1);
+#else
+	PyModule_AddIntConstant(poModule, "ENABLE_CHANNEL_SWITCH_SYSTEM",	0);
+#endif
+#ifdef ENABLE_ADVANCED_GAME_OPTIONS
+	PyModule_AddIntConstant(poModule, "ENABLE_ADVANCED_GAME_OPTIONS",	1);
+#else
+	PyModule_AddIntConstant(poModule, "ENABLE_ADVANCED_GAME_OPTIONS",	0);
+#endif
+#ifdef ENABLE_QUEST_RENEWAL
+	PyModule_AddIntConstant(poModule, "ENABLE_QUEST_RENEWAL",	1);
+#else
+	PyModule_AddIntConstant(poModule, "ENABLE_QUEST_RENEWAL",	0);
+#endif
+#ifdef ENABLE_SKILL_CHOOSE_SYSTEM
+	PyModule_AddIntConstant(poModule, "ENABLE_SKILL_CHOOSE_SYSTEM",	1);
+#else
+	PyModule_AddIntConstant(poModule, "ENABLE_SKILL_CHOOSE_SYSTEM",	0);
+#endif
 }

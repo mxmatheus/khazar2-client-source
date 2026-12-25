@@ -60,10 +60,26 @@ void CPythonApplication::OnMouseMiddleButtonUp(int x, int y)
 
 void CPythonApplication::OnMouseWheel(int nLen)
 {
+#if defined(__BL_MOUSE_WHEEL_TOP_WINDOW__)
+	bool bUIWheel = false;
+	if (nLen > 0)
+		bUIWheel = UI::CWindowManager::Instance().OnMouseWheelButtonUp();
+	else
+		bUIWheel = UI::CWindowManager::Instance().OnMouseWheelButtonDown();
+
+	if (!bUIWheel)
+	{
+		CCameraManager& rkCmrMgr = CCameraManager::Instance();
+		CCamera* pkCmrCur = rkCmrMgr.GetCurrentCamera();
+		if (pkCmrCur)
+			pkCmrCur->Wheel(nLen);
+	}
+#else
 	CCameraManager& rkCmrMgr=CCameraManager::Instance();
 	CCamera* pkCmrCur=rkCmrMgr.GetCurrentCamera();
 	if (pkCmrCur)
 		pkCmrCur->Wheel(nLen);
+#endif
 }
 
 
@@ -110,7 +126,9 @@ void CPythonApplication::OnMouseLeftButtonUp(int x, int y)
 void CPythonApplication::OnMouseLeftButtonDoubleClick(int x, int y)
 {
 	UI::CWindowManager& rkWndMgr=UI::CWindowManager::Instance();
+#if !defined(__BL_MOUSE_WHEEL_TOP_WINDOW__)
 	rkWndMgr.RunMouseLeftButtonDown(x, y);
+#endif
 	rkWndMgr.RunMouseLeftButtonDoubleClick(x, y);
 }
 

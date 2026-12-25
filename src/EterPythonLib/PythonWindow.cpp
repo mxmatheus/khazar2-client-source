@@ -88,6 +88,11 @@ namespace UI
 		m_HorizontalAlign = HORIZONTAL_ALIGN_LEFT;
 		m_VerticalAlign = VERTICAL_ALIGN_TOP;
 		m_rect.bottom = m_rect.left = m_rect.right = m_rect.top = 0;
+#if defined(__BL_CLIP_MASK__)
+		m_bEnableMask = false;
+		m_pMaskWindow = NULL;
+		memset(&m_rMaskRect, 0, sizeof(m_rMaskRect));
+#endif
 		m_limitBiasRect.bottom = m_limitBiasRect.left = m_limitBiasRect.right = m_limitBiasRect.top = 0;
 	}
 
@@ -128,6 +133,9 @@ namespace UI
 		//         어차피 Python쪽에서 Destroy가 하나씩 다시 호출 될 것이므로..
 		//         하지만 만약을 위해 링크는 끊어 놓는다.
 		//         더 좋은 형태는 있는가? - [levites]
+#if defined(__BL_CLIP_MASK__)
+		m_pMaskWindow = NULL;
+#endif
 		std::for_each(m_pChildList.begin(), m_pChildList.end(), FClear());
 		m_pChildList.clear();
 
@@ -1178,15 +1186,68 @@ namespace UI
 		OnChangePosition();
 	}
 
+#if defined(__BL_CLIP_MASK__)
+	void CWindow::SetClippingMaskRect(const RECT& rMask)
+	{
+		m_bEnableMask = true;
+		m_rMaskRect = rMask;
+		for (auto itor = m_pChildList.rbegin(); itor != m_pChildList.rend(); ++itor)
+		{
+			if (*itor)
+				(*itor)->SetClippingMaskRect(rMask);
+		}
+	}
+
+	void CWindow::SetClippingMaskWindow(CWindow* pMaskWindow)
+	{
+		if (!pMaskWindow)
+			return;
+		m_bEnableMask = true;
+		m_pMaskWindow = pMaskWindow;
+		for (auto itor = m_pChildList.rbegin(); itor != m_pChildList.rend(); ++itor)
+		{
+			if (*itor)
+				(*itor)->SetClippingMaskWindow(pMaskWindow);
+		}
+	}
+#endif
+
+#if defined(__BL_MOUSE_WHEEL_TOP_WINDOW__)
+	bool CWindow::OnMouseWheelButtonUp()
+	{
+		bool bValue = false;
+		if (PyCallClassMemberFunc(m_poHandler, "OnMouseWheelButtonUp", BuildEmptyTuple(), &bValue))
+			return bValue;
+		return false;
+	}
+
+	bool CWindow::OnMouseWheelButtonDown()
+	{
+		bool bValue = false;
+		if (PyCallClassMemberFunc(m_poHandler, "OnMouseWheelButtonDown", BuildEmptyTuple(), &bValue))
+			return bValue;
+		return false;
+	}
+#endif
+
 	void CTextLine::OnUpdate()
 	{
-		if (IsShow())
-			m_TextInstance.Update();
+		if (!IsShow())
+			return;
+#if defined(__BL_CLIP_MASK__)
+		if (m_bEnableMask && m_pMaskWindow)
+			m_rMaskRect = m_pMaskWindow->GetRect();
+#endif
+		m_TextInstance.Update();
 	}
 	void CTextLine::OnRender()
 	{
 		if (IsShow())
+#if defined(__BL_CLIP_MASK__)
+			m_TextInstance.Render(m_bEnableMask ? &m_rMaskRect : NULL);
+#else
 			m_TextInstance.Render();
+#endif
 	}
 
 	void CTextLine::OnChangePosition()
@@ -1433,14 +1494,22 @@ namespace UI
 
 	void CImageBox::OnUpdate()
 	{
+#if defined(__BL_CLIP_MASK__)
+		if (!m_pImageInstance || !IsShow() || !m_bEnableMask || !m_pMaskWindow)
+			return;
+		m_rMaskRect = m_pMaskWindow->GetRect();
+#endif
 	}
 	void CImageBox::OnRender()
 	{
 		if (!m_pImageInstance)
 			return;
-
 		if (IsShow())
+#if defined(__BL_CLIP_MASK__)
+			m_pImageInstance->Render(m_bEnableMask ? &m_rMaskRect : NULL);
+#else
 			m_pImageInstance->Render();
+#endif
 	}
 	void CImageBox::OnChangePosition()
 	{
@@ -1904,6 +1973,11 @@ namespace UI
 
 	void CButton::OnUpdate()
 	{
+#if defined(__BL_CLIP_MASK__)
+		if (!m_bEnableMask || !m_pMaskWindow)
+			return;
+		m_rMaskRect = m_pMaskWindow->GetRect();
+#endif
 	}
 	void CButton::OnRender()
 	{
@@ -1918,8 +1992,11 @@ namespace UI
 			{
 				return;
 			}
-
+#if defined(__BL_CLIP_MASK__)
+			m_pcurVisual->Render(m_bEnableMask ? &m_rMaskRect : NULL);
+#else
 			m_pcurVisual->Render();
+#endif
 		}
 
 		PyCallClassMemberFunc(m_poHandler, "OnRender", BuildEmptyTuple());

@@ -26,7 +26,11 @@ void CGraphicExpandedImageInstance::Delete(CGraphicExpandedImageInstance* pkImgI
 	ms_kPool.Free(pkImgInst);
 }
 
+#if defined(__BL_CLIP_MASK__)
+void CGraphicExpandedImageInstance::OnRender(RECT* pClipRect)
+#else
 void CGraphicExpandedImageInstance::OnRender()
+#endif
 {
 	CGraphicImage * pImage = m_roImage.GetPointer();
 	CGraphicTexture * pTexture = pImage->GetTexturePointer();

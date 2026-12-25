@@ -1618,6 +1618,19 @@ PyObject* netRecvGuildSymbol(PyObject* poSelf, PyObject* poArgs)
 	return Py_BuildNone();
 }
 
+#ifdef ENABLE_SKILL_CHOOSE_SYSTEM
+PyObject* netSendSkillChooseInfo(PyObject* poSelf, PyObject* poArgs)
+{
+	int iData;
+	if (!PyArg_ParseTuple(poArgs, "i", &iData))
+		return Py_BadArgument();
+	if (iData < 1 || iData > 2)
+		return Py_BuildNone();
+	CPythonNetworkStream::Instance().SendSkillChooseInfo(iData);
+	return Py_BuildNone();
+}
+#endif
+
 PyObject* netRegisterErrorLog(PyObject* poSelf, PyObject* poArgs)
 {
 	char * szLog;
@@ -1821,6 +1834,9 @@ void initnet()
 		{ "RecvGuildSymbol",						netRecvGuildSymbol,							METH_VARARGS },
 
 		// Log
+#ifdef ENABLE_SKILL_CHOOSE_SYSTEM
+		{ "SendSkillChooseInfo",					netSendSkillChooseInfo,						METH_VARARGS },
+#endif
 		{ "RegisterErrorLog",						netRegisterErrorLog,						METH_VARARGS },
 #ifdef ENABLE_SEND_TARGET_INFO
 		{ "RequestTargetInfo",						netRequestTargetInfo,						METH_VARARGS },

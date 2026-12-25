@@ -37,7 +37,11 @@ class CGraphicExpandedImageInstance : public CGraphicImageInstance
 	protected:
 		void Initialize();
 
+#if defined(__BL_CLIP_MASK__)
+		void OnRender(RECT* pClipRect);
+#else
 		void OnRender();
+#endif
 		void OnSetImagePointer();
 
 		BOOL OnIsType(DWORD dwType);

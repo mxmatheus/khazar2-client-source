@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../UserInterface/Locale_inc.h"
 #include "GrpImage.h"
 #include "GrpIndexBuffer.h"
 #include "GrpVertexBufferDynamic.h"
@@ -17,7 +18,11 @@ class CGraphicImageInstance
 
 		void Destroy();
 
+#if defined(__BL_CLIP_MASK__)
+		void Render(RECT* pClipRect = NULL);
+#else
 		void Render();
+#endif
 
 		void SetDiffuseColor(float fr, float fg, float fb, float fa);
 		void SetPosition(float fx, float fy);
@@ -41,7 +46,11 @@ class CGraphicImageInstance
 	protected:
 		void Initialize();
 
+#if defined(__BL_CLIP_MASK__)
+		virtual void OnRender(RECT* pClipRect);
+#else
 		virtual void OnRender();
+#endif
 		virtual void OnSetImagePointer();
 
 		virtual BOOL OnIsType(DWORD dwType);

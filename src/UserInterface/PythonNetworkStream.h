@@ -289,6 +289,12 @@ class CPythonNetworkStream : public CNetworkStream, public CSingleton<CPythonNet
 		void SetEmpireID(DWORD dwEmpireID);
 		DWORD GetEmpireID();
 		void __TEST_SetSkillGroupFake(int iIndex);
+#ifdef ENABLE_SKILL_CHOOSE_SYSTEM
+	protected:
+		bool RecvSkillChoose();
+	public:
+		bool SendSkillChooseInfo(int data);
+#endif
 
 	//////////////////////////////////////////////////////////////////////////
 	// Phase 관련

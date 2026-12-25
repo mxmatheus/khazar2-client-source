@@ -41,6 +41,12 @@ namespace UI
 
 			void		SetParent(CWindow * pWindow, CWindow * pParentWindow);
 			void		SetPickAlways(CWindow * pWindow);
+#if defined(__BL_MOUSE_WHEEL_TOP_WINDOW__)
+			bool		OnMouseWheelButtonUp();
+			bool		OnMouseWheelButtonDown();
+			void		SetWheelTopWindow(CWindow* pWindow);
+			void		ClearWheelTopWindow();
+#endif
 
 			enum
 			{		
@@ -174,6 +180,9 @@ namespace UI
 			CWindow	*							m_pActiveWindow;
 			TWindowContainer					m_ActiveWindowList;
 			CWindow *							m_pLockWindow;
+#if defined(__BL_MOUSE_WHEEL_TOP_WINDOW__)
+			CWindow*							m_pTopWindow;
+#endif
 			TWindowContainer					m_LockWindowList;
 			CWindow	*							m_pPointWindow;
 			CWindow	*							m_pLeftCaptureWindow;

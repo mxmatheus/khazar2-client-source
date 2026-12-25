@@ -709,6 +709,7 @@ void CGraphicTextInstance::Render(RECT * pClipRect)
 					}
 				}
 
+#if !defined(__BL_CLIP_MASK__)
 				if (pClipRect)
 				{
 					if (fCurY <= pClipRect->top)
@@ -717,12 +718,39 @@ void CGraphicTextInstance::Render(RECT * pClipRect)
 						continue;
 					}
 				}
+#endif
 
 				fFontSx = fCurX + pCurCharInfo->bearingX - 0.5f;
 				fFontSy = fCurY - 0.5f;
 				fFontEx = fFontSx + fFontWidth;
 				fFontEy = fFontSy + fFontHeight;
 
+#if defined(__BL_CLIP_MASK__)
+				float su = pCurCharInfo->left;
+				float sv = pCurCharInfo->top;
+				float eu = pCurCharInfo->right;
+				float ev = pCurCharInfo->bottom;
+				if (pClipRect)
+				{
+					const float width = eu - su;
+					const float height = ev - sv;
+					if (fFontEx <= pClipRect->left || fFontEy <= pClipRect->top || fFontSx >= pClipRect->right || fFontSy >= pClipRect->bottom)
+					{
+						fCurX += fFontAdvance;
+						continue;
+					}
+					if (fFontSx < pClipRect->left) { su += (pClipRect->left - fFontSx) / fFontWidth * width; fFontSx = static_cast<float>(pClipRect->left); }
+					if (fFontSy < pClipRect->top) { sv += (pClipRect->top - fFontSy) / fFontHeight * height; fFontSy = static_cast<float>(pClipRect->top); }
+					if (fFontEx > pClipRect->right) { eu -= (fFontEx - pClipRect->right) / fFontWidth * width; fFontEx = static_cast<float>(pClipRect->right); }
+					if (fFontEy > pClipRect->bottom) { ev -= (fFontEy - pClipRect->bottom) / fFontHeight * height; fFontEy = static_cast<float>(pClipRect->bottom); }
+				}
+				pFontTexture->SelectTexture(pCurCharInfo->index);
+				std::vector<SVertex>& vtxBatch = s_outlineBatches[pFontTexture->GetD3DTexture()];
+				akVertex[0].u = su; akVertex[0].v = sv;
+				akVertex[1].u = su; akVertex[1].v = ev;
+				akVertex[2].u = eu; akVertex[2].v = sv;
+				akVertex[3].u = eu; akVertex[3].v = ev;
+#else
 				pFontTexture->SelectTexture(pCurCharInfo->index);
 				std::vector<SVertex>& vtxBatch = s_outlineBatches[pFontTexture->GetD3DTexture()];
 
@@ -734,6 +762,7 @@ void CGraphicTextInstance::Render(RECT * pClipRect)
 				akVertex[2].v=pCurCharInfo->top;
 				akVertex[3].u=pCurCharInfo->right;
 				akVertex[3].v=pCurCharInfo->bottom;
+#endif
 
 				akVertex[3].color = akVertex[2].color = akVertex[1].color = akVertex[0].color = m_dwOutLineColor;
 
@@ -817,6 +846,7 @@ void CGraphicTextInstance::Render(RECT * pClipRect)
 				}
 			}
 
+#if !defined(__BL_CLIP_MASK__)
 			if (pClipRect)
 			{
 				if (fCurY <= pClipRect->top)
@@ -825,12 +855,39 @@ void CGraphicTextInstance::Render(RECT * pClipRect)
 					continue;
 				}
 			}
+#endif
 
 			fFontSx = fCurX + pCurCharInfo->bearingX - 0.5f;
 			fFontSy = fCurY-0.5f;
 			fFontEx = fFontSx + fFontWidth;
 			fFontEy = fFontSy + fFontHeight;
 
+#if defined(__BL_CLIP_MASK__)
+			float su = pCurCharInfo->left;
+			float sv = pCurCharInfo->top;
+			float eu = pCurCharInfo->right;
+			float ev = pCurCharInfo->bottom;
+			if (pClipRect)
+			{
+				const float width = eu - su;
+				const float height = ev - sv;
+				if (fFontEx <= pClipRect->left || fFontEy <= pClipRect->top || fFontSx >= pClipRect->right || fFontSy >= pClipRect->bottom)
+				{
+					fCurX += fFontAdvance;
+					continue;
+				}
+				if (fFontSx < pClipRect->left) { su += (pClipRect->left - fFontSx) / fFontWidth * width; fFontSx = static_cast<float>(pClipRect->left); }
+				if (fFontSy < pClipRect->top) { sv += (pClipRect->top - fFontSy) / fFontHeight * height; fFontSy = static_cast<float>(pClipRect->top); }
+				if (fFontEx > pClipRect->right) { eu -= (fFontEx - pClipRect->right) / fFontWidth * width; fFontEx = static_cast<float>(pClipRect->right); }
+				if (fFontEy > pClipRect->bottom) { ev -= (fFontEy - pClipRect->bottom) / fFontHeight * height; fFontEy = static_cast<float>(pClipRect->bottom); }
+			}
+			pFontTexture->SelectTexture(pCurCharInfo->index);
+			std::vector<SVertex>& vtxBatch = s_mainBatches[pFontTexture->GetD3DTexture()];
+			akVertex[0].x = fFontSx; akVertex[0].y = fFontSy; akVertex[0].u = su; akVertex[0].v = sv;
+			akVertex[1].x = fFontSx; akVertex[1].y = fFontEy; akVertex[1].u = su; akVertex[1].v = ev;
+			akVertex[2].x = fFontEx; akVertex[2].y = fFontSy; akVertex[2].u = eu; akVertex[2].v = sv;
+			akVertex[3].x = fFontEx; akVertex[3].y = fFontEy; akVertex[3].u = eu; akVertex[3].v = ev;
+#else
 			pFontTexture->SelectTexture(pCurCharInfo->index);
 			std::vector<SVertex>& vtxBatch = s_mainBatches[pFontTexture->GetD3DTexture()];
 
@@ -853,6 +910,7 @@ void CGraphicTextInstance::Render(RECT * pClipRect)
 			akVertex[3].y=fFontEy;
 			akVertex[3].u=pCurCharInfo->right;
 			akVertex[3].v=pCurCharInfo->bottom;
+#endif
 
 			akVertex[0].color = akVertex[1].color = akVertex[2].color = akVertex[3].color = m_dwColorInfoVector[i];
 

@@ -1485,6 +1485,27 @@ bool CPythonNetworkStream::RecvShopSub_InvalidPos(const std::vector<char>& buf)
 	return true;
 }
 
+#ifdef ENABLE_SKILL_CHOOSE_SYSTEM
+bool CPythonNetworkStream::RecvSkillChoose()
+{
+	TPacketGCSkillChoose kPacket;
+	if (!Recv(sizeof(kPacket), &kPacket))
+		return false;
+
+	PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "BINARY_SkillChoose", Py_BuildValue("(i)", kPacket.job));
+	return true;
+}
+
+bool CPythonNetworkStream::SendSkillChooseInfo(int data)
+{
+	TPacketCGSkillChoose kPacket;
+	kPacket.header = CG::SKILLCHOOSE;
+	kPacket.length = sizeof(kPacket);
+	kPacket.job = data;
+	return Send(sizeof(kPacket), &kPacket);
+}
+#endif
+
 bool CPythonNetworkStream::RecvExchangePacket()
 {
 	TPacketGCExchange exchange_packet;
@@ -1517,12 +1538,22 @@ bool CPythonNetworkStream::RecvExchangeSub_Start(const TPacketGCExchange& pack)
 	CPythonExchange::Instance().Clear();
 	CPythonExchange::Instance().Start();
 	CPythonExchange::Instance().SetSelfName(CPythonPlayer::Instance().GetName());
+#ifdef ENABLE_NEW_EXCHANGE_WINDOW
+	CPythonExchange::Instance().SetSelfRace(CPythonPlayer::Instance().GetRace());
+	CPythonExchange::Instance().SetSelfLevel(CPythonPlayer::Instance().GetStatus(POINT_LEVEL));
+#endif
 
 	{
 		CInstanceBase * pCharacterInstance = CPythonCharacterManager::Instance().GetInstancePtr(pack.arg1);
 
 		if (pCharacterInstance)
+		{
 			CPythonExchange::Instance().SetTargetName(pCharacterInstance->GetNameString());
+#ifdef ENABLE_NEW_EXCHANGE_WINDOW
+			CPythonExchange::Instance().SetTargetRace(pCharacterInstance->GetRace());
+			CPythonExchange::Instance().SetTargetLevel(pCharacterInstance->GetLevel());
+#endif
+		}
 	}
 
 	PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "StartExchange", Py_BuildValue("()"));

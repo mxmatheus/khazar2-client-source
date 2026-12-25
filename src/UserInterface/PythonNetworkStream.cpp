@@ -913,6 +913,9 @@ void CPythonNetworkStream::RegisterGameHandlers()
 	// Misc
 	h[GC::DIG_MOTION]             = { &CPythonNetworkStream::RecvDigMotionPacket,          sizeof(TPacketGCDigMotion),                  false };
 	h[GC::DRAGON_SOUL_REFINE]     = { &CPythonNetworkStream::RecvDragonSoulRefine,         sizeof(TPacketGCDragonSoulRefine),           false };
+#ifdef ENABLE_SKILL_CHOOSE_SYSTEM
+	h[GC::SKILLCHOOSE]            = { &CPythonNetworkStream::RecvSkillChoose,              sizeof(TPacketGCSkillChoose),                false };
+#endif
 }
 
 void CPythonNetworkStream::RegisterLoadingHandlers()

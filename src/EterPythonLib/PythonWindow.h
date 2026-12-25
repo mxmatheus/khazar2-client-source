@@ -4,6 +4,7 @@
 #include "../EterLib/GrpRenderTargetTexture.h"
 #endif
 
+#include "../UserInterface/Locale_inc.h"
 #include "EterBase/Utils.h"
 
 namespace UI
@@ -168,6 +169,14 @@ namespace UI
 			/////////////////////////////////////
 
 			virtual BOOL	IsWindow() { return TRUE; }
+#if defined(__BL_CLIP_MASK__)
+			virtual void	SetClippingMaskRect(const RECT& rMask);
+			virtual void	SetClippingMaskWindow(CWindow* pMaskWindow);
+#endif
+#if defined(__BL_MOUSE_WHEEL_TOP_WINDOW__)
+			virtual bool	OnMouseWheelButtonUp();
+			virtual bool	OnMouseWheelButtonDown();
+#endif
 			/////////////////////////////////////
 
 		protected:
@@ -193,6 +202,11 @@ namespace UI
 
 			BOOL				m_isUpdatingChildren;
 			TWindowContainer	m_pReserveChildList;
+#if defined(__BL_CLIP_MASK__)
+			bool				m_bEnableMask;
+			CWindow*			m_pMaskWindow;
+			RECT				m_rMaskRect;
+#endif
 		
 #ifdef _DEBUG
 		public:

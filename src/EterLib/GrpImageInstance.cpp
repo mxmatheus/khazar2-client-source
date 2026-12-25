@@ -31,17 +31,29 @@ void CGraphicImageInstance::Delete(CGraphicImageInstance* pkImgInst)
 	ms_kPool.Free(pkImgInst);
 }
 
+#if defined(__BL_CLIP_MASK__)
+void CGraphicImageInstance::Render(RECT* pClipRect)
+#else
 void CGraphicImageInstance::Render()
+#endif
 {
 	if (IsEmpty())
 		return;
 
 	assert(!IsEmpty());
 
+#if defined(__BL_CLIP_MASK__)
+	OnRender(pClipRect);
+#else
 	OnRender();
+#endif
 }
 
+#if defined(__BL_CLIP_MASK__)
+void CGraphicImageInstance::OnRender(RECT* pClipRect)
+#else
 void CGraphicImageInstance::OnRender()
+#endif
 {
 	CGraphicImage * pImage = m_roImage.GetPointer();
 	CGraphicTexture * pTexture = pImage->GetTexturePointer();
@@ -63,6 +75,69 @@ void CGraphicImageInstance::OnRender()
 	float ev = (c_rRect.top + (c_rRect.bottom-c_rRect.top)) * texReverseHeight;
 	
 	
+#if defined(__BL_CLIP_MASK__)
+	float sx = m_v2Position.x - 0.5f;
+	float sy = m_v2Position.y - 0.5f;
+	float ex = m_v2Position.x + fimgWidth - 0.5f;
+	float ey = m_v2Position.y + fimgHeight - 0.5f;
+
+	if (pClipRect)
+	{
+		const float width = ex - sx;
+		const float height = ey - sy;
+		const float uDiff = eu - su;
+		const float vDiff = ev - sv;
+
+		if (ex < pClipRect->left || ey < pClipRect->top || sx > pClipRect->right || sy > pClipRect->bottom)
+			return;
+
+		if (sx < pClipRect->left)
+		{
+			su += (pClipRect->left - sx) / width * uDiff;
+			sx = static_cast<float>(pClipRect->left);
+		}
+		if (sy < pClipRect->top)
+		{
+			sv += (pClipRect->top - sy) / height * vDiff;
+			sy = static_cast<float>(pClipRect->top);
+		}
+		if (ex > pClipRect->right)
+		{
+			eu -= (ex - pClipRect->right) / width * uDiff;
+			ex = static_cast<float>(pClipRect->right);
+		}
+		if (ey > pClipRect->bottom)
+		{
+			ev -= (ey - pClipRect->bottom) / height * vDiff;
+			ey = static_cast<float>(pClipRect->bottom);
+		}
+	}
+
+	TPDTVertex vertices[4];
+	vertices[0].position.x = sx;
+	vertices[0].position.y = sy;
+	vertices[0].position.z = 0.0f;
+	vertices[0].texCoord = TTextureCoordinate(su, sv);
+	vertices[0].diffuse = m_DiffuseColor;
+
+	vertices[1].position.x = ex;
+	vertices[1].position.y = sy;
+	vertices[1].position.z = 0.0f;
+	vertices[1].texCoord = TTextureCoordinate(eu, sv);
+	vertices[1].diffuse = m_DiffuseColor;
+
+	vertices[2].position.x = sx;
+	vertices[2].position.y = ey;
+	vertices[2].position.z = 0.0f;
+	vertices[2].texCoord = TTextureCoordinate(su, ev);
+	vertices[2].diffuse = m_DiffuseColor;
+
+	vertices[3].position.x = ex;
+	vertices[3].position.y = ey;
+	vertices[3].position.z = 0.0f;
+	vertices[3].texCoord = TTextureCoordinate(eu, ev);
+	vertices[3].diffuse = m_DiffuseColor;
+#else
 	TPDTVertex vertices[4];	
 	vertices[0].position.x	= m_v2Position.x-0.5f;
 	vertices[0].position.y	= m_v2Position.y-0.5f;
@@ -87,6 +162,7 @@ void CGraphicImageInstance::OnRender()
 	vertices[3].position.z	= 0.0f;
 	vertices[3].texCoord	= TTextureCoordinate(eu, ev);	
 	vertices[3].diffuse		= m_DiffuseColor;
+#endif
 
 	// 2004.11.18.myevan.ctrl+alt+del 반복 사용시 튕기는 문제 
 	if (CGraphicBase::SetPDTStream(vertices, 4))

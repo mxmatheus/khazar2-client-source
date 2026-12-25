@@ -82,6 +82,28 @@ PyObject * exchangeGetNameFromTarget(PyObject * poTarget, PyObject * poArgs)
 	return Py_BuildValue("s", CPythonExchange::Instance().GetNameFromTarget());
 }
 
+#ifdef ENABLE_NEW_EXCHANGE_WINDOW
+PyObject * exchangeGetRaceFromSelf(PyObject * poTarget, PyObject * poArgs)
+{
+	return Py_BuildValue("I", CPythonExchange::Instance().GetRaceFromSelf());
+}
+
+PyObject * exchangeGetRaceFromTarget(PyObject * poTarget, PyObject * poArgs)
+{
+	return Py_BuildValue("I", CPythonExchange::Instance().GetRaceFromTarget());
+}
+
+PyObject * exchangeGetLevelFromSelf(PyObject * poTarget, PyObject * poArgs)
+{
+	return Py_BuildValue("I", CPythonExchange::Instance().GetLevelFromSelf());
+}
+
+PyObject * exchangeGetLevelFromTarget(PyObject * poTarget, PyObject * poArgs)
+{
+	return Py_BuildValue("I", CPythonExchange::Instance().GetLevelFromTarget());
+}
+#endif
+
 PyObject * exchangeGetItemMetinSocketFromTarget(PyObject * poTarget, PyObject * poArgs)
 {
 	int pos;
@@ -174,6 +196,12 @@ void initTrade()
 		{"GetNameFromSelf",				exchangeGetNameFromSelf,			METH_VARARGS},
 		{"GetNameFromTarget",			exchangeGetNameFromTarget,			METH_VARARGS},
 
+#ifdef ENABLE_NEW_EXCHANGE_WINDOW
+		{"GetRaceFromSelf", exchangeGetRaceFromSelf, METH_VARARGS},
+		{"GetRaceFromTarget", exchangeGetRaceFromTarget, METH_VARARGS},
+		{"GetLevelFromSelf", exchangeGetLevelFromSelf, METH_VARARGS},
+		{"GetLevelFromTarget", exchangeGetLevelFromTarget, METH_VARARGS},
+#endif
 		{"GetItemMetinSocketFromTarget",	exchangeGetItemMetinSocketFromTarget,	METH_VARARGS},
 		{"GetItemMetinSocketFromSelf",		exchangeGetItemMetinSocketFromSelf,		METH_VARARGS},
 

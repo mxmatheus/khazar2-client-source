@@ -10,7 +10,11 @@ class CPythonExchange : public CSingleton<CPythonExchange>
 	public:
 		enum
 		{
+#ifdef ENABLE_NEW_EXCHANGE_WINDOW
+			EXCHANGE_ITEM_MAX_NUM = 24,
+#else
 			EXCHANGE_ITEM_MAX_NUM = 12,
+#endif
 		};
 
 		typedef struct trade
@@ -24,6 +28,10 @@ class CPythonExchange : public CSingleton<CPythonExchange>
 
 			BYTE					accept;
 			DWORD					elk;
+#ifdef ENABLE_NEW_EXCHANGE_WINDOW
+			DWORD	race;
+			DWORD	level;
+#endif
 		} TExchangeData;
 
 	public:
@@ -50,6 +58,16 @@ class CPythonExchange : public CSingleton<CPythonExchange>
 		DWORD			GetElkFromTarget();
 		DWORD			GetElkFromSelf();
 
+#ifdef ENABLE_NEW_EXCHANGE_WINDOW
+		void	SetSelfRace(DWORD race);
+		void	SetTargetRace(DWORD race);
+		DWORD	GetRaceFromSelf();
+		DWORD	GetRaceFromTarget();
+		void	SetSelfLevel(DWORD level);
+		void	SetTargetLevel(DWORD level);
+		DWORD	GetLevelFromSelf();
+		DWORD	GetLevelFromTarget();
+#endif
 		void			SetItemToTarget(DWORD pos, DWORD vnum, BYTE count);
 		void			SetItemToSelf(DWORD pos, DWORD vnum, BYTE count);
 

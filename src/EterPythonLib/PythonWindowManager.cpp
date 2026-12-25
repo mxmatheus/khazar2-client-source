@@ -28,6 +28,9 @@ namespace UI
 		m_pMiddleCaptureWindow(NULL),
 		m_pRightCaptureWindow(NULL),
 		m_pLockWindow(NULL),
+#if defined(__BL_MOUSE_WHEEL_TOP_WINDOW__)
+		m_pTopWindow(NULL),
+#endif
 		m_bAttachingFlag(FALSE),
 		m_dwAttachingType(0),
 		m_dwAttachingIndex(0),
@@ -70,6 +73,9 @@ namespace UI
 
 		delete m_pRootWindow;
 		m_pRootWindow = NULL;
+#if defined(__BL_MOUSE_WHEEL_TOP_WINDOW__)
+		m_pTopWindow = NULL;
+#endif
 	}
 
 	void CWindowManager::Destroy()
@@ -403,6 +409,10 @@ namespace UI
 
 		if (pWindow == m_pLockWindow)
 			m_pLockWindow = NULL;
+#if defined(__BL_MOUSE_WHEEL_TOP_WINDOW__)
+		if (pWindow == m_pTopWindow)
+			m_pTopWindow = NULL;
+#endif
 
 		m_LockWindowList.remove(pWindow);
 		m_ActiveWindowList.remove(pWindow);
@@ -639,7 +649,36 @@ namespace UI
 		{
 			SetTop(pTopWindow);
 		}
+#if defined(__BL_MOUSE_WHEEL_TOP_WINDOW__)
+		m_pTopWindow = pTopWindow;
+#endif
 	}
+
+#if defined(__BL_MOUSE_WHEEL_TOP_WINDOW__)
+	bool CWindowManager::OnMouseWheelButtonUp()
+	{
+		if (m_pTopWindow)
+			return m_pTopWindow->OnMouseWheelButtonUp();
+		return false;
+	}
+
+	bool CWindowManager::OnMouseWheelButtonDown()
+	{
+		if (m_pTopWindow)
+			return m_pTopWindow->OnMouseWheelButtonDown();
+		return false;
+	}
+
+	void CWindowManager::SetWheelTopWindow(CWindow* pWindow)
+	{
+		m_pTopWindow = pWindow;
+	}
+
+	void CWindowManager::ClearWheelTopWindow()
+	{
+		m_pTopWindow = NULL;
+	}
+#endif
 
 	CWindow * CWindowManager::GetActivateWindow()
 	{

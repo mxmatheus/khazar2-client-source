@@ -254,6 +254,59 @@ PyObject* wndMgrSetRenderTarget(PyObject* poSelf, PyObject* poArgs)
 }
 #endif
 
+#if defined(__BL_CLIP_MASK__)
+PyObject* wndMgrSetClippingMaskRect(PyObject* poSelf, PyObject* poArgs)
+{
+	UI::CWindow* pWindow;
+	if (!PyTuple_GetWindow(poArgs, 0, &pWindow))
+		return Py_BuildException();
+
+	RECT r;
+	if (!PyTuple_GetLong(poArgs, 1, &r.left))
+		return Py_BuildException();
+	if (!PyTuple_GetLong(poArgs, 2, &r.top))
+		return Py_BuildException();
+	if (!PyTuple_GetLong(poArgs, 3, &r.right))
+		return Py_BuildException();
+	if (!PyTuple_GetLong(poArgs, 4, &r.bottom))
+		return Py_BuildException();
+
+	pWindow->SetClippingMaskRect(r);
+	return Py_BuildNone();
+}
+
+PyObject* wndMgrSetClippingMaskWindow(PyObject* poSelf, PyObject* poArgs)
+{
+	UI::CWindow* pWindow;
+	if (!PyTuple_GetWindow(poArgs, 0, &pWindow))
+		return Py_BuildException();
+
+	UI::CWindow* pMaskWindow;
+	if (!PyTuple_GetWindow(poArgs, 1, &pMaskWindow))
+		return Py_BuildException();
+
+	pWindow->SetClippingMaskWindow(pMaskWindow);
+	return Py_BuildNone();
+}
+#endif
+
+#if defined(__BL_MOUSE_WHEEL_TOP_WINDOW__)
+PyObject* wndMgrSetWheelTopWindow(PyObject* poSelf, PyObject* poArgs)
+{
+	UI::CWindow* pWindow;
+	if (!PyTuple_GetWindow(poArgs, 0, &pWindow))
+		return Py_BuildException();
+	UI::CWindowManager::Instance().SetWheelTopWindow(pWindow);
+	return Py_BuildNone();
+}
+
+PyObject* wndMgrClearWheelTopWindow(PyObject* poSelf, PyObject* poArgs)
+{
+	UI::CWindowManager::Instance().ClearWheelTopWindow();
+	return Py_BuildNone();
+}
+#endif
+
 // Box
 PyObject * wndMgrRegisterBox(PyObject * poSelf, PyObject * poArgs)
 {
@@ -2536,6 +2589,14 @@ void initwndMgr()
 #if defined(__BL_RENDER_TARGET__)
 		{ "RegisterRenderTarget",		wndMgrRegisterRenderTarget,			METH_VARARGS },
 		{ "SetRenderTarget",			wndMgrSetRenderTarget,				METH_VARARGS },
+#if defined(__BL_CLIP_MASK__)
+		{ "SetClippingMaskRect",		wndMgrSetClippingMaskRect,			METH_VARARGS },
+		{ "SetClippingMaskWindow",		wndMgrSetClippingMaskWindow,		METH_VARARGS },
+#endif
+#if defined(__BL_MOUSE_WHEEL_TOP_WINDOW__)
+		{ "SetWheelTopWindow",			wndMgrSetWheelTopWindow,			METH_VARARGS },
+		{ "ClearWheelTopWindow",		wndMgrClearWheelTopWindow,			METH_VARARGS },
+#endif
 #endif
 		{ "RegisterBox",				wndMgrRegisterBox,					METH_VARARGS },
 		{ "RegisterBar",				wndMgrRegisterBar,					METH_VARARGS },
