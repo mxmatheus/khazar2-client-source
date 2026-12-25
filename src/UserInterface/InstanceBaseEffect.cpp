@@ -64,6 +64,140 @@ const D3DXCOLOR& CInstanceBase::GetIndexedNameColor(UINT eNameColor)
 	return g_akD3DXClrName[eNameColor];
 }
 
+#ifdef ENABLE_DAMAGE_PRINT_IMPROVE
+void CInstanceBase::AddDamageEffect(DWORD damage, BYTE flag, bool bSelf, bool bAttackerIsPC, bool bTargetIsPC)
+{
+	if (CPythonSystem::Instance().IsShowDamage())
+	{
+		SEffectDamage sDamage;
+		sDamage.damage = damage;
+		sDamage.flag = flag;
+		sDamage.bSelf = bSelf;
+		sDamage.bAttackerIsPC = bAttackerIsPC;
+		sDamage.bTargetIsPC = bTargetIsPC;
+		m_DamageQueue.push_back(sDamage);
+	}
+}
+
+void CInstanceBase::ProcessDamage()
+{
+	if (m_DamageQueue.empty())
+		return;
+
+	SEffectDamage sDamage = m_DamageQueue.front();
+	m_DamageQueue.pop_front();
+
+	DWORD damage = sDamage.damage;
+	BYTE flag = sDamage.flag;
+	bool bSelf = sDamage.bSelf;
+	bool bAttackerIsPC = sDamage.bAttackerIsPC;
+	bool bTargetIsPC = sDamage.bTargetIsPC;
+
+	CCamera* pCamera = CCameraManager::Instance().GetCurrentCamera();
+	if (!pCamera)
+		return;
+
+	CEffectManager& rkEftMgr = CEffectManager::Instance();
+	float cameraAngle = GetDegreeFromPosition2(pCamera->GetTarget().x, pCamera->GetTarget().y, pCamera->GetEye().x, pCamera->GetEye().y);
+
+	D3DXVECTOR3 v3Pos = m_GraphicThingInstance.GetPosition();
+	float fHeight = float(m_GraphicThingInstance.GetHeight());
+	v3Pos.z += (fHeight * 0.25f);
+
+	D3DXVECTOR3 v3Rot(0.0f, 0.0f, cameraAngle);
+	DWORD dwCritPenetrateEffect = 0;
+	std::string strDamageType("d:/ymir work/effect/affect/damagevalue/");
+	DWORD dwEffectCRC = 0;
+
+	if (!bSelf)
+	{
+		float fScreenX, fScreenY, fScreenZ;
+		CPythonGraphic::Instance().ProjectPosition(v3Pos.x, v3Pos.y, v3Pos.z, &fScreenX, &fScreenY, &fScreenZ);
+		if (fScreenY < 100.0f)
+			v3Pos.z -= fHeight * 0.25f;
+
+		if (flag == DAMAGE_DODGE || flag == DAMAGE_BLOCK || flag == DAMAGE_MISS)
+		{
+			rkEftMgr.CreateDamageEffect(ms_adwCRCAffectEffect[EFFECT_DAMAGE_TARGETMISS], v3Pos, v3Rot);
+			return;
+		}
+
+		if (!bTargetIsPC)
+		{
+			bool bCritical = (flag & DAMAGE_CRITICAL) != 0;
+			bool bPenetrate = (flag & DAMAGE_PENETRATE) != 0;
+			if (bPenetrate && bCritical)
+				dwCritPenetrateEffect = EFFECT_DAMAGE_MIX_CRITICAL_PENETRATE;
+			else if (bCritical)
+				dwCritPenetrateEffect = EFFECT_DAMAGE_CRITICAL;
+			else if (bPenetrate)
+				dwCritPenetrateEffect = EFFECT_DAMAGE_PENETRATE;
+		}
+
+		strDamageType += "target_";
+		dwEffectCRC = ms_adwCRCAffectEffect[EFFECT_DAMAGE_TARGET];
+	}
+	else
+	{
+		DWORD dwSpecialEffect = 0;
+		if (flag == DAMAGE_DODGE)
+			dwSpecialEffect = EFFECT_DAMAGE_DODGE;
+		else if (flag == DAMAGE_BLOCK)
+			dwSpecialEffect = EFFECT_DAMAGE_BLOCK;
+		else if (flag == DAMAGE_MISS)
+			dwSpecialEffect = EFFECT_DAMAGE_MISS;
+
+		if (dwSpecialEffect != 0)
+		{
+			if (bAttackerIsPC)
+				dwSpecialEffect = EFFECT_DAMAGE_MISS;
+			rkEftMgr.CreateDamageEffect(ms_adwCRCAffectEffect[dwSpecialEffect], v3Pos, v3Rot);
+			return;
+		}
+
+		strDamageType += "damage_";
+		dwEffectCRC = (m_bDamageEffectType == 0) ? ms_adwCRCAffectEffect[EFFECT_DAMAGE_SELFDAMAGE2] : ms_adwCRCAffectEffect[EFFECT_DAMAGE_SELFDAMAGE];
+		m_bDamageEffectType = !m_bDamageEffectType;
+	}
+
+	if (bAttackerIsPC && bTargetIsPC && damage == 0)
+		return;
+
+	D3DXMATRIX matBase;
+	D3DXMatrixTranslation(&matBase, v3Pos.x, v3Pos.y, v3Pos.z);
+	D3DXMatrixMultiply(&matBase, &pCamera->GetInverseViewMatrix(), &matBase);
+
+	int iDigitIndex = 0;
+	while (iDigitIndex <= 10)
+	{
+		int iDigit = damage % 10;
+		damage /= 10;
+
+		std::string strDigitPath = strDamageType + std::to_string(iDigit) + ".dds";
+		rkEftMgr.SetSingleParticleTexture(dwEffectCRC, strDigitPath.c_str());
+
+		D3DXMATRIX matOffset, matDigit, matWorld;
+		D3DXMatrixTranslation(&matOffset, (float)iDigitIndex * -30.0f, 0.0f, 0.0f);
+		D3DXMatrixMultiply(&matDigit, &matOffset, &matBase);
+		D3DXMatrixMultiply(&matWorld, &pCamera->GetViewMatrix(), &matDigit);
+
+		rkEftMgr.CreateDamageEffect(dwEffectCRC, D3DXVECTOR3(matWorld._41, matWorld._42, matWorld._43), v3Rot);
+
+		if (damage == 0)
+			break;
+		iDigitIndex++;
+	}
+
+	if (dwCritPenetrateEffect != 0)
+	{
+		D3DXMATRIX matOffset, matIcon, matWorld;
+		D3DXMatrixTranslation(&matOffset, (float)iDigitIndex * -30.0f - 45.0f, 0.0f, 0.0f);
+		D3DXMatrixMultiply(&matIcon, &matOffset, &matBase);
+		D3DXMatrixMultiply(&matWorld, &pCamera->GetViewMatrix(), &matIcon);
+		rkEftMgr.CreateDamageEffect(ms_adwCRCAffectEffect[dwCritPenetrateEffect], D3DXVECTOR3(matWorld._41, matWorld._42, matWorld._43), v3Rot);
+	}
+}
+#else
 void CInstanceBase::AddDamageEffect(DWORD damage, BYTE flag, BOOL bSelf, BOOL bTarget)
 {
 	TraceError("AddDamageEffect: damage=%u flag=%u bSelf=%d bTarget=%d IsShowDamage=%d",
@@ -218,6 +352,7 @@ void CInstanceBase::ProcessDamage()
 		index++;
 	}	
 }
+#endif
 
 void CInstanceBase::AttachSpecialEffect(DWORD effect)
 {

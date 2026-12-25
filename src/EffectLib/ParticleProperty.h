@@ -84,4 +84,5 @@ class CParticleProperty
 		
 		// pre-transformed variables
 		D3DXVECTOR3 m_v3ZAxis;
+		BOOL m_bEnableFrustum;
 };

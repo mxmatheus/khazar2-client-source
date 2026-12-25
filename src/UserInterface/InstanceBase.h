@@ -306,6 +306,9 @@ class CInstanceBase
 			DAMAGE_BLOCK	= (1<<3),
 			DAMAGE_PENETRATE= (1<<4),
 			DAMAGE_CRITICAL = (1<<5),
+#ifdef ENABLE_DAMAGE_PRINT_IMPROVE
+			DAMAGE_MISS     = (1<<6),
+#endif
 			// 반-_-사
 		};
 
@@ -357,6 +360,12 @@ class CInstanceBase
 			EFFECT_DAMAGE_MISS,
 			EFFECT_DAMAGE_TARGETMISS,
 			EFFECT_DAMAGE_CRITICAL,
+#ifdef ENABLE_DAMAGE_PRINT_IMPROVE
+			EFFECT_DAMAGE_DODGE,
+			EFFECT_DAMAGE_BLOCK,
+			EFFECT_DAMAGE_PENETRATE,
+			EFFECT_DAMAGE_MIX_CRITICAL_PENETRATE,
+#endif
 			EFFECT_SUCCESS,
 			EFFECT_FAIL,
 			EFFECT_FR_SUCCESS,			
@@ -1036,8 +1045,14 @@ class CInstanceBase
 		{
 			DWORD damage;
 			BYTE flag;
+#ifdef ENABLE_DAMAGE_PRINT_IMPROVE
+			bool bSelf;
+			bool bAttackerIsPC;
+			bool bTargetIsPC;
+#else
 			BOOL bSelf;
 			BOOL bTarget;
+#endif
 		};
 
 		typedef std::list<SEffectDamage> CommandDamageQueue;
@@ -1046,7 +1061,11 @@ class CInstanceBase
 		void ProcessDamage();
 
 	public:
+#ifdef ENABLE_DAMAGE_PRINT_IMPROVE
+		void AddDamageEffect(DWORD damage, BYTE flag, bool bSelf, bool bAttackerIsPC, bool bTargetIsPC);
+#else
 		void AddDamageEffect(DWORD damage,BYTE flag,BOOL bSelf,BOOL bTarget);
+#endif
 
 	protected:
 		struct SWarrior

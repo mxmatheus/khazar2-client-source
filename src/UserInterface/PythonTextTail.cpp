@@ -279,6 +279,10 @@ void CPythonTextTail::ArrangeTextTail()
 
 void CPythonTextTail::Render()
 {
+#ifdef ENABLE_DAMAGE_PRINT_IMPROVE
+	CPythonGraphic::Instance().PushState();
+	CPythonGraphic::Instance().SetInterfaceRenderState();
+#endif
 	TTextTailList::iterator itor;
 
 	for (itor = m_CharacterTextTailList.begin(); itor != m_CharacterTextTailList.end(); ++itor)
@@ -316,6 +320,9 @@ void CPythonTextTail::Render()
 		if (pTextTail->pOwner->isShow())
 			RenderTextTailName(pTextTail);
 	}
+#ifdef ENABLE_DAMAGE_PRINT_IMPROVE
+	CPythonGraphic::Instance().PopState();
+#endif
 }
 
 void CPythonTextTail::RenderTextTailBox(TTextTail * pTextTail)

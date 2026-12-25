@@ -178,6 +178,9 @@ BOOL CParticleSystemData::OnLoadScript(CTextFileLoader & rTextFileLoader)
 	if (!rTextFileLoader.GetTokenBoolean("texanirandomstartframeenable", &m_ParticleProperty.m_bTexAniRandomStartFrameFlag))
 		return FALSE;
 
+	if (!rTextFileLoader.GetTokenBoolean("enablefrustum", &m_ParticleProperty.m_bEnableFrustum))
+		m_ParticleProperty.m_bEnableFrustum = FALSE;
+
 	float fGravity;
 
 	if (rTextFileLoader.GetTokenFloat("gravity", &fGravity))

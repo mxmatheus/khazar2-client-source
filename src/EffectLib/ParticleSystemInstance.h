@@ -29,10 +29,13 @@ class CParticleSystemInstance : public CEffectElementBaseInstance
 				TParticleInstanceList::iterator itor = m_ParticleInstanceListVector[dwFrameIndex].begin();
 				for (; itor != m_ParticleInstanceListVector[dwFrameIndex].end(); ++itor)
 				{
-					if (!InFrustum(*itor))
-						continue;
-
-					FunObj(*itor);
+					CParticleInstance* pInstance = *itor;
+					if (pInstance->m_pParticleProperty && pInstance->m_pParticleProperty->m_bEnableFrustum)
+					{
+						if (!InFrustum(pInstance))
+							return;
+					}
+					FunObj(pInstance);
 				}
 			}
 		}

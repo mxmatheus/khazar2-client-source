@@ -220,6 +220,9 @@ class CPythonApplication : public CMSApplication, public CInputKeyboard, public 
 		void YutnoriCreate();
 		void SetYutnoriCameraPosition();
 #endif
+#ifdef ENABLE_DAMAGE_PRINT_IMPROVE
+		void RenderDamageEffect();
+#endif
 		float GetRotation();
 		float GetPitch();
 

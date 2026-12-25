@@ -450,11 +450,122 @@ void CEffectManager::__DestroyEffectDataMap()
 	m_kEftDataMap.clear();
 }
 
+#ifdef ENABLE_DAMAGE_PRINT_IMPROVE
+void CEffectManager::__DestroyDamageEffectDataMap()
+{
+	for (auto pEffectInstance : m_DamageEffectSet)
+	{
+		if (pEffectInstance)
+			CEffectInstance::Delete(pEffectInstance);
+	}
+	m_DamageEffectSet.clear();
+}
+
+void CEffectManager::CreateDamageEffect(DWORD dwID, const D3DXVECTOR3& c_rv3Position, const D3DXVECTOR3& c_rv3Rotation)
+{
+	CEffectData* pEffectData = nullptr;
+	if (!GetEffectData(dwID, &pEffectData))
+	{
+		Tracef("CEffectManager::CreateDamageEffect - NO DATA :%d\n", dwID);
+		return;
+	}
+
+	CEffectInstance* pEffectInstance = CEffectInstance::New();
+	if (!pEffectInstance)
+		return;
+
+	pEffectInstance->SetEffectDataPointer(pEffectData);
+	m_DamageEffectSet.insert(pEffectInstance);
+	m_pSelectedEffectInstance = pEffectInstance;
+
+	D3DXMATRIX mat;
+	D3DXMatrixRotationYawPitchRoll(&mat, D3DXToRadian(c_rv3Rotation.x), D3DXToRadian(c_rv3Rotation.y), D3DXToRadian(c_rv3Rotation.z));
+	mat._41 = c_rv3Position.x;
+	mat._42 = c_rv3Position.y;
+	mat._43 = c_rv3Position.z;
+	SetEffectInstanceGlobalMatrix(mat);
+}
+
+void CEffectManager::SetSingleParticleTexture(DWORD dwID, const char* szTexturePath)
+{
+	if (!szTexturePath)
+		return;
+
+	CEffectData* pEffect = nullptr;
+	if (!GetEffectData(dwID, &pEffect))
+		return;
+
+	if (pEffect->GetParticleCount() == 1)
+	{
+		CParticleSystemData* pParticle = pEffect->GetParticlePointer(0);
+		if (pParticle)
+			pParticle->ChangeTexture(szTexturePath);
+	}
+}
+
+bool CEffectManager::IsDamageEffectSetEmpty()
+{
+	return m_DamageEffectSet.empty();
+}
+
+void CEffectManager::UpdateDamageEffect()
+{
+	for (auto it = m_DamageEffectSet.begin(); it != m_DamageEffectSet.end();)
+	{
+		CEffectInstance* pInstance = *it;
+		if (!pInstance)
+		{
+			it = m_DamageEffectSet.erase(it);
+			continue;
+		}
+		pInstance->Update();
+		if (!pInstance->isAlive())
+		{
+			it = m_DamageEffectSet.erase(it);
+			CEffectInstance::Delete(pInstance);
+		}
+		else
+		{
+			++it;
+		}
+	}
+}
+
+void CEffectManager::RenderDamageEffect()
+{
+	static std::vector<CEffectInstance*> s_vecDamageEffects;
+
+	STATEMANAGER.SetTexture(0, NULL);
+	STATEMANAGER.SetTexture(1, NULL);
+
+	s_vecDamageEffects.clear();
+	for (auto pInstance : m_DamageEffectSet)
+	{
+		if (pInstance)
+			s_vecDamageEffects.push_back(pInstance);
+	}
+
+	if (s_vecDamageEffects.empty())
+		return;
+
+	STATEMANAGER.SaveRenderState(D3DRS_ZENABLE, true);
+	STATEMANAGER.SetRenderState(D3DRS_ZENABLE, false);
+
+	std::sort(s_vecDamageEffects.begin(), s_vecDamageEffects.end(), CEffectManager_LessEffectInstancePtrRenderOrder());
+	std::for_each(s_vecDamageEffects.begin(), s_vecDamageEffects.end(), CEffectManager_FEffectInstanceRender());
+
+	STATEMANAGER.RestoreRenderState(D3DRS_ZENABLE);
+}
+#endif
+
 void CEffectManager::Destroy()
 {	
 	__DestroyEffectInstanceMap();
 	__DestroyEffectCacheMap();
 	__DestroyEffectDataMap();
+#ifdef ENABLE_DAMAGE_PRINT_IMPROVE
+	__DestroyDamageEffectDataMap();
+#endif
 		
 	__Initialize();
 }

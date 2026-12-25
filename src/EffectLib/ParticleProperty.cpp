@@ -24,6 +24,7 @@ void CParticleProperty::Clear()
 {
 	m_byRotationType = 0;
 	m_fRotationSpeed = 0.0f;
+	m_bEnableFrustum = FALSE;
 	m_wRotationRandomStartingBegin = 0;
 	m_wRotationRandomStartingEnd = 0;
 
@@ -92,6 +93,7 @@ CParticleProperty & CParticleProperty::operator = ( const CParticleProperty& c_P
 	m_TimeEventRotation = c_ParticleProperty.m_TimeEventRotation;
 
 	m_ImageVector = c_ParticleProperty.m_ImageVector;
+	m_bEnableFrustum = c_ParticleProperty.m_bEnableFrustum;
 
 	return *this;
 }

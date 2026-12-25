@@ -1217,3 +1217,12 @@ void CPythonApplication::YutnoriCreate()
 	CPythonYutnoriManager::Instance().Create(m_dwWidth, m_dwHeight);
 }
 #endif
+
+#ifdef ENABLE_DAMAGE_PRINT_IMPROVE
+void CPythonApplication::RenderDamageEffect()
+{
+	m_kEftMgr.UpdateDamageEffect();
+	m_pyGraphic.SetGameRenderState();
+	m_kEftMgr.RenderDamageEffect();
+}
+#endif

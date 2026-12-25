@@ -2171,8 +2171,19 @@ bool CPythonNetworkStream::RecvDamageInfoPacket()
 	bool bTarget = (pInstTarget==m_pInstTarget);
 	if (pInstTarget)
 	{
-		if(DamageInfoPacket.damage >= 0)
+		if (DamageInfoPacket.damage >= 0)
+		{
+#ifdef ENABLE_DAMAGE_PRINT_IMPROVE
+			bool bAttackerIsPC = false;
+			CInstanceBase* pInstAttacker = CPythonCharacterManager::Instance().GetInstancePtr(DamageInfoPacket.dwAttackerVID);
+			if (pInstAttacker)
+				bAttackerIsPC = pInstAttacker->IsPC();
+			bool bTargetIsPC = pInstTarget->IsPC();
+			pInstTarget->AddDamageEffect(DamageInfoPacket.damage, DamageInfoPacket.flag, bSelf, bAttackerIsPC, bTargetIsPC);
+#else
 			pInstTarget->AddDamageEffect(DamageInfoPacket.damage,DamageInfoPacket.flag,bSelf,bTarget);
+#endif
+		}
 	}
 
 	return true;

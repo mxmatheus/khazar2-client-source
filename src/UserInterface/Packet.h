@@ -1949,6 +1949,9 @@ typedef struct packet_damage_info
 	uint32_t dwVID;
 	uint8_t flag;
 	int32_t  damage;
+#ifdef ENABLE_DAMAGE_PRINT_IMPROVE
+	uint32_t dwAttackerVID;
+#endif
 } TPacketGCDamageInfo;
 
 typedef struct packet_mount

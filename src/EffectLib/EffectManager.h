@@ -1,4 +1,6 @@
 #pragma once
+#include "../UserInterface/Locale_inc.h"
+#include <set>
 
 #include "StdAfx.h"
 #include "EffectInstance.h"
@@ -70,6 +72,13 @@ class CEffectManager : public CScreen, public CSingleton<CEffectManager>
 		// EffectManager 내부 EffectInstanceMap을 이용하지 않는다.
 		void CreateUnsafeEffectInstance(DWORD dwEffectDataID, CEffectInstance ** ppEffectInstance);
 		bool DestroyUnsafeEffectInstance(CEffectInstance * pEffectInstance);
+#ifdef ENABLE_DAMAGE_PRINT_IMPROVE
+		void CreateDamageEffect(DWORD dwID, const D3DXVECTOR3& c_rv3Position, const D3DXVECTOR3& c_rv3Rotation);
+		void SetSingleParticleTexture(DWORD dwID, const char* szTexturePath);
+		bool IsDamageEffectSetEmpty();
+		void UpdateDamageEffect();
+		void RenderDamageEffect();
+#endif
 
 		int GetRenderingEffectCount();
 
@@ -82,6 +91,9 @@ class CEffectManager : public CScreen, public CSingleton<CEffectManager>
 		void __DestroyEffectInstanceMap();
 		void __DestroyEffectCacheMap();
 		void __DestroyEffectDataMap();
+#ifdef ENABLE_DAMAGE_PRINT_IMPROVE
+		void __DestroyDamageEffectDataMap();
+#endif
 
 	protected:
 		bool m_isDisableSortRendering;
@@ -90,4 +102,7 @@ class CEffectManager : public CScreen, public CSingleton<CEffectManager>
 		TEffectInstanceMap				m_kEftCacheMap;
 
 		CEffectInstance *				m_pSelectedEffectInstance;
+#ifdef ENABLE_DAMAGE_PRINT_IMPROVE
+		std::set<CEffectInstance*>		m_DamageEffectSet;
+#endif
 };

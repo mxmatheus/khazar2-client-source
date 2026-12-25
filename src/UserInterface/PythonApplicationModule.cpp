@@ -19,6 +19,14 @@ PyObject* appYutnoriCreate(PyObject* poSelf, PyObject* poArgs)
 	return Py_BuildNone();
 }
 #endif
+
+#ifdef ENABLE_DAMAGE_PRINT_IMPROVE
+PyObject* appRenderDamageEffect(PyObject* poSelf, PyObject* poArgs)
+{
+	CPythonApplication::Instance().RenderDamageEffect();
+	return Py_BuildNone();
+}
+#endif
 #include "Resource.h"
 #include "PythonApplication.h"
 #include "EterLib/Camera.h"
@@ -1222,6 +1230,9 @@ void initapp()
 		{ "MyShopDecoBGCreate",			appMyShopDecoBGCreate,			METH_VARARGS },
 		{ "YutnoriCreate",				appYutnoriCreate,				METH_VARARGS },
 #endif
+#ifdef ENABLE_DAMAGE_PRINT_IMPROVE
+		{ "RenderDamageEffect",			appRenderDamageEffect,			METH_VARARGS },
+#endif
 		{ "Abort",						appAbort,						METH_VARARGS },
 		{ "SetMouseHandler",			appSetMouseHandler,				METH_VARARGS },		
 		{ "IsExistFile",				appIsExistFile,					METH_VARARGS },
@@ -1541,5 +1552,10 @@ void initapp()
 	PyModule_AddIntConstant(poModule, "ENABLE_FOV_OPTION",		1);
 #else
 	PyModule_AddIntConstant(poModule, "ENABLE_FOV_OPTION",		0);
+#endif
+#ifdef ENABLE_DAMAGE_PRINT_IMPROVE
+	PyModule_AddIntConstant(poModule, "ENABLE_DAMAGE_PRINT_IMPROVE",	1);
+#else
+	PyModule_AddIntConstant(poModule, "ENABLE_DAMAGE_PRINT_IMPROVE",	0);
 #endif
 }
