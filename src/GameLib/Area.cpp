@@ -515,6 +515,8 @@ void CArea::__SetObjectInstance_SetEffect(TObjectInstance * pObjectInstance, con
 
 	CEffectInstance * pEffectInstance;
 	rem.CreateUnsafeEffectInstance(pObjectInstance->dwEffectID, &pEffectInstance);
+	if (!pEffectInstance)
+		return;
 
 	D3DXMATRIX mat;
 	D3DXMatrixRotationYawPitchRoll(&mat,
@@ -564,6 +566,8 @@ void CArea::__SetObjectInstance_SetBuilding(TObjectInstance * pObjectInstance, c
 	CResourceManager& rkResMgr=CResourceManager::Instance();
 
 	CGraphicThing * pThing = (CGraphicThing *)rkResMgr.GetResourcePointer(Data.strFileName.c_str());
+	if (!pThing)
+		return;
 	pThing->AddReference();
 
 	if (pThing->IsEmpty())
