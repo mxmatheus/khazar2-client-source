@@ -1,4 +1,10 @@
 #pragma once
+#if defined(__BL_RENDER_TARGET__)
+#include "../EterLib/RenderTargetManager.h"
+#include "PythonIllustratedManager.h"
+#include "PythonMyShopDecoManager.h"
+#include "PythonYutnoriManager.h"
+#endif
 
 #include "eterLib/MSApplication.h"
 #include "eterLib/Input.h"
@@ -202,6 +208,16 @@ class CPythonApplication : public CMSApplication, public CInputKeyboard, public 
 		void SetViewDirCameraSpeed(float fSpeed);
 		void SetCrossDirCameraSpeed(float fSpeed);
 		void SetUpDirCameraSpeed(float fSpeed);
+#if defined(__BL_RENDER_TARGET__)
+		void IllustratedCreate();
+		void SetIllustratedCameraPosition();
+
+		void MyShopDecoBGCreate();
+		void SetMyShopDecoCameraPosition();
+
+		void YutnoriCreate();
+		void SetYutnoriCameraPosition();
+#endif
 		float GetRotation();
 		float GetPitch();
 
@@ -353,6 +369,12 @@ class CPythonApplication : public CMSApplication, public CInputKeyboard, public 
 		CNetworkDevice				m_netDevice;
 
 		CPythonSystem				m_pySystem;
+#if defined(__BL_RENDER_TARGET__)
+		CRenderTargetManager		m_kRenderTargetManager;
+		CPythonIllustratedManager	m_pyIllustratedManager;
+		CPythonMyShopDecoManager	m_pyMyShopDecoManager;
+		CPythonYutnoriManager		m_pyYutnoriManager;
+#endif
 
 
 		PyObject *					m_poMouseHandler;

@@ -1,4 +1,5 @@
 #pragma once
+#include "../UserInterface/Locale_inc.h"
 
 #include "GrpColorInstance.h"
 #include "GrpScreen.h"
@@ -163,4 +164,10 @@ class CGraphicObjectInstance : public CGraphicCollisionObject
 		CAttributeInstance *		m_pHeightAttributeInstance;
 		virtual void				OnUpdateHeighInstance(CAttributeInstance * pAttributeInstance) = 0;
 		virtual bool				OnGetObjectHeight(float fX, float fY, float * pfHeight) = 0;
+#if defined(__BL_RENDER_TARGET__)
+	public:
+		void					SetAlwaysRender(bool val);
+	private:
+		bool					m_bIsAlwaysRender;
+#endif
 };

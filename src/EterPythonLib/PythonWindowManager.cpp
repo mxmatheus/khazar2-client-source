@@ -1279,4 +1279,19 @@ namespace UI
 
 		m_pRootWindow->RunPressExitKeyEvent();
 	}
+
+#if defined(__BL_RENDER_TARGET__)
+	CWindow* CWindowManager::RegisterRenderTarget(PyObject* po, const char* c_szLayer)
+	{
+		assert(m_LayerWindowMap.end() != m_LayerWindowMap.find(c_szLayer));
+
+		CWindow* pWin = new CRenderTarget(po);
+		m_LayerWindowMap[c_szLayer]->AddChild(pWin);
+
+#ifdef __WINDOW_LEAK_CHECK__
+		gs_kSet_pkWnd.insert(pWin);
+#endif
+		return pWin;
+	}
+#endif
 }

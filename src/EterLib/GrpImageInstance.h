@@ -21,6 +21,9 @@ class CGraphicImageInstance
 
 		void SetDiffuseColor(float fr, float fg, float fb, float fa);
 		void SetPosition(float fx, float fy);
+#if defined(__BL_RENDER_TARGET__)
+		virtual void SetScale(float fx, float fy);
+#endif
 
 		void SetImagePointer(CGraphicImage* pImage);
 		void ReloadImagePointer(CGraphicImage* pImage);
@@ -46,6 +49,9 @@ class CGraphicImageInstance
 	protected:
 		D3DXCOLOR m_DiffuseColor;
 		D3DXVECTOR2 m_v2Position;
+#if defined(__BL_RENDER_TARGET__)
+		D3DXVECTOR2 m_v2Scale;
+#endif
 
 		CGraphicImage::TRef m_roImage;
 		

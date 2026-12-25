@@ -46,8 +46,13 @@ void CGraphicImageInstance::OnRender()
 	CGraphicImage * pImage = m_roImage.GetPointer();
 	CGraphicTexture * pTexture = pImage->GetTexturePointer();
 
+#if defined(__BL_RENDER_TARGET__)
+	float fimgWidth = pImage->GetWidth() * m_v2Scale.x;
+	float fimgHeight = pImage->GetHeight() * m_v2Scale.y;
+#else
 	float fimgWidth = pImage->GetWidth();
 	float fimgHeight = pImage->GetHeight();
+#endif
 
 	const RECT& c_rRect = pImage->GetRectReference();
 	float texReverseWidth = 1.0f / float(pTexture->GetWidth());
@@ -142,6 +147,20 @@ void CGraphicImageInstance::SetPosition(float fx, float fy)
 	m_v2Position.y = fy;
 }
 
+#if defined(__BL_RENDER_TARGET__)
+void CGraphicImageInstance::SetScale(float fx, float fy)
+{
+	if (fx < 0.0f)
+		fx = 1.0f;
+
+	if (fy < 0.0f)
+		fy = 1.0f;
+
+	m_v2Scale.x = fx;
+	m_v2Scale.y = fy;
+}
+#endif
+
 void CGraphicImageInstance::SetImagePointer(CGraphicImage * pImage)
 {
 	m_roImage.SetPointer(pImage);
@@ -203,6 +222,9 @@ void CGraphicImageInstance::Initialize()
 {
 	m_DiffuseColor.r = m_DiffuseColor.g = m_DiffuseColor.b = m_DiffuseColor.a = 1.0f;
 	m_v2Position.x = m_v2Position.y = 0.0f;
+#if defined(__BL_RENDER_TARGET__)
+	m_v2Scale.x = m_v2Scale.y = 1.0f;
+#endif
 }
 
 void CGraphicImageInstance::Destroy()

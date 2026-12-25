@@ -7,6 +7,7 @@
 
 #if _MSC_VER > 1000
 #pragma once
+#include "../UserInterface/Locale_inc.h"
 #endif // _MSC_VER > 1000
 
 #include <map>
@@ -255,6 +256,11 @@ class CCameraManager : public CSingleton<CCameraManager>
 			NO_CURRENT_CAMERA,
 			DEFAULT_PERSPECTIVE_CAMERA,
 			DEFAULT_ORTHO_CAMERA,
+#if defined(__BL_RENDER_TARGET__)
+			DEFAULT_ILLUSTRATED_CAMERA,
+			DEFAULT_MYSHOPDECO_CAMERA,
+			DEFAULT_YUTNORI_CAMERA,
+#endif
 			CAMERA_MAX = 255
 		};
 

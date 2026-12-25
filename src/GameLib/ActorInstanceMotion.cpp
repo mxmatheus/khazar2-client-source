@@ -909,3 +909,25 @@ bool CActorInstance::__IsStandUpMotion()
 {
 	return (__GetMotionType()==CRaceMotionData::TYPE_STANDUP);
 }
+
+#if defined(__BL_RENDER_TARGET__)
+WORD CActorInstance::NextValidMotion()
+{
+	WORD i = 0;
+	for (i = __GetCurrentMotionIndex() + 1; i; ++i)
+	{
+		if (i > CRaceMotionData::NAME_SPECIAL_6)
+			i = CRaceMotionData::NAME_WAIT;
+
+		MOTION_KEY MotionKey;
+		if (m_pkCurRaceData->GetMotionKey(m_wcurMotionMode, i, &MotionKey))
+			break;
+	}
+	return i;
+}
+
+bool CActorInstance::IsMotionDone()
+{
+	return m_kCurMotNode.fEndTime < GetLocalTime();
+}
+#endif

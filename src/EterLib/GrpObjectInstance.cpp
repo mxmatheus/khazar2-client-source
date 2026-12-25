@@ -28,6 +28,9 @@ void CGraphicObjectInstance::Clear()
 	ZeroMemory(m_abyPortalID, sizeof(m_abyPortalID));
 
 	OnClear();
+#if defined(__BL_RENDER_TARGET__)
+	m_bIsAlwaysRender = false;
+#endif
 }
 
 bool CGraphicObjectInstance::Render()
@@ -211,6 +214,10 @@ void CGraphicObjectInstance::ReleaseAlwaysHidden() {
 
 bool CGraphicObjectInstance::isShow()
 {
+#if defined(__BL_RENDER_TARGET__)
+	if (m_bIsAlwaysRender)
+		return true;
+#endif
 	return m_isVisible;
 }
 
@@ -271,6 +278,9 @@ bool CGraphicObjectInstance::isIntersect(const CRay & c_rRay, float * pu, float 
 CGraphicObjectInstance::CGraphicObjectInstance()
 {
 	m_CullingHandle = 0;
+#if defined(__BL_RENDER_TARGET__)
+	m_bIsAlwaysRender = false;
+#endif
 	Initialize();
 }
 
@@ -279,6 +289,9 @@ void CGraphicObjectInstance::Initialize()
 	if (m_CullingHandle)
 		CCullingManager::Instance().Unregister(m_CullingHandle);
 	m_CullingHandle = 0;
+#if defined(__BL_RENDER_TARGET__)
+	m_bIsAlwaysRender = false;
+#endif
 
 	m_pHeightAttributeInstance = NULL;
 	
@@ -460,3 +473,10 @@ int CGraphicObjectInstance::GetPortal(DWORD dwIndex)
 
 	return m_abyPortalID[dwIndex];
 }
+
+#if defined(__BL_RENDER_TARGET__)
+void CGraphicObjectInstance::SetAlwaysRender(bool val)
+{
+	m_bIsAlwaysRender = val;
+}
+#endif

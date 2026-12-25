@@ -415,3 +415,47 @@ bool CPythonApplication::LoadCameraSetting(const char * c_szFileName)
 
 	return false;
 }
+
+#if defined(__BL_RENDER_TARGET__)
+void CPythonApplication::SetIllustratedCameraPosition()
+{
+	CCamera* pCurrentCamera = CCameraManager::Instance().GetCurrentCamera();
+	if (!pCurrentCamera)
+		return;
+
+	const D3DXVECTOR3& v3Target = pCurrentCamera->GetTarget();
+
+	float fDistance, fPitch, fRotation, fHeight;
+	GetCamera(&fDistance, &fPitch, &fRotation, &fHeight);
+
+	m_pyGraphic.SetPositionCamera(v3Target.x, v3Target.y, v3Target.z + pCurrentCamera->GetTargetHeight(), fDistance, fPitch, fRotation);
+}
+
+void CPythonApplication::SetMyShopDecoCameraPosition()
+{
+	CCamera* pCurrentCamera = CCameraManager::Instance().GetCurrentCamera();
+	if (!pCurrentCamera)
+		return;
+
+	const D3DXVECTOR3& v3Target = pCurrentCamera->GetTarget();
+
+	float fDistance, fPitch, fRotation, fHeight;
+	GetCamera(&fDistance, &fPitch, &fRotation, &fHeight);
+
+	m_pyGraphic.SetPositionCamera(v3Target.x, v3Target.y, v3Target.z + pCurrentCamera->GetTargetHeight(), fDistance, fPitch, fRotation);
+}
+
+void CPythonApplication::SetYutnoriCameraPosition()
+{
+	CCamera* pCurrentCamera = CCameraManager::Instance().GetCurrentCamera();
+	if (!pCurrentCamera)
+		return;
+
+	const D3DXVECTOR3& v3Target = pCurrentCamera->GetTarget();
+
+	float fDistance, fPitch, fRotation, fHeight;
+	GetCamera(&fDistance, &fPitch, &fRotation, &fHeight);
+
+	m_pyGraphic.SetPositionCamera(v3Target.x, v3Target.y, v3Target.z + pCurrentCamera->GetTargetHeight(), fDistance, fPitch, fRotation);
+}
+#endif

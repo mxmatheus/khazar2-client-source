@@ -1111,6 +1111,13 @@ class CInstanceBase
 	protected:
 		DWORD					m_dwDuelMode;
 		DWORD					m_dwEmoticonTime;
+#if defined(__BL_RENDER_TARGET__)
+	public:
+		void					SetLODLimits(DWORD dwModelIndex, float fFarLOD);
+		void					SetAlwaysRender(bool val);
+	private:
+		bool					m_bIsAlwaysRender;
+#endif
 	public:
 		DWORD GetLevel() const { return m_dwLevel; }
 		void SetLevel(DWORD dwLvl);

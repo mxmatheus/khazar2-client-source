@@ -505,3 +505,25 @@ CGraphicBase::CGraphicBase()
 CGraphicBase::~CGraphicBase()
 {
 }
+
+#if defined(__BL_RENDER_TARGET__)
+float CGraphicBase::GetFOV() const
+{
+	return ms_fFieldOfView;
+}
+
+float CGraphicBase::GetAspect() const
+{
+	return ms_fAspect;
+}
+
+float CGraphicBase::GetNearY() const
+{
+	return ms_fNearY;
+}
+
+float CGraphicBase::GetFarY() const
+{
+	return ms_fFarY;
+}
+#endif

@@ -45,7 +45,9 @@ class CGraphicExpandedImageInstance : public CGraphicImageInstance
 	protected:
 		float m_fDepth;
 		D3DXVECTOR2 m_v2Origin;
+#if !defined(__BL_RENDER_TARGET__)
 		D3DXVECTOR2 m_v2Scale;
+#endif
 		float m_fRotation;
 		RECT m_RenderingRect;
 		int m_iRenderingMode;

@@ -1,4 +1,7 @@
 #include "StdAfx.h"
+#if defined(__BL_RENDER_TARGET__)
+#include "../EterLib/RenderTargetManager.h"
+#endif
 #include "EterBase/CRC32.h"
 #include "PythonWindow.h"
 #include "PythonSlotWindow.h"
@@ -2178,4 +2181,45 @@ namespace UI
 		CButton::OnMouseOverIn();
 		PyCallClassMemberFunc(m_poHandler, "OnMouseOverOut", BuildEmptyTuple());
 	}
+
+#if defined(__BL_RENDER_TARGET__)
+	CRenderTarget::CRenderTarget(PyObject* ppyObject) :
+		CWindow(ppyObject),
+		m_pRenderTargetTexture(nullptr),
+		m_iIndex(-1)
+	{
+	}
+
+	CRenderTarget::~CRenderTarget()
+	{
+	}
+
+	void CRenderTarget::OnUpdate()
+	{
+		if (!m_pRenderTargetTexture)
+			return;
+
+		if (!IsShow())
+			return;
+
+		m_pRenderTargetTexture->SetRenderingRect(&m_rect);
+	}
+
+	void CRenderTarget::OnRender()
+	{
+		if (!m_pRenderTargetTexture)
+			return;
+
+		if (!IsShow())
+			return;
+
+		m_pRenderTargetTexture->Render();
+	}
+
+	void CRenderTarget::SetRenderTarget(int index)
+	{
+		m_iIndex = index;
+		m_pRenderTargetTexture = CRenderTargetManager::Instance().GetRenderTargetTexture(index);
+	}
+#endif
 };

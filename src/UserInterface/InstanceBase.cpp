@@ -2500,6 +2500,10 @@ bool CInstanceBase::__IsInViewFrustum()
 
 bool CInstanceBase::__CanRender()
 {
+#if defined(__BL_RENDER_TARGET__)
+	if (m_bIsAlwaysRender)
+		return true;
+#endif
 	if (!__IsInViewFrustum())
 		return false;
 	if (IsAffect(AFFECT_INVISIBILITY))
@@ -3119,6 +3123,9 @@ void CInstanceBase::__Initialize()
 	m_bDamageEffectType = false;
 	m_dwDuelMode = DUEL_NONE;
 	m_dwEmoticonTime = 0;
+#if defined(__BL_RENDER_TARGET__)
+	m_bIsAlwaysRender = false;
+#endif
 }
 
 CInstanceBase::CInstanceBase()
@@ -3153,3 +3160,20 @@ void CInstanceBase::ClearSkillTarget()
 	m_dwSkillTargetVID = 0;
 }
 // END OF celine skill fix
+
+#if defined(__BL_RENDER_TARGET__)
+void CInstanceBase::SetLODLimits(DWORD dwModelIndex, float fFarLOD)
+{
+	CGrannyLODController* pLODCtrl = m_GraphicThingInstance.GetLODControllerPointer(dwModelIndex);
+	if (!pLODCtrl)
+		return;
+
+	pLODCtrl->SetLODLimits(0.0f, fFarLOD);
+}
+
+void CInstanceBase::SetAlwaysRender(bool val)
+{
+	m_bIsAlwaysRender = val;
+	m_GraphicThingInstance.SetAlwaysRender(val);
+}
+#endif

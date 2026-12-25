@@ -1,4 +1,5 @@
 #pragma once
+#include "../UserInterface/Locale_inc.h"
 
 #include "Ray.h"
 #include <vector>
@@ -161,6 +162,12 @@ class CGraphicBase
 		void		SetOrtho2D(float hres, float vres, float zres);
 		void		SetOrtho3D(float hres, float vres, float zmin, float zmax);
 		void		SetPerspective(float fov, float aspect, float nearz, float farz);
+#if defined(__BL_RENDER_TARGET__)
+		float		GetFOV() const;
+		float		GetAspect() const;
+		float		GetNearY() const;
+		float		GetFarY() const;
+#endif
 		float		GetFOV();
 		void		GetClipPlane(float * fNearY, float * fFarY)
 		{

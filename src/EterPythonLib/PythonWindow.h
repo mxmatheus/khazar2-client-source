@@ -1,4 +1,8 @@
 #pragma once
+#include "../UserInterface/Locale_inc.h"
+#if defined(__BL_RENDER_TARGET__)
+#include "../EterLib/GrpRenderTargetTexture.h"
+#endif
 
 #include "EterBase/Utils.h"
 
@@ -536,6 +540,25 @@ namespace UI
 		protected:
 			RECT m_restrictArea;
 	};
+
+#if defined(__BL_RENDER_TARGET__)
+	class CRenderTarget : public CWindow
+	{
+	public:
+		CRenderTarget(PyObject* ppyObject);
+		virtual ~CRenderTarget();
+
+		void SetRenderTarget(int index);
+
+	protected:
+		void OnUpdate();
+		void OnRender();
+
+	private:
+		int m_iIndex;
+		CGraphicRenderTargetTexture* m_pRenderTargetTexture;
+	};
+#endif
 };
 
 extern BOOL g_bOutlineBoxEnable;

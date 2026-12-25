@@ -206,6 +206,36 @@ PyObject * wndMgrRegisterDragButton(PyObject * poSelf, PyObject * poArgs)
 	return Py_BuildValue("K", pWindow);
 }
 
+#if defined(__BL_RENDER_TARGET__)
+PyObject* wndMgrRegisterRenderTarget(PyObject* poSelf, PyObject* poArgs)
+{
+	PyObject* po;
+	if (!PyTuple_GetObject(poArgs, 0, &po))
+		return Py_BuildException();
+	char* szLayer;
+	if (!PyTuple_GetString(poArgs, 1, &szLayer))
+		return Py_BuildException();
+
+	UI::CWindow* pWindow = UI::CWindowManager::Instance().RegisterRenderTarget(po, szLayer);
+	return Py_BuildValue("K", pWindow);
+}
+
+PyObject* wndMgrSetRenderTarget(PyObject* poSelf, PyObject* poArgs)
+{
+	UI::CWindow* pWindow;
+	if (!PyTuple_GetWindow(poArgs, 0, &pWindow))
+		return Py_BuildException();
+	int index;
+	if (!PyTuple_GetInteger(poArgs, 1, &index))
+		return Py_BuildException();
+
+	UI::CRenderTarget* pRenderTarget = dynamic_cast<UI::CRenderTarget*>(pWindow);
+	if (pRenderTarget)
+		pRenderTarget->SetRenderTarget(index);
+	return Py_BuildNone();
+}
+#endif
+
 // Box
 PyObject * wndMgrRegisterBox(PyObject * poSelf, PyObject * poArgs)
 {
@@ -2484,6 +2514,10 @@ void initwndMgr()
 		{ "RegisterRadioButton",		wndMgrRegisterRadioButton,			METH_VARARGS },
 		{ "RegisterToggleButton",		wndMgrRegisterToggleButton,			METH_VARARGS },
 		{ "RegisterDragButton",			wndMgrRegisterDragButton,			METH_VARARGS },
+#if defined(__BL_RENDER_TARGET__)
+		{ "RegisterRenderTarget",		wndMgrRegisterRenderTarget,			METH_VARARGS },
+		{ "SetRenderTarget",			wndMgrSetRenderTarget,				METH_VARARGS },
+#endif
 		{ "RegisterBox",				wndMgrRegisterBox,					METH_VARARGS },
 		{ "RegisterBar",				wndMgrRegisterBar,					METH_VARARGS },
 		{ "RegisterLine",				wndMgrRegisterLine,					METH_VARARGS },

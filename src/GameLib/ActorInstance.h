@@ -551,6 +551,10 @@ class CActorInstance : public IActorInstance, public IFlyTargetableObject
 		BOOL __SplashAttackProcess(CActorInstance & rVictim);
 		BOOL __NormalAttackProcess(CActorInstance & rVictim);
 		bool __CanInputNormalAttackCommand();
+#if defined(__BL_RENDER_TARGET__)
+		WORD NextValidMotion();
+		bool IsMotionDone();
+#endif
 		
 	private:
 		void __Shake(DWORD dwDuration);

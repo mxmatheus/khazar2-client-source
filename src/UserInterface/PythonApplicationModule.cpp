@@ -1,4 +1,24 @@
 #include "StdAfx.h"
+#include "PythonApplication.h"
+#if defined(__BL_RENDER_TARGET__)
+PyObject* appIllustratedCreate(PyObject* poSelf, PyObject* poArgs)
+{
+	CPythonApplication::Instance().IllustratedCreate();
+	return Py_BuildNone();
+}
+
+PyObject* appMyShopDecoBGCreate(PyObject* poSelf, PyObject* poArgs)
+{
+	CPythonApplication::Instance().MyShopDecoBGCreate();
+	return Py_BuildNone();
+}
+
+PyObject* appYutnoriCreate(PyObject* poSelf, PyObject* poArgs)
+{
+	CPythonApplication::Instance().YutnoriCreate();
+	return Py_BuildNone();
+}
+#endif
 #include "Resource.h"
 #include "PythonApplication.h"
 #include "EterLib/Camera.h"
@@ -1197,6 +1217,11 @@ void initapp()
 		{ "Create",						appCreate,						METH_VARARGS },
 		{ "Process",					appProcess,						METH_VARARGS },
 		{ "Exit",						appExit,						METH_VARARGS },
+#if defined(__BL_RENDER_TARGET__)
+		{ "IllustratedCreate",			appIllustratedCreate,			METH_VARARGS },
+		{ "MyShopDecoBGCreate",			appMyShopDecoBGCreate,			METH_VARARGS },
+		{ "YutnoriCreate",				appYutnoriCreate,				METH_VARARGS },
+#endif
 		{ "Abort",						appAbort,						METH_VARARGS },
 		{ "SetMouseHandler",			appSetMouseHandler,				METH_VARARGS },		
 		{ "IsExistFile",				appIsExistFile,					METH_VARARGS },
@@ -1501,5 +1526,10 @@ void initapp()
 	PyModule_AddIntConstant(poModule, "ENABLE_ATLAS_SCALE",	1);
 #else
 	PyModule_AddIntConstant(poModule, "ENABLE_ATLAS_SCALE",	0);
+#endif
+#if defined(__BL_RENDER_TARGET__)
+	PyModule_AddIntConstant(poModule, "__BL_RENDER_TARGET__",	1);
+#else
+	PyModule_AddIntConstant(poModule, "__BL_RENDER_TARGET__",	0);
 #endif
 }

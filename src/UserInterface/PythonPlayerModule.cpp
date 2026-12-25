@@ -1,4 +1,114 @@
 #include "StdAfx.h"
+#if defined(__BL_RENDER_TARGET__)
+#include "PythonIllustratedManager.h"
+#include "PythonMyShopDecoManager.h"
+#include "PythonYutnoriManager.h"
+
+PyObject* playerIllustrationSelectModel(PyObject* poSelf, PyObject* poArgs)
+{
+	int iVnum;
+	if (!PyTuple_GetInteger(poArgs, 0, &iVnum))
+		return Py_BadArgument();
+
+	return Py_BuildValue("b", CPythonIllustratedManager::Instance().SelectModel(iVnum));
+}
+
+PyObject* playerIllustrationShow(PyObject* poSelf, PyObject* poArgs)
+{
+	bool isShow;
+	if (!PyTuple_GetBoolean(poArgs, 0, &isShow))
+		return Py_BadArgument();
+
+	CPythonIllustratedManager::Instance().SetShow(isShow);
+	return Py_BuildNone();
+}
+
+PyObject* playerIllustrationChangeMotion(PyObject* poSelf, PyObject* poArgs)
+{
+	int iVnum;
+	if (!PyTuple_GetInteger(poArgs, 0, &iVnum))
+		return Py_BadArgument();
+
+	CPythonIllustratedManager::Instance().ChangeMotion(iVnum);
+	return Py_BuildNone();
+}
+
+PyObject* playerIllustrationModelRotation(PyObject* poSelf, PyObject* poArgs)
+{
+	float fRot;
+	if (!PyTuple_GetFloat(poArgs, 0, &fRot))
+		return Py_BadArgument();
+
+	CPythonIllustratedManager::Instance().ModelRotation(fRot);
+	return Py_BuildNone();
+}
+
+PyObject* playerIllustrationModelUpDown(PyObject* poSelf, PyObject* poArgs)
+{
+	bool bUp;
+	if (!PyTuple_GetBoolean(poArgs, 0, &bUp))
+		return Py_BadArgument();
+
+	CPythonIllustratedManager::Instance().ModelUpDown(bUp);
+	return Py_BuildNone();
+}
+
+PyObject* playerIllustrationModelZoom(PyObject* poSelf, PyObject* poArgs)
+{
+	bool bZoom;
+	if (!PyTuple_GetBoolean(poArgs, 0, &bZoom))
+		return Py_BadArgument();
+
+	CPythonIllustratedManager::Instance().ModelZoom(bZoom);
+	return Py_BuildNone();
+}
+
+PyObject* playerIllustrationModelViewReset(PyObject* poSelf, PyObject* poArgs)
+{
+	CPythonIllustratedManager::Instance().ModelViewReset();
+	return Py_BuildNone();
+}
+
+PyObject* playerMyShopDecoShow(PyObject* poSelf, PyObject* poArgs)
+{
+	bool bShow;
+	if (!PyTuple_GetBoolean(poArgs, 0, &bShow))
+		return Py_BadArgument();
+
+	CPythonMyShopDecoManager::Instance().SetShow(bShow);
+	return Py_BuildNone();
+}
+
+PyObject* playerSelectShopModel(PyObject* poSelf, PyObject* poArgs)
+{
+	int iVnum;
+	if (!PyTuple_GetInteger(poArgs, 0, &iVnum))
+		return Py_BadArgument();
+
+	CPythonMyShopDecoManager::Instance().SelectModel(iVnum);
+	return Py_BuildNone();
+}
+
+PyObject* playerYutnoriShow(PyObject* poSelf, PyObject* poArgs)
+{
+	bool bShow;
+	if (!PyTuple_GetBoolean(poArgs, 0, &bShow))
+		return Py_BadArgument();
+
+	CPythonYutnoriManager::Instance().SetShow(bShow);
+	return Py_BuildNone();
+}
+
+PyObject* playerYutnoriChangeMotion(PyObject* poSelf, PyObject* poArgs)
+{
+	int iMotionIndex;
+	if (!PyTuple_GetInteger(poArgs, 0, &iMotionIndex))
+		return Py_BadArgument();
+
+	CPythonYutnoriManager::Instance().ChangeMotion(iMotionIndex);
+	return Py_BuildNone();
+}
+#endif
 #include "PythonPlayer.h"
 #include "PythonApplication.h"
 
@@ -2171,6 +2281,21 @@ void initPlayer()
 	static PyMethodDef s_methods[] =
 	{
 		{ "GetAutoPotionInfo",			playerGetAutoPotionInfo,			METH_VARARGS },
+#if defined(__BL_RENDER_TARGET__)
+		{ "IllustrationSelectModel",	playerIllustrationSelectModel,		METH_VARARGS },
+		{ "IllustrationShow",			playerIllustrationShow,				METH_VARARGS },
+		{ "IllustrationChangeMotion",	playerIllustrationChangeMotion,		METH_VARARGS },
+		{ "IllustrationModelRotation",	playerIllustrationModelRotation,	METH_VARARGS },
+		{ "IllustrationModelUpDown",	playerIllustrationModelUpDown,		METH_VARARGS },
+		{ "IllustrationModelZoom",		playerIllustrationModelZoom,		METH_VARARGS },
+		{ "IllustrationModelViewReset",	playerIllustrationModelViewReset,	METH_VARARGS },
+
+		{ "MyShopDecoShow",				playerMyShopDecoShow,				METH_VARARGS },
+		{ "SelectShopModel",			playerSelectShopModel,				METH_VARARGS },
+
+		{ "YutnoriShow",				playerYutnoriShow,					METH_VARARGS },
+		{ "YutnoriChangeMotion",		playerYutnoriChangeMotion,			METH_VARARGS },
+#endif
 		{ "SetAutoPotionInfo",			playerSetAutoPotionInfo,			METH_VARARGS },
 
 		{ "PickCloseItem",				playerPickCloseItem,				METH_VARARGS },
