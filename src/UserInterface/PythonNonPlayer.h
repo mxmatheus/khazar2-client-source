@@ -137,6 +137,39 @@ class CPythonNonPlayer : public CSingleton<CPythonNonPlayer>
 		// Function for outer
 		void				GetMatchableMobList(int iLevel, int iInterval, TMobTableList * pMobTableList);
 
+#ifdef ENABLE_SEND_TARGET_INFO
+		enum EMobItemDropGrid
+		{
+			MAX_MOB_ITEM_DROP_GRID_SLOT_X = 5,
+			MAX_MOB_ITEM_DROP_GRID_SLOT_Y = 8,
+			MAX_MOB_ITEM_DROP_GRID_SIZE = MAX_MOB_ITEM_DROP_GRID_SLOT_X * MAX_MOB_ITEM_DROP_GRID_SLOT_Y,
+		};
+
+		struct SMobItemDrop
+		{
+			DWORD dwVnum;
+			WORD wCount;
+		};
+
+		using TMobDropItemVec = std::vector<SMobItemDrop>;
+		using TMobDropItemMap = std::unordered_map<DWORD, TMobDropItemVec>;
+
+		BOOL				SelectMobData(DWORD dwRaceVnum);
+		TMobTable*			GetSelectedMobDataPointer();
+
+		void				AddItemDrop(DWORD dwRaceVnum, DWORD dwVnum, WORD wCount);
+		void				ClearItemDrop();
+		TMobDropItemVec*	GetItemDropVec(DWORD dwVnum);
+
+		void				SetDropMetinStone(bool bDropMetinStone) { m_bDropMetinStone = bDropMetinStone; }
+		bool				GetDropMetinStone() const { return m_bDropMetinStone; }
+#endif
+
 	protected:
 		TNonPlayerDataMap	m_NonPlayerDataMap;
+#ifdef ENABLE_SEND_TARGET_INFO
+		TMobTable*			m_pSelectedMobData = nullptr;
+		TMobDropItemMap		m_MobItemDropMap;
+		bool				m_bDropMetinStone = false;
+#endif
 };

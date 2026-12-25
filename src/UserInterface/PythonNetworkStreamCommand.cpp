@@ -185,6 +185,19 @@ void CPythonNetworkStream::ServerCommand(char * c_szCommand)
 		//UINT uMoney= atoi(TokenVector[1].c_str());		
 		
 	}
+#ifdef ENABLE_SEND_TARGET_INFO
+	else if (!strcmpi(szCmd, "RefreshMonsterDropInfo"))
+	{
+		if (TokenVector.size() != 2)
+		{
+			TraceError("CPythonNetworkStream::ServerCommand(c_szCommand=%s) - Strange Parameter Count : %zu", c_szCommand, TokenVector.size());
+			return;
+		}
+
+		const DWORD dwRace = static_cast<DWORD>(atoi(TokenVector[1].c_str()));
+		PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "BINARY_RefreshTargetMonsterDropInfo", Py_BuildValue("(i)", dwRace));
+	}
+#endif
 	// GIFT NOTIFY
 	else if (!strcmpi(szCmd, "gift"))
 	{

@@ -497,6 +497,12 @@ class CPythonNetworkStream : public CNetworkStream, public CSingleton<CPythonNet
 
 		// Target
 		bool RecvTargetPacket();
+#ifdef ENABLE_SEND_TARGET_INFO
+		bool RecvTargetInfoPacket();
+	public:
+		bool SendTargetInfoPacket(DWORD dwVID);
+	protected:
+#endif
 		bool RecvViewEquipPacket();
 		bool RecvDamageInfoPacket();
 

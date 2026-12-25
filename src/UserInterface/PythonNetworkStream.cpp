@@ -890,6 +890,9 @@ void CPythonNetworkStream::RegisterGameHandlers()
 	h[GC::TARGET_CREATE_NEW]      = { &CPythonNetworkStream::RecvTargetCreatePacketNew,    sizeof(TPacketGCTargetCreateNew),            false };
 	h[GC::TARGET_UPDATE]          = { &CPythonNetworkStream::RecvTargetUpdatePacket,       sizeof(TPacketGCTargetUpdate),               false };
 	h[GC::TARGET_DELETE]          = { &CPythonNetworkStream::RecvTargetDeletePacket,       sizeof(TPacketGCTargetDelete),               false };
+#ifdef ENABLE_SEND_TARGET_INFO
+	h[GC::TARGET_INFO]            = { &CPythonNetworkStream::RecvTargetInfoPacket,         sizeof(TPacketGCTargetInfo),                 true  };
+#endif
 
 	// Affect
 	h[GC::AFFECT_ADD]             = { &CPythonNetworkStream::RecvAffectAddPacket,          sizeof(TPacketGCAffectAdd),                  false };

@@ -1627,6 +1627,21 @@ PyObject* netRegisterErrorLog(PyObject* poSelf, PyObject* poArgs)
 	return Py_BuildNone();
 }
 
+#ifdef ENABLE_SEND_TARGET_INFO
+PyObject* netRequestTargetInfo(PyObject* poSelf, PyObject* poArgs)
+{
+	int iVID = 0;
+	if (!PyArg_ParseTuple(poArgs, "i", &iVID))
+		return Py_BuildException();
+
+	if (iVID <= 0)
+		return Py_BuildNone();
+
+	CPythonNetworkStream::Instance().SendTargetInfoPacket(static_cast<DWORD>(iVID));
+	return Py_BuildNone();
+}
+#endif
+
 void initnet()
 {
 	static PyMethodDef s_methods[] =
@@ -1785,6 +1800,9 @@ void initnet()
 
 		// Log
 		{ "RegisterErrorLog",						netRegisterErrorLog,						METH_VARARGS },
+#ifdef ENABLE_SEND_TARGET_INFO
+		{ "RequestTargetInfo",						netRequestTargetInfo,						METH_VARARGS },
+#endif
 
 		{ NULL,										NULL,										NULL },
 	};

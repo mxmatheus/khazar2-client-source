@@ -174,6 +174,9 @@ void CPythonNonPlayer::GetMatchableMobList(int iLevel, int iInterval, TMobTableL
 
 void CPythonNonPlayer::Clear()
 {
+#ifdef ENABLE_SEND_TARGET_INFO
+	m_pSelectedMobData = nullptr;
+#endif
 }
 
 void CPythonNonPlayer::Destroy()
@@ -183,7 +186,52 @@ void CPythonNonPlayer::Destroy()
 		delete itor->second;
 	}
 	m_NonPlayerDataMap.clear();
+#ifdef ENABLE_SEND_TARGET_INFO
+	m_pSelectedMobData = nullptr;
+	m_MobItemDropMap.clear();
+#endif
 }
+
+#ifdef ENABLE_SEND_TARGET_INFO
+BOOL CPythonNonPlayer::SelectMobData(DWORD dwRaceVnum)
+{
+	TMobTable* pTable = const_cast<TMobTable*>(GetTable(dwRaceVnum));
+	if (!pTable)
+		return FALSE;
+
+	m_pSelectedMobData = pTable;
+	return TRUE;
+}
+
+CPythonNonPlayer::TMobTable* CPythonNonPlayer::GetSelectedMobDataPointer()
+{
+	return m_pSelectedMobData;
+}
+
+void CPythonNonPlayer::AddItemDrop(DWORD dwRaceVnum, DWORD dwVnum, WORD wCount)
+{
+	auto& rVec = m_MobItemDropMap[dwRaceVnum];
+	auto vFind = std::find_if(rVec.begin(), rVec.end(),
+		[dwVnum](const SMobItemDrop& rItem) { return rItem.dwVnum == dwVnum; });
+	if (vFind != rVec.end())
+		return;
+	rVec.push_back({ dwVnum, wCount });
+}
+
+void CPythonNonPlayer::ClearItemDrop()
+{
+	m_MobItemDropMap.clear();
+	m_bDropMetinStone = false;
+}
+
+CPythonNonPlayer::TMobDropItemVec* CPythonNonPlayer::GetItemDropVec(DWORD dwVnum)
+{
+	auto it = m_MobItemDropMap.find(dwVnum);
+	if (it != m_MobItemDropMap.end())
+		return &(it->second);
+	return nullptr;
+}
+#endif
 
 CPythonNonPlayer::CPythonNonPlayer()
 {

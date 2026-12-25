@@ -123,6 +123,9 @@ namespace CG
     // UI / Targeting
     constexpr uint16_t TARGET             = 0x0A01;
     constexpr uint16_t ON_CLICK           = 0x0A02;
+#ifdef ENABLE_SEND_TARGET_INFO
+    constexpr uint16_t TARGET_INFO        = 0x0A03;
+#endif
     constexpr uint16_t CHARACTER_POSITION = 0x0A60;
 
     // World
@@ -253,6 +256,9 @@ namespace GC
     constexpr uint16_t TARGET_UPDATE      = 0x0A11;
     constexpr uint16_t TARGET_DELETE      = 0x0A12;
     constexpr uint16_t TARGET_CREATE_NEW  = 0x0A13;
+#ifdef ENABLE_SEND_TARGET_INFO
+    constexpr uint16_t TARGET_INFO        = 0x0A14;
+#endif
     constexpr uint16_t AFFECT_ADD         = 0x0A20;
     constexpr uint16_t AFFECT_REMOVE      = 0x0A21;
     constexpr uint16_t SEPCIAL_EFFECT     = 0x0A30;
@@ -1878,6 +1884,30 @@ typedef struct packet_target
     uint32_t       dwVID;
     uint8_t        bHPPercent;
 } TPacketGCTarget;
+
+#ifdef ENABLE_SEND_TARGET_INFO
+typedef struct SPacketGCTargetDropInfo
+{
+    uint32_t       dwVnum;
+    uint8_t        bCount;
+} TPacketGCTargetDropInfo;
+
+typedef struct SPacketGCTargetInfo
+{
+    uint16_t       header;
+    uint16_t       length;
+    uint32_t       dwRaceVnum;
+    uint32_t       dwVID;
+    uint8_t        bDropMetinStone;
+} TPacketGCTargetInfo;
+
+typedef struct SPacketCGTargetInfo
+{
+    uint16_t       header;
+    uint16_t       length;
+    uint32_t       dwVID;
+} TPacketCGTargetInfo;
+#endif
 
 typedef struct packet_damage_info
 {

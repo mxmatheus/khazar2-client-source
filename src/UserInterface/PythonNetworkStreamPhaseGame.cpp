@@ -2490,6 +2490,72 @@ bool CPythonNetworkStream::SendTargetPacket(DWORD dwVID)
 	return true;
 }
 
+#ifdef ENABLE_SEND_TARGET_INFO
+bool CPythonNetworkStream::SendTargetInfoPacket(DWORD dwVID)
+{
+	TPacketCGTargetInfo packet;
+	packet.header = CG::TARGET_INFO;
+	packet.length = sizeof(packet);
+	packet.dwVID = dwVID;
+
+	if (!Send(sizeof(packet), &packet))
+	{
+		Tracen("Send TargetInfo Packet Error");
+		return false;
+	}
+
+	return true;
+}
+
+bool CPythonNetworkStream::RecvTargetInfoPacket()
+{
+	TPacketGCTargetInfo TargetInfoPacket;
+	if (!Recv(sizeof(TPacketGCTargetInfo), &TargetInfoPacket))
+	{
+		Tracen("Recv TargetInfo Packet Error");
+		return false;
+	}
+
+	if (TargetInfoPacket.length < sizeof(TPacketGCTargetInfo))
+		return false;
+
+	CPythonNonPlayer::Instance().ClearItemDrop();
+
+	CInstanceBase* pInstance = CPythonCharacterManager::Instance().GetInstancePtr(TargetInfoPacket.dwVID);
+	const bool bValid = (pInstance && (pInstance->IsEnemy() || (pInstance->IsStone() && !pInstance->IsDead())));
+
+	UINT uiPacketSize = TargetInfoPacket.length - sizeof(TPacketGCTargetInfo);
+	while (uiPacketSize >= sizeof(TPacketGCTargetDropInfo))
+	{
+		TPacketGCTargetDropInfo dropInfo;
+		if (!Recv(sizeof(dropInfo), &dropInfo))
+			return false;
+
+		uiPacketSize -= sizeof(dropInfo);
+		if (bValid)
+		{
+			CPythonNonPlayer::Instance().AddItemDrop(
+				TargetInfoPacket.dwRaceVnum,
+				dropInfo.dwVnum,
+				dropInfo.bCount
+			);
+		}
+	}
+
+	if (uiPacketSize > 0)
+	{
+		std::vector<char> dummy(uiPacketSize);
+		if (!Recv(uiPacketSize, dummy.data()))
+			return false;
+	}
+
+	if (bValid)
+		CPythonNonPlayer::Instance().SetDropMetinStone(TargetInfoPacket.bDropMetinStone != 0);
+
+	return true;
+}
+#endif
+
 bool CPythonNetworkStream::SendSyncPositionElementPacket(DWORD dwVictimVID, DWORD dwVictimX, DWORD dwVictimY)
 {
 	TPacketCGSyncPositionElement kSyncPos;
