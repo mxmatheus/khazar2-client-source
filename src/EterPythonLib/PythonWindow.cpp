@@ -1266,7 +1266,7 @@ namespace UI
 			}
 			else if ('+' == cChar)
 			{
-				strImageFileName = m_strPath + "plus.sub";
+				strImageFileName = "d:/ymir work/ui/game/taskbar/infobtn.tga";
 			}
 			else if ('m' == cChar)
 			{

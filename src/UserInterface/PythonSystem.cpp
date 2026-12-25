@@ -319,7 +319,7 @@ void CPythonSystem::SetDefaultConfig()
 	m_Config.bShowDamage		= true;
 	m_Config.bShowSalesText		= true;
 #ifdef ENABLE_FOV_OPTION
-	m_Config.bExtendedFOV		= false;
+	m_Config.fFOV				= 30.0f;
 #endif
 }
 
@@ -369,14 +369,26 @@ void CPythonSystem::SetShowSalesTextFlag(int iFlag)
 }
 
 #ifdef ENABLE_FOV_OPTION
+float CPythonSystem::GetFOV()
+{
+	return m_Config.fFOV;
+}
+
+void CPythonSystem::SetFOV(float fFOV)
+{
+	if (fFOV < 30.0f) fFOV = 30.0f;
+	if (fFOV > 100.0f) fFOV = 100.0f;
+	m_Config.fFOV = fFOV;
+}
+
 bool CPythonSystem::IsExtendedFOV()
 {
-	return m_Config.bExtendedFOV;
+	return m_Config.fFOV > 30.5f;
 }
 
 void CPythonSystem::SetExtendedFOV(int iFlag)
 {
-	m_Config.bExtendedFOV = iFlag == 1 ? true : false;
+	m_Config.fFOV = iFlag == 1 ? 75.0f : 30.0f;
 }
 #endif
 
@@ -479,7 +491,9 @@ bool CPythonSystem::LoadConfig()
 			m_Config.bShowSalesText = atoi(value) == 1 ? true : false;
 #ifdef ENABLE_FOV_OPTION
 		else if (!stricmp(command, "EXTENDED_FOV"))
-			m_Config.bExtendedFOV = atoi(value) == 1 ? true : false;
+			m_Config.fFOV = atoi(value) == 1 ? 75.0f : 30.0f;
+		else if (!stricmp(command, "FOV_LEVEL"))
+			SetFOV(static_cast<float>(atof(value)));
 #endif
 	}
 
@@ -568,7 +582,7 @@ bool CPythonSystem::SaveConfig()
 	if (m_Config.bShowSalesText == 0)
 		fprintf(fp, "SHOW_SALESTEXT		%d\n", m_Config.bShowSalesText);
 #ifdef ENABLE_FOV_OPTION
-	fprintf(fp, "EXTENDED_FOV		%d\n", m_Config.bExtendedFOV);
+	fprintf(fp, "FOV_LEVEL		%.2f\n", m_Config.fFOV);
 #endif
 
 	fprintf(fp, "USE_DEFAULT_IME		%d\n", m_Config.bUseDefaultIME);

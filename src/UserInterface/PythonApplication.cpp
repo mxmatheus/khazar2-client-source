@@ -173,10 +173,7 @@ void CPythonApplication::RenderGame()
 	float fFarClip = m_pyBackground.GetFarClip();
 
 #ifdef ENABLE_FOV_OPTION
-	if (CPythonSystem::Instance().IsExtendedFOV())
-		m_pyGraphic.SetPerspective(CAMERA_PERSPECTIVE * 2.5f, fAspect, 100.0, fFarClip);
-	else
-		m_pyGraphic.SetPerspective(CAMERA_PERSPECTIVE, fAspect, 100.0, fFarClip);
+	m_pyGraphic.SetPerspective(CPythonSystem::Instance().GetFOV(), fAspect, 100.0, fFarClip);
 #else
 	m_pyGraphic.SetPerspective(30.0f, fAspect, 100.0, fFarClip);
 #endif
@@ -254,10 +251,7 @@ void CPythonApplication::UpdateGame()
 		float fFarClip = CPythonBackground::Instance().GetFarClip();
 
 #ifdef ENABLE_FOV_OPTION
-		if (CPythonSystem::Instance().IsExtendedFOV())
-			s.SetPerspective(CAMERA_PERSPECTIVE * 2.5f, fAspect, 100.0f, fFarClip);
-		else
-			s.SetPerspective(CAMERA_PERSPECTIVE, fAspect, 100.0f, fFarClip);
+		s.SetPerspective(CPythonSystem::Instance().GetFOV(), fAspect, 100.0f, fFarClip);
 #else
 		s.SetPerspective(30.0f,fAspect, 100.0f, fFarClip);
 #endif

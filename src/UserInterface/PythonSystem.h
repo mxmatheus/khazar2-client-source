@@ -79,7 +79,7 @@ class CPythonSystem : public CSingleton<CPythonSystem>
 			bool			bShowDamage;
 			bool			bShowSalesText;
 #ifdef ENABLE_FOV_OPTION
-			bool			bExtendedFOV;
+			float			fFOV;
 #endif
 		} TConfig;
 
@@ -126,6 +126,8 @@ class CPythonSystem : public CSingleton<CPythonSystem>
 		void							SetShowDamageFlag(int iFlag);
 		void							SetShowSalesTextFlag(int iFlag);
 #ifdef ENABLE_FOV_OPTION
+		float							GetFOV();
+		void							SetFOV(float fFOV);
 		bool							IsExtendedFOV();
 		void							SetExtendedFOV(int iFlag);
 #endif

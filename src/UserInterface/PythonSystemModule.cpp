@@ -373,6 +373,20 @@ PyObject * systemSetShadowLevel(PyObject * poSelf, PyObject * poArgs)
 }
 
 #ifdef ENABLE_FOV_OPTION
+PyObject * systemSetFOV(PyObject * poSelf, PyObject * poArgs)
+{
+	float fFOV;
+	if (!PyTuple_GetFloat(poArgs, 0, &fFOV))
+		return Py_BuildException();
+	CPythonSystem::Instance().SetFOV(fFOV);
+	return Py_BuildNone();
+}
+
+PyObject * systemGetFOV(PyObject * poSelf, PyObject * poArgs)
+{
+	return Py_BuildValue("f", CPythonSystem::Instance().GetFOV());
+}
+
 PyObject * systemSetExtendedFOV(PyObject * poSelf, PyObject * poArgs)
 {
 	int iFlag;
@@ -461,6 +475,8 @@ void initsystem()
 		{ "SetShowSalesTextFlag",		systemSetShowSalesTextFlag,		METH_VARARGS },
 		{ "IsShowSalesText",			systemIsShowSalesText,			METH_VARARGS },
 #ifdef ENABLE_FOV_OPTION
+		{ "SetFOV",						systemSetFOV,					METH_VARARGS },
+		{ "GetFOV",						systemGetFOV,					METH_VARARGS },
 		{ "SetExtendedFOV",				systemSetExtendedFOV,			METH_VARARGS },
 		{ "IsExtendedFOV",				systemIsExtendedFOV,			METH_VARARGS },
 #endif
