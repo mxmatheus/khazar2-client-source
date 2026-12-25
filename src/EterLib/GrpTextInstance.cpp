@@ -1129,7 +1129,7 @@ void CGraphicTextInstance::Render(RECT * pClipRect)
 		{
 			if (rEmo.pInstance)
 			{
-				rEmo.pInstance->SetPosition(m_v3Position.x + rEmo.x, m_v3Position.y + 7.0f - (rEmo.pInstance->GetHeight() * 0.5f));
+				rEmo.pInstance->SetPosition(fStanX + rEmo.x, fStanY + (m_textHeight * 0.5f) - (rEmo.pInstance->GetHeight() * 0.5f));
 				rEmo.pInstance->Render();
 			}
 		}
