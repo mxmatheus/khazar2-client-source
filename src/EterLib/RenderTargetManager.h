@@ -34,7 +34,7 @@ public:
 	void CreateRenderTargetTextures();
 	void ReleaseRenderTargetTextures();
 
-	bool CreateX8R8G8B8Texture(DWORD width, DWORD height);
+	bool CreateX8R8G8B8Texture(DWORD width, DWORD height, int index = ERENDERTARGETINDEX::RENDER_TARGET_INDEX_ILLUSTRATED);
 	bool CreateA8R8G8B8Texture(DWORD width, DWORD height, int index);
 
 	CGraphicRenderTargetTexture* GetRenderTargetTexture(int index) const;

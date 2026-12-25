@@ -61,11 +61,11 @@ void CRenderTargetManager::ReleaseRenderTargetTextures()
 		elem.second->ReleaseTextures();
 }
 
-bool CRenderTargetManager::CreateX8R8G8B8Texture(DWORD width, DWORD height)
+bool CRenderTargetManager::CreateX8R8G8B8Texture(DWORD width, DWORD height, int index)
 {
 	m_dwWidth = width;
 	m_dwHeight = height;
-	return __CreateRenderTargetTexture(ERENDERTARGETINDEX::RENDER_TARGET_INDEX_ILLUSTRATED, width, height, D3DFMT_X8R8G8B8, D3DFMT_D16);
+	return __CreateRenderTargetTexture(index, width, height, D3DFMT_X8R8G8B8, D3DFMT_D16);
 }
 
 bool CRenderTargetManager::CreateA8R8G8B8Texture(DWORD width, DWORD height, int index)

@@ -47,18 +47,26 @@ bool CPythonItemPreviewManager::CreateBackground(const char* c_szImgPath, DWORD 
 		return true;
 
 	CResource* pResource = CResourceManager::Instance().GetResourcePointer(c_szImgPath);
-	if (!pResource || pResource->IsEmpty())
+	if (!pResource)
 		return false;
 
 	CGraphicImage* pImage = dynamic_cast<CGraphicImage*>(pResource);
-	if (!pImage || pImage->GetWidth() <= 0 || pImage->GetHeight() <= 0)
+	if (!pImage)
+		return false;
+
+	if (pImage->IsEmpty())
+		pImage->Load();
+
+	const float fImgW = static_cast<float>(pImage->GetWidth());
+	const float fImgH = static_cast<float>(pImage->GetHeight());
+	if (fImgW <= 0.0f || fImgH <= 0.0f)
 		return false;
 
 	m_pBackground = std::make_unique<CGraphicImageInstance>();
 	m_pBackground->SetImagePointer(pImage);
 	m_pBackground->SetScale(
-		static_cast<float>(m_dwTexWidth) / static_cast<float>(pImage->GetWidth()),
-		static_cast<float>(m_dwTexHeight) / static_cast<float>(pImage->GetHeight())
+		static_cast<float>(m_dwTexWidth) / fImgW,
+		static_cast<float>(m_dwTexHeight) / fImgH
 	);
 	return true;
 }
@@ -75,7 +83,7 @@ void CPythonItemPreviewManager::RenderBackground() const
 	if (!CRenderTargetManager::Instance().ChangeRenderTarget(CRenderTargetManager::RENDER_TARGET_INDEX_ITEMPREVIEW))
 		return;
 
-	CRenderTargetManager::Instance().ClearRenderTarget();
+	CRenderTargetManager::Instance().ClearRenderTarget(0xFF141414);
 	CPythonGraphic::Instance().SetInterfaceRenderState();
 
 	if (m_pBackground)
@@ -223,11 +231,12 @@ void CPythonItemPreviewManager::RenderModel() const
 	const BOOL bIsFog = STATEMANAGER.GetRenderState(D3DRS_FOGENABLE);
 	STATEMANAGER.SetRenderState(D3DRS_FOGENABLE, FALSE);
 
+	rkGraphic.PushState();
+	rkGraphic.SetGameRenderState();
+
 	CCameraManager& rkCamMgr = CCameraManager::Instance();
 	rkCamMgr.SetCurrentCamera(CCameraManager::DEFAULT_MYSHOPDECO_CAMERA);
 	CCamera* pCam = rkCamMgr.GetCurrentCamera();
-
-	rkGraphic.PushState();
 
 	if (pCam)
 	{

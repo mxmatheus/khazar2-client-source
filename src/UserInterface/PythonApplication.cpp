@@ -990,7 +990,7 @@ bool CPythonApplication::Create(PyObject * poSelf, const char * c_szName, int wi
 		if (!CRenderTargetManager::Instance().CreateA8R8G8B8Texture(m_dwWidth, m_dwHeight, CRenderTargetManager::ERENDERTARGETINDEX::RENDER_TARGET_INDEX_YUTNORI))
 			return false;
 
-		if (!CRenderTargetManager::Instance().CreateA8R8G8B8Texture(m_dwWidth, m_dwHeight, CRenderTargetManager::ERENDERTARGETINDEX::RENDER_TARGET_INDEX_ITEMPREVIEW))
+		if (!CRenderTargetManager::Instance().CreateX8R8G8B8Texture(m_dwWidth, m_dwHeight, CRenderTargetManager::ERENDERTARGETINDEX::RENDER_TARGET_INDEX_ITEMPREVIEW))
 			return false;
 #endif
 
