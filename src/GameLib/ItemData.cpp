@@ -233,6 +233,10 @@ const char* CItemData::GetUseTypeString() const
 
 DWORD CItemData::GetWeaponType() const
 {
+#ifdef ENABLE_WEAPON_COSTUME_SYSTEM
+	if (m_ItemTable.bType == ITEM_TYPE_COSTUME && m_ItemTable.bSubType == COSTUME_WEAPON)
+		return m_ItemTable.alValues[3];
+#endif
 	return m_ItemTable.bSubType;
 }
 
