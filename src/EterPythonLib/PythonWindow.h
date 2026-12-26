@@ -450,6 +450,7 @@ namespace UI
 			void AppendImage(const char * c_szFileName);
 			void SetRenderingRect(float fLeft, float fTop, float fRight, float fBottom);
 			void SetRenderingMode(int iMode);
+			void SetScale(float fx, float fy);
 
 			void ResetFrame();
 

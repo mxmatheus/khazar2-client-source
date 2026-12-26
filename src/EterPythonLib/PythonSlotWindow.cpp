@@ -1216,8 +1216,12 @@ void CSlotWindow::OnRender()
 		{
 			int ix = m_rect.left + rSlot.ixPosition;
 			int iy = m_rect.top + rSlot.iyPosition;
+			const float fyScale = (rSlot.byyPlacedItemSize > 1) ? static_cast<float>(rSlot.byyPlacedItemSize) : 1.0f;
+			m_pSlotActiveEffect->SetScale(1.0f, fyScale);
 			m_pSlotActiveEffect->SetPosition(ix, iy);
 			m_pSlotActiveEffect->Render();
+			if (fyScale != 1.0f)
+				m_pSlotActiveEffect->SetScale(1.0f, 1.0f);
 		}
 	}
 

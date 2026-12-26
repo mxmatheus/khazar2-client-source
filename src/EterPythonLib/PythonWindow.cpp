@@ -1792,6 +1792,12 @@ namespace UI
 		setRenderingMode.iMode = iMode;
 		for_each(m_ImageVector.begin(), m_ImageVector.end(), setRenderingMode);
 	}
+	void CAniImageBox::SetScale(float fx, float fy)
+	{
+		for (auto* pInstance : m_ImageVector)
+			if (pInstance)
+				pInstance->SetScale(fx, fy);
+	}
 
 	void CAniImageBox::ResetFrame()
 	{
