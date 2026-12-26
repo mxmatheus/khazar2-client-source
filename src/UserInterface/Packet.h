@@ -86,6 +86,9 @@ namespace CG
     constexpr uint16_t QUICKSLOT_SWAP     = 0x050B;
     constexpr uint16_t REFINE             = 0x050C;
     constexpr uint16_t DRAGON_SOUL_REFINE = 0x050D;
+#ifdef NEW_ADD_INVENTORY
+    constexpr uint16_t ENVANTER_BLACK     = 0x050E;
+#endif
 
     // Chat
     constexpr uint16_t CHAT               = 0x0601;
@@ -1676,6 +1679,9 @@ enum EPointTypes
 	POINT_RESIST_CRITICAL = 136,		// 크리티컬 저항	: 상대의 크리티컬 확률을 감소
 	POINT_RESIST_PENETRATE = 137,		// 관통타격 저항	: 상대의 관통타격 확률을 감소
 	// MR-10: -- END OF -- Added missing POINT_* values
+#ifdef NEW_ADD_INVENTORY
+	POINT_BLACK = 145,
+#endif
 
 	// 클라이언트 포인트
 	POINT_MIN_WEP = 200,
@@ -2144,6 +2150,14 @@ typedef struct SPacketGCSkillChoose
 	uint16_t	length;
 	uint16_t	job;
 } TPacketGCSkillChoose;
+#endif
+
+#ifdef NEW_ADD_INVENTORY
+typedef struct envanter_paketi
+{
+	uint16_t	header;
+	uint16_t	length;
+} TPacketCGEnvanter;
 #endif
 
 typedef struct packet_party_invite

@@ -1618,4 +1618,9 @@ void initapp()
 #else
 	PyModule_AddIntConstant(poModule, "ENABLE_SKILL_CHOOSE_SYSTEM",	0);
 #endif
+#ifdef NEW_ADD_INVENTORY
+	PyModule_AddIntConstant(poModule, "ADD_INVENTORY",	1);
+#else
+	PyModule_AddIntConstant(poModule, "ADD_INVENTORY",	0);
+#endif
 }

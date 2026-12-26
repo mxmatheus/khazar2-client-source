@@ -754,6 +754,12 @@ PyObject * playerGetElk(PyObject* poSelf, PyObject* poArgs)
 {
 	return Py_BuildValue("i", CPythonPlayer::Instance().GetStatus(POINT_GOLD));
 }
+#ifdef NEW_ADD_INVENTORY
+PyObject * playerGetEnvanter(PyObject* poSelf, PyObject* poArgs)
+{
+	return Py_BuildValue("i", CPythonPlayer::Instance().GetStatus(POINT_BLACK));
+}
+#endif
 
 PyObject * playerGetGuildID(PyObject* poSelf, PyObject* poArgs)
 {
@@ -2381,6 +2387,9 @@ void initPlayer()
 		{ "SetStatus",					playerSetStatus,					METH_VARARGS },
 		{ "GetElk",						playerGetElk,						METH_VARARGS },
 		{ "GetMoney",					playerGetElk,						METH_VARARGS },
+#ifdef NEW_ADD_INVENTORY
+		{ "GetEnvanter",				playerGetEnvanter,					METH_VARARGS },
+#endif
 		{ "GetGuildID",					playerGetGuildID,					METH_VARARGS },
 		{ "GetGuildName",				playerGetGuildName,					METH_VARARGS },
 		{ "GetAlignmentData",			playerGetAlignmentData,				METH_VARARGS },

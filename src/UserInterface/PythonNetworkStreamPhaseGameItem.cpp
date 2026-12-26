@@ -648,6 +648,26 @@ void CPythonNetworkStream::__PlayInventoryItemUseSound(TItemPos uSlotPos)
 	rkItem.PlayUseSound(dwItemID);
 }
 
+#ifdef NEW_ADD_INVENTORY
+bool CPythonNetworkStream::Envanter_paketi()
+{
+	if (!__CanActMainInstance())
+		return true;
+
+	TPacketCGEnvanter envanterpaketi;
+	envanterpaketi.header = CG::ENVANTER_BLACK;
+	envanterpaketi.length = sizeof(envanterpaketi);
+
+	if (!Send(sizeof(envanterpaketi), &envanterpaketi))
+	{
+		Tracen("Envanter genisletme hatasi.");
+		return false;
+	}
+
+	return true;
+}
+#endif
+
 void CPythonNetworkStream::__PlayInventoryItemDropSound(TItemPos uSlotPos)
 {
 	IAbstractPlayer& rkPlayer=IAbstractPlayer::GetSingleton();

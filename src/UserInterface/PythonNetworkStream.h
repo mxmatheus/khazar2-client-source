@@ -162,6 +162,9 @@ class CPythonNetworkStream : public CNetworkStream, public CSingleton<CPythonNet
 		bool SendItemUsePacket(TItemPos pos);
 		bool SendItemUseToItemPacket(TItemPos source_pos, TItemPos target_pos);
 		bool SendItemDropPacket(TItemPos pos, DWORD elk);
+#ifdef NEW_ADD_INVENTORY
+		bool Envanter_paketi();
+#endif
 		bool SendItemDropPacketNew(TItemPos pos, DWORD elk, DWORD count);
 		bool SendItemMovePacket(TItemPos pos, TItemPos change_pos, BYTE num);
 		bool SendItemPickUpPacket(DWORD vid);
