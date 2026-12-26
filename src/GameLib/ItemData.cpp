@@ -402,7 +402,19 @@ void CItemData::Clear()
 	m_pLODModelThingVector.clear();
 
 	memset(&m_ItemTable, 0, sizeof(m_ItemTable));
+#ifdef ENABLE_SHINING_SYSTEM
+	memset(&m_ItemShiningTable, 0, sizeof(m_ItemShiningTable));
+#endif
 }
+
+#ifdef ENABLE_SHINING_SYSTEM
+void CItemData::SetItemShiningTableData(BYTE bIndex, const char* szEffectname)
+{
+	if (bIndex >= ITEM_SHINING_MAX_COUNT || !szEffectname)
+		return;
+	strncpy_s(m_ItemShiningTable.szShinings[bIndex], sizeof(m_ItemShiningTable.szShinings[bIndex]), szEffectname, _TRUNCATE);
+}
+#endif
 
 CItemData::CItemData()
 {

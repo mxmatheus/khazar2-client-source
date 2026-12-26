@@ -370,6 +370,46 @@ bool CItemManager::LoadItemTable(const char* c_szFileName)
 	return true;
 }
 
+#ifdef ENABLE_SHINING_SYSTEM
+bool CItemManager::LoadShiningTable(const char* szShiningTable)
+{
+	TPackFile file;
+	if (!CPackManager::Instance().GetFile(szShiningTable, file))
+		return false;
+
+	CMemoryTextFileLoader textFileLoader;
+	textFileLoader.Bind(file.size(), file.data());
+
+	CTokenVector TokenVector;
+	for (DWORD i = 0; i < textFileLoader.GetLineCount(); ++i)
+	{
+		if (!textFileLoader.SplitLine(i, &TokenVector, "\t"))
+			continue;
+
+		if (TokenVector.empty() || TokenVector[0][0] == '#')
+			continue;
+
+		DWORD dwItemVNum = (DWORD)atoi(TokenVector[0].c_str());
+		if (!dwItemVNum)
+			continue;
+
+		CItemData* pItemData = MakeItemData(dwItemVNum);
+		if (!pItemData)
+			continue;
+
+		for (BYTE j = 0; j < CItemData::ITEM_SHINING_MAX_COUNT; ++j)
+		{
+			if ((size_t)(j + 1) < TokenVector.size())
+				pItemData->SetItemShiningTableData(j, TokenVector[j + 1].c_str());
+			else
+				pItemData->SetItemShiningTableData(j, "");
+		}
+	}
+
+	return true;
+}
+#endif
+
 void CItemManager::Destroy()
 {
 	TItemMap::iterator i;

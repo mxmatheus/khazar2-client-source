@@ -18,6 +18,9 @@ class CItemData
 			ITEM_SMALL_DESCR_MAX_LEN = 256,
 			ITEM_APPLY_MAX_NUM = 3,
 			ITEM_SOCKET_MAX_NUM = 3,
+#ifdef ENABLE_SHINING_SYSTEM
+			ITEM_SHINING_MAX_COUNT = 3,
+#endif
 		};
 
 		enum EItemType
@@ -518,6 +521,23 @@ class CItemData
 		//BOOL LoadItemData(const char * c_szFileName);
 		void SetDefaultItemData(const char * c_szIconFileName, const char * c_szModelFileName  = NULL);
 		void SetItemTableData(TItemTable * pItemTable);
+#ifdef ENABLE_SHINING_SYSTEM
+		typedef struct SItemShiningTable
+		{
+			char szShinings[ITEM_SHINING_MAX_COUNT][256];
+			bool Any() const
+			{
+				for (int i = 0; i < CItemData::ITEM_SHINING_MAX_COUNT; i++)
+				{
+					if (szShinings[i][0] != '\0')
+						return true;
+				}
+				return false;
+			}
+		} TItemShiningTable;
+		void SetItemShiningTableData(BYTE bIndex, const char* szEffectname);
+		CItemData::TItemShiningTable GetItemShiningTable() { return m_ItemShiningTable; }
+#endif
 
 	protected:
 		void __LoadFiles();
@@ -541,6 +561,9 @@ class CItemData
 		NRaceData::TAttachingDataVector m_AttachingDataVector;
 		DWORD		m_dwVnum;
 		TItemTable m_ItemTable;
+#ifdef ENABLE_SHINING_SYSTEM
+		TItemShiningTable m_ItemShiningTable;
+#endif
 		
 	public:
 		static void DestroySystem();

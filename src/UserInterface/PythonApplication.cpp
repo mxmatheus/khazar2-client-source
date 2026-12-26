@@ -753,6 +753,9 @@ bool LoadLocaleData(const char* localePath)
 	char szItemList[256];
 	char szItemProto[256];
 	char szItemDesc[256];
+#ifdef ENABLE_SHINING_SYSTEM
+	char szShiningTable[256];
+#endif
 	char szMobProto[256];
 	char szSkillDescFileName[256];
 	char szSkillTableFileName[256];
@@ -761,6 +764,9 @@ bool LoadLocaleData(const char* localePath)
 	snprintf (szItemList,	sizeof (szItemList),	"%s/item_list.txt", GetLocalePathCommon());
 	snprintf (szItemProto,	sizeof (szItemProto),	"%s/item_proto",	localePath);
 	snprintf (szItemDesc,	sizeof (szItemDesc),	"%s/itemdesc.txt",	localePath);
+#ifdef ENABLE_SHINING_SYSTEM
+	snprintf (szShiningTable, sizeof (szShiningTable), "%s/shiningtable.txt", GetLocalePathCommon());
+#endif
 	snprintf (szMobProto,	sizeof (szMobProto),	"%s/mob_proto",		localePath);
 	snprintf (szSkillDescFileName, sizeof (szSkillDescFileName),	"%s/SkillDesc.txt", localePath);
 	snprintf (szSkillTableFileName, sizeof (szSkillTableFileName),	"%s/SkillTable.txt", GetLocalePathCommon());
@@ -785,6 +791,12 @@ bool LoadLocaleData(const char* localePath)
 	{
 		Tracenf("LoadLocaleData - LoadItemDesc(%s) Error", szItemDesc);
 	}
+#ifdef ENABLE_SHINING_SYSTEM
+	if (!rkItemMgr.LoadShiningTable(szShiningTable))
+	{
+		Tracenf("LoadLocaleData - LoadShiningTable(%s) Error", szShiningTable);
+	}
+#endif
 
 	if (!rkNPCMgr.LoadNonPlayerData(szMobProto))
 	{
