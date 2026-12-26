@@ -118,8 +118,8 @@ namespace CG
     constexpr uint16_t SCRIPT_SELECT_ITEM = 0x0903;
     constexpr uint16_t QUEST_INPUT_STRING = 0x0904;
     constexpr uint16_t QUEST_CONFIRM      = 0x0905;
-    constexpr uint16_t SKILLCHOOSE        = 0x0906;
     constexpr uint16_t QUEST_CANCEL       = 0x0906;
+    constexpr uint16_t SKILLCHOOSE        = 0x0907;
 
     // UI / Targeting
     constexpr uint16_t TARGET             = 0x0A01;
@@ -253,8 +253,8 @@ namespace GC
     // Quest
     constexpr uint16_t SCRIPT             = 0x0910;
     constexpr uint16_t QUEST_CONFIRM      = 0x0911;
-    constexpr uint16_t SKILLCHOOSE        = 0x0912;
     constexpr uint16_t QUEST_INFO         = 0x0912;
+    constexpr uint16_t SKILLCHOOSE        = 0x0913;
 
     // UI / Effects / Targeting
     constexpr uint16_t TARGET             = 0x0A10;
