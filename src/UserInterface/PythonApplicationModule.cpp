@@ -1618,24 +1618,4 @@ void initapp()
 #else
 	PyModule_AddIntConstant(poModule, "ENABLE_SKILL_CHOOSE_SYSTEM",	0);
 #endif
-#ifdef NEW_ADD_INVENTORY
-	PyModule_AddIntConstant(poModule, "ADD_INVENTORY",	1);
-#else
-	PyModule_AddIntConstant(poModule, "ADD_INVENTORY",	0);
-#endif
-#ifdef WJ_SPLIT_INVENTORY_SYSTEM
-	PyModule_AddIntConstant(poModule, "WJ_SPLIT_INVENTORY_SYSTEM",	1);
-#else
-	PyModule_AddIntConstant(poModule, "WJ_SPLIT_INVENTORY_SYSTEM",	0);
-#endif
-#ifdef ENABLE_SKILL_BOOK_READING
-	PyModule_AddIntConstant(poModule, "ENABLE_SKILL_BOOK_READING",	1);
-#else
-	PyModule_AddIntConstant(poModule, "ENABLE_SKILL_BOOK_READING",	0);
-#endif
-#ifdef ENABLE_SPIRIT_STONE_READING
-	PyModule_AddIntConstant(poModule, "ENABLE_SPIRIT_STONE_READING",	1);
-#else
-	PyModule_AddIntConstant(poModule, "ENABLE_SPIRIT_STONE_READING",	0);
-#endif
 }

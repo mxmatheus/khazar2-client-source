@@ -644,15 +644,6 @@ PyObject* netSendItemUseToItemPacket(PyObject* poSelf, PyObject* poArgs)
 	return Py_BuildNone();
 }
 
-#ifdef NEW_ADD_INVENTORY
-PyObject* netEnvanterpaketi(PyObject* poSelf, PyObject* poArgs)
-{
-	CPythonNetworkStream& rkNetStream = CPythonNetworkStream::Instance();
-	rkNetStream.Envanter_paketi();
-	return Py_BuildNone();
-}
-#endif
-
 PyObject* netSendItemDropPacket(PyObject* poSelf, PyObject* poArgs)
 {
 	TItemPos Cell;
@@ -1746,9 +1737,6 @@ void initnet()
 
 		{ "SendItemUsePacket",					netSendItemUsePacket,					METH_VARARGS },
 		{ "SendItemUseToItemPacket",			netSendItemUseToItemPacket,				METH_VARARGS },
-#ifdef NEW_ADD_INVENTORY
-		{ "Envanter_genislet",					netEnvanterpaketi,						METH_VARARGS },
-#endif
 		{ "SendItemDropPacket",					netSendItemDropPacket,					METH_VARARGS },
 		{ "SendItemDropPacketNew",				netSendItemDropPacketNew,				METH_VARARGS },
 		{ "SendElkDropPacket",					netSendElkDropPacket,					METH_VARARGS },

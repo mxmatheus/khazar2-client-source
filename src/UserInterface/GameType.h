@@ -38,7 +38,7 @@ const DWORD c_FileName_Max_Length = 128;
 const DWORD c_Short_Name_Max_Length = 32;
 
 const DWORD c_Inventory_Page_Size = 5*9; // x*y
-const DWORD c_Inventory_Page_Count = 4;
+const DWORD c_Inventory_Page_Count = 2;
 const DWORD c_ItemSlot_Count = c_Inventory_Page_Size * c_Inventory_Page_Count;
 const DWORD c_Equipment_Count = 12;
 
@@ -128,35 +128,7 @@ const DWORD c_DragonSoul_Equip_Reserved_Count = c_DragonSoul_Equip_Slot_Max * 3;
 	const DWORD c_Belt_Inventory_Slot_Count = c_Belt_Inventory_Width * c_Belt_Inventory_Height;
 	const DWORD c_Belt_Inventory_Slot_End = c_Belt_Inventory_Slot_Start + c_Belt_Inventory_Slot_Count;
 
-#ifdef WJ_SPLIT_INVENTORY_SYSTEM
-	const DWORD c_Skill_Book_Inventory_Slot_Start = c_Belt_Inventory_Slot_End;
-	const DWORD c_Skill_Book_Inventory_Slot_Count = 135;
-	const DWORD c_Skill_Book_Inventory_Slot_End = c_Skill_Book_Inventory_Slot_Start + c_Skill_Book_Inventory_Slot_Count;
-
-	const DWORD c_Upgrade_Items_Inventory_Slot_Start = c_Skill_Book_Inventory_Slot_End;
-	const DWORD c_Upgrade_Items_Inventory_Slot_Count = 135;
-	const DWORD c_Upgrade_Items_Inventory_Slot_End = c_Upgrade_Items_Inventory_Slot_Start + c_Upgrade_Items_Inventory_Slot_Count;
-
-	const DWORD c_Stone_Inventory_Slot_Start = c_Upgrade_Items_Inventory_Slot_End;
-	const DWORD c_Stone_Inventory_Slot_Count = 135;
-	const DWORD c_Stone_Inventory_Slot_End = c_Stone_Inventory_Slot_Start + c_Stone_Inventory_Slot_Count;
-
-	const DWORD c_Box_Inventory_Slot_Start = c_Stone_Inventory_Slot_End;
-	const DWORD c_Box_Inventory_Slot_Count = 135;
-	const DWORD c_Box_Inventory_Slot_End = c_Box_Inventory_Slot_Start + c_Box_Inventory_Slot_Count;
-
-	const DWORD c_Efsun_Inventory_Slot_Start = c_Box_Inventory_Slot_End;
-	const DWORD c_Efsun_Inventory_Slot_Count = 135;
-	const DWORD c_Efsun_Inventory_Slot_End = c_Efsun_Inventory_Slot_Start + c_Efsun_Inventory_Slot_Count;
-
-	const DWORD c_Cicek_Inventory_Slot_Start = c_Efsun_Inventory_Slot_End;
-	const DWORD c_Cicek_Inventory_Slot_Count = 135;
-	const DWORD c_Cicek_Inventory_Slot_End = c_Cicek_Inventory_Slot_Start + c_Cicek_Inventory_Slot_Count;
-
-	const DWORD c_Inventory_Count	= c_Cicek_Inventory_Slot_End;
-#else
 	const DWORD c_Inventory_Count	= c_Belt_Inventory_Slot_End;
-#endif
 #else
 	const DWORD c_Inventory_Count	= c_DragonSoul_Equip_End;
 #endif
@@ -181,14 +153,6 @@ enum ESlotType
 	SLOT_TYPE_PRIVATE_SHOP,
 	SLOT_TYPE_MALL,
 	SLOT_TYPE_DRAGON_SOUL_INVENTORY,
-#ifdef WJ_SPLIT_INVENTORY_SYSTEM
-	SLOT_TYPE_SKILL_BOOK_INVENTORY,
-	SLOT_TYPE_UPGRADE_ITEMS_INVENTORY,
-	SLOT_TYPE_STONE_INVENTORY,
-	SLOT_TYPE_BOX_INVENTORY,
-	SLOT_TYPE_EFSUN_INVENTORY,
-	SLOT_TYPE_CICEK_INVENTORY,
-#endif
 	SLOT_TYPE_MAX,
 };
 
@@ -202,14 +166,7 @@ enum EWindows
 	DRAGON_SOUL_INVENTORY,
 	GROUND,					// NOTE: 2013년 2월5일 현재까지 unused.. 왜 있는거지???
 	BELT_INVENTORY,			// NOTE: W2.1 버전에 새로 추가되는 벨트 슬롯 아이템이 제공하는 벨트 인벤토리
-#ifdef WJ_SPLIT_INVENTORY_SYSTEM
-	SKILL_BOOK_INVENTORY,
-	UPGRADE_ITEMS_INVENTORY,
-	STONE_INVENTORY,
-	BOX_INVENTORY,
-	EFSUN_INVENTORY,
-	CICEK_INVENTORY,
-#endif
+	
 	WINDOW_TYPE_MAX,
 };
 
@@ -287,32 +244,6 @@ typedef struct SItemPos
 	{
 		bool bResult = c_Belt_Inventory_Slot_Start <= cell && c_Belt_Inventory_Slot_End > cell;
 		return bResult;
-	}
-#endif
-#ifdef WJ_SPLIT_INVENTORY_SYSTEM
-	bool IsSkillBookInventoryCell()
-	{
-		return c_Skill_Book_Inventory_Slot_Start <= cell && c_Skill_Book_Inventory_Slot_End > cell;
-	}
-	bool IsUpgradeItemsInventoryCell()
-	{
-		return c_Upgrade_Items_Inventory_Slot_Start <= cell && c_Upgrade_Items_Inventory_Slot_End > cell;
-	}
-	bool IsStoneInventoryCell()
-	{
-		return c_Stone_Inventory_Slot_Start <= cell && c_Stone_Inventory_Slot_End > cell;
-	}
-	bool IsBoxInventoryCell()
-	{
-		return c_Box_Inventory_Slot_Start <= cell && c_Box_Inventory_Slot_End > cell;
-	}
-	bool IsEfsunInventoryCell()
-	{
-		return c_Efsun_Inventory_Slot_Start <= cell && c_Efsun_Inventory_Slot_End > cell;
-	}
-	bool IsCicekInventoryCell()
-	{
-		return c_Cicek_Inventory_Slot_Start <= cell && c_Cicek_Inventory_Slot_End > cell;
 	}
 #endif
 

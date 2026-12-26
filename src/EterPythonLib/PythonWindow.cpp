@@ -953,30 +953,8 @@ namespace UI
 		m_dwColor = dwColor;
 	}
 
-	void CBox::OnUpdate()
-	{
-#if defined(__BL_CLIP_MASK__)
-		if (m_bEnableMask && m_pMaskWindow)
-			m_rMaskRect = m_pMaskWindow->GetRect();
-#endif
-	}
-
 	void CBox::OnRender()
 	{
-#if defined(__BL_CLIP_MASK__)
-		if (m_bEnableMask)
-		{
-			const LONG left = (std::max)(m_rect.left, m_rMaskRect.left);
-			const LONG top = (std::max)(m_rect.top, m_rMaskRect.top);
-			const LONG right = (std::min)(m_rect.right, m_rMaskRect.right);
-			const LONG bottom = (std::min)(m_rect.bottom, m_rMaskRect.bottom);
-			if (left >= right || top >= bottom)
-				return;
-			CPythonGraphic::Instance().SetDiffuseColor(m_dwColor);
-			CPythonGraphic::Instance().RenderBox2d(left, top, right, bottom);
-			return;
-		}
-#endif
 		CPythonGraphic::Instance().SetDiffuseColor(m_dwColor);
 		CPythonGraphic::Instance().RenderBox2d(m_rect.left, m_rect.top, m_rect.right, m_rect.bottom);
 	}
@@ -997,30 +975,8 @@ namespace UI
 		m_dwColor = dwColor;
 	}
 
-	void CBar::OnUpdate()
-	{
-#if defined(__BL_CLIP_MASK__)
-		if (m_bEnableMask && m_pMaskWindow)
-			m_rMaskRect = m_pMaskWindow->GetRect();
-#endif
-	}
-
 	void CBar::OnRender()
 	{
-#if defined(__BL_CLIP_MASK__)
-		if (m_bEnableMask)
-		{
-			const LONG left = (std::max)(m_rect.left, m_rMaskRect.left);
-			const LONG top = (std::max)(m_rect.top, m_rMaskRect.top);
-			const LONG right = (std::min)(m_rect.right, m_rMaskRect.right);
-			const LONG bottom = (std::min)(m_rect.bottom, m_rMaskRect.bottom);
-			if (left >= right || top >= bottom)
-				return;
-			CPythonGraphic::Instance().SetDiffuseColor(m_dwColor);
-			CPythonGraphic::Instance().RenderBar2d(left, top, right, bottom);
-			return;
-		}
-#endif
 		CPythonGraphic::Instance().SetDiffuseColor(m_dwColor);
 		CPythonGraphic::Instance().RenderBar2d(m_rect.left, m_rect.top, m_rect.right, m_rect.bottom);
 	}

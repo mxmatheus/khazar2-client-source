@@ -232,7 +232,6 @@ namespace UI
 			void SetColor(DWORD dwColor);
 
 		protected:
-			void OnUpdate();
 			void OnRender();
 
 		protected:
@@ -248,7 +247,6 @@ namespace UI
 			void SetColor(DWORD dwColor);
 
 		protected:
-			void OnUpdate();
 			void OnRender();
 
 		protected:
