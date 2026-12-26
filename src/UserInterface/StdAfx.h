@@ -48,6 +48,9 @@ void initNonPlayer();
 void initnet();
 void initPlayer();
 void initServerStateChecker();
+#ifdef ENABLE_SWITCHBOT
+void initSwitchbot();
+#endif
 void initTrade();
 void initMiniMap();
 void initProfiler();

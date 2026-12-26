@@ -2617,6 +2617,10 @@ void initPlayer()
 	PyModule_AddIntConstant(poModule, "MALL",								MALL);
 	PyModule_AddIntConstant(poModule, "DRAGON_SOUL_INVENTORY",				DRAGON_SOUL_INVENTORY);
 	PyModule_AddIntConstant(poModule, "GROUND",								GROUND);
+#ifdef ENABLE_SWITCHBOT
+	PyModule_AddIntConstant(poModule, "SWITCHBOT",							SWITCHBOT);
+	PyModule_AddIntConstant(poModule, "SLOT_TYPE_SWITCHBOT",				SLOT_TYPE_SWITCHBOT);
+#endif
 
 	PyModule_AddIntConstant(poModule, "ITEM_MONEY",					-1);
 

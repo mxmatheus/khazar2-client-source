@@ -1526,6 +1526,11 @@ void initapp()
 #else
 	PyModule_AddIntConstant(poModule, "ENABLE_DS_GRADE_MYTH",	0);
 #endif
+#ifdef ENABLE_SWITCHBOT
+	PyModule_AddIntConstant(poModule, "ENABLE_SWITCHBOT",		1);
+#else
+	PyModule_AddIntConstant(poModule, "ENABLE_SWITCHBOT",		0);
+#endif
 
 #ifdef ENABLE_SEND_TARGET_INFO
 	PyModule_AddIntConstant(poModule, "ENABLE_SEND_TARGET_INFO",	1);

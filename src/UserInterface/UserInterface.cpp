@@ -205,6 +205,9 @@ bool RunMainScript(CPythonLauncher& pyLauncher, const char* lpCmdLine)
 	initsafebox();
 	initguild();
 	initServerStateChecker();
+#ifdef ENABLE_SWITCHBOT
+	initSwitchbot();
+#endif
 	std::string stRegisterDebugFlag;
 
 	#ifdef _DISTRIBUTE

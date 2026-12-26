@@ -89,6 +89,9 @@ namespace CG
 #ifdef NEW_ADD_INVENTORY
     constexpr uint16_t ENVANTER_BLACK     = 0x050E;
 #endif
+#ifdef ENABLE_SWITCHBOT
+    constexpr uint16_t SWITCHBOT          = 0x050F;
+#endif
 
     // Chat
     constexpr uint16_t CHAT               = 0x0601;
@@ -221,6 +224,9 @@ namespace GC
     constexpr uint16_t REFINE_INFORMATION = 0x051D;
     constexpr uint16_t REFINE_INFORMATION_NEW = 0x051E;
     constexpr uint16_t DRAGON_SOUL_REFINE = 0x051F;
+#ifdef ENABLE_SWITCHBOT
+    constexpr uint16_t SWITCHBOT          = 0x0520;
+#endif
 
     // Chat
     constexpr uint16_t CHAT               = 0x0603;
@@ -2728,5 +2734,45 @@ typedef struct SChannelStatus
 	int16_t nPort;
 	uint8_t bStatus;
 } TChannelStatus;
+
+#ifdef ENABLE_SWITCHBOT
+enum ECGSwitchbotSubheader
+{
+	SUBHEADER_CG_SWITCHBOT_START,
+	SUBHEADER_CG_SWITCHBOT_STOP,
+};
+
+struct TPacketCGSwitchbot
+{
+	uint16_t header;
+	uint16_t length;
+	BYTE subheader;
+	BYTE slot;
+};
+
+enum EGCSwitchbotSubheader
+{
+	SUBHEADER_GC_SWITCHBOT_UPDATE,
+	SUBHEADER_GC_SWITCHBOT_UPDATE_ITEM,
+	SUBHEADER_GC_SWITCHBOT_SEND_ATTRIBUTE_INFORMATION,
+};
+
+struct TPacketGCSwitchbot
+{
+	uint16_t header;
+	uint16_t length;
+	BYTE subheader;
+	BYTE slot;
+};
+
+struct TSwitchbotUpdateItem
+{
+	BYTE	slot;
+	DWORD	vnum;
+	BYTE	count;
+	long	alSockets[ITEM_SOCKET_SLOT_MAX_NUM];
+	TPlayerItemAttribute aAttr[ITEM_ATTRIBUTE_SLOT_MAX_NUM];
+};
+#endif
 
 #pragma pack(pop)

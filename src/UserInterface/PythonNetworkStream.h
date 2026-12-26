@@ -9,6 +9,9 @@
 #include "InsultChecker.h"
 
 #include "packet.h"
+#ifdef ENABLE_SWITCHBOT
+#include "PythonSwitchbot.h"
+#endif
 
 class CInstanceBase;
 class CNetworkActorManager;
@@ -807,6 +810,13 @@ class CPythonNetworkStream : public CNetworkStream, public CSingleton<CPythonNet
 		void __BettingGuildWar_Initialize();
 		void __BettingGuildWar_SetObserverCount(UINT uObserverCount);
 		void __BettingGuildWar_SetBettingMoney(UINT uBettingMoney);
+#ifdef ENABLE_SWITCHBOT
+	public:
+		bool RecvSwitchbotPacket();
+
+		bool SendSwitchbotStartPacket(BYTE slot, std::vector<CPythonSwitchbot::TSwitchbotAttributeAlternativeTable> alternatives);
+		bool SendSwitchbotStopPacket(BYTE slot);
+#endif
 
 	// --- Packet sequence tracking (debug aid) ---
 	// Send tracking lives on CNetworkStream (base class); recv tracking is here.

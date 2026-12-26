@@ -916,6 +916,9 @@ void CPythonNetworkStream::RegisterGameHandlers()
 #ifdef ENABLE_SKILL_CHOOSE_SYSTEM
 	h[GC::SKILLCHOOSE]            = { &CPythonNetworkStream::RecvSkillChoose,              sizeof(TPacketGCSkillChoose),                false };
 #endif
+#ifdef ENABLE_SWITCHBOT
+	h[GC::SWITCHBOT]              = { &CPythonNetworkStream::RecvSwitchbotPacket,          sizeof(TPacketGCSwitchbot),                  false };
+#endif
 }
 
 void CPythonNetworkStream::RegisterLoadingHandlers()
