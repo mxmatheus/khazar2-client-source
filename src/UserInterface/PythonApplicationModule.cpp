@@ -1608,6 +1608,11 @@ void initapp()
 #else
 	PyModule_AddIntConstant(poModule, "ENABLE_QUEST_RENEWAL",	0);
 #endif
+#if defined(__BL__DETAILS_UI__)
+	PyModule_AddIntConstant(poModule, "ENABLE_DETAILS_UI",		1);
+#else
+	PyModule_AddIntConstant(poModule, "ENABLE_DETAILS_UI",		0);
+#endif
 #ifdef ENABLE_SKILL_CHOOSE_SYSTEM
 	PyModule_AddIntConstant(poModule, "ENABLE_SKILL_CHOOSE_SYSTEM",	1);
 #else

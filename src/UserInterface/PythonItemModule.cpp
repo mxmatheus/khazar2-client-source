@@ -535,6 +535,123 @@ PyObject* itemLoadItemTable(PyObject* poSelf, PyObject* poArgs)
 	return Py_BuildNone();
 }
 
+#if defined(__BL__DETAILS_UI__)
+#include "Packet.h"
+
+static BYTE __GetApplyPointType(BYTE bApplyType)
+{
+	switch (bApplyType)
+	{
+		case CItemData::APPLY_NONE: return POINT_NONE;
+		case CItemData::APPLY_MAX_HP: return POINT_MAX_HP;
+		case CItemData::APPLY_MAX_SP: return POINT_MAX_SP;
+		case CItemData::APPLY_CON: return POINT_HT;
+		case CItemData::APPLY_INT: return POINT_IQ;
+		case CItemData::APPLY_STR: return POINT_ST;
+		case CItemData::APPLY_DEX: return POINT_DX;
+		case CItemData::APPLY_ATT_SPEED: return POINT_ATT_SPEED;
+		case CItemData::APPLY_MOV_SPEED: return POINT_MOV_SPEED;
+		case CItemData::APPLY_CAST_SPEED: return POINT_CASTING_SPEED;
+		case CItemData::APPLY_HP_REGEN: return POINT_HP_REGEN;
+		case CItemData::APPLY_SP_REGEN: return POINT_SP_REGEN;
+		case CItemData::APPLY_POISON_PCT: return POINT_POISON_PCT;
+		case CItemData::APPLY_STUN_PCT: return POINT_STUN_PCT;
+		case CItemData::APPLY_SLOW_PCT: return POINT_SLOW_PCT;
+		case CItemData::APPLY_CRITICAL_PCT: return POINT_CRITICAL_PCT;
+		case CItemData::APPLY_PENETRATE_PCT: return POINT_PENETRATE_PCT;
+		case CItemData::APPLY_ATTBONUS_HUMAN: return POINT_ATTBONUS_HUMAN;
+		case CItemData::APPLY_ATTBONUS_ANIMAL: return POINT_ATTBONUS_ANIMAL;
+		case CItemData::APPLY_ATTBONUS_ORC: return POINT_ATTBONUS_ORC;
+		case CItemData::APPLY_ATTBONUS_MILGYO: return POINT_ATTBONUS_MILGYO;
+		case CItemData::APPLY_ATTBONUS_UNDEAD: return POINT_ATTBONUS_UNDEAD;
+		case CItemData::APPLY_ATTBONUS_DEVIL: return POINT_ATTBONUS_DEVIL;
+		case CItemData::APPLY_STEAL_HP: return POINT_STEAL_HP;
+		case CItemData::APPLY_STEAL_SP: return POINT_STEAL_SP;
+		case CItemData::APPLY_MANA_BURN_PCT: return POINT_MANA_BURN_PCT;
+		case CItemData::APPLY_DAMAGE_SP_RECOVER: return POINT_DAMAGE_SP_RECOVER;
+		case CItemData::APPLY_BLOCK: return POINT_BLOCK;
+		case CItemData::APPLY_DODGE: return POINT_DODGE;
+		case CItemData::APPLY_RESIST_SWORD: return POINT_RESIST_SWORD;
+		case CItemData::APPLY_RESIST_TWOHAND: return POINT_RESIST_TWOHAND;
+		case CItemData::APPLY_RESIST_DAGGER: return POINT_RESIST_DAGGER;
+		case CItemData::APPLY_RESIST_BELL: return POINT_RESIST_BELL;
+		case CItemData::APPLY_RESIST_FAN: return POINT_RESIST_FAN;
+		case CItemData::APPLY_RESIST_BOW: return POINT_RESIST_BOW;
+		case CItemData::APPLY_RESIST_FIRE: return POINT_RESIST_FIRE;
+		case CItemData::APPLY_RESIST_ELEC: return POINT_RESIST_ELEC;
+		case CItemData::APPLY_RESIST_MAGIC: return POINT_RESIST_MAGIC;
+		case CItemData::APPLY_RESIST_WIND: return POINT_RESIST_WIND;
+		case CItemData::APPLY_REFLECT_MELEE: return POINT_REFLECT_MELEE;
+		case CItemData::APPLY_REFLECT_CURSE: return POINT_REFLECT_CURSE;
+		case CItemData::APPLY_POISON_REDUCE: return POINT_POISON_REDUCE;
+		case CItemData::APPLY_KILL_SP_RECOVER: return POINT_KILL_SP_RECOVER;
+		case CItemData::APPLY_EXP_DOUBLE_BONUS: return POINT_EXP_DOUBLE_BONUS;
+		case CItemData::APPLY_GOLD_DOUBLE_BONUS: return POINT_GOLD_DOUBLE_BONUS;
+		case CItemData::APPLY_ITEM_DROP_BONUS: return POINT_ITEM_DROP_BONUS;
+		case CItemData::APPLY_POTION_BONUS: return POINT_POTION_BONUS;
+		case CItemData::APPLY_KILL_HP_RECOVER: return POINT_KILL_HP_RECOVER;
+		case CItemData::APPLY_IMMUNE_STUN: return POINT_IMMUNE_STUN;
+		case CItemData::APPLY_IMMUNE_SLOW: return POINT_IMMUNE_SLOW;
+		case CItemData::APPLY_IMMUNE_FALL: return POINT_IMMUNE_FALL;
+		case CItemData::APPLY_SKILL: return POINT_NONE;
+		case CItemData::APPLY_BOW_DISTANCE: return POINT_BOW_DISTANCE;
+		case CItemData::APPLY_ATT_GRADE_BONUS: return POINT_ATT_GRADE_BONUS;
+		case CItemData::APPLY_DEF_GRADE_BONUS: return POINT_DEF_GRADE_BONUS;
+		case CItemData::APPLY_MAGIC_ATT_GRADE: return POINT_MAGIC_ATT_GRADE_BONUS;
+		case CItemData::APPLY_MAGIC_DEF_GRADE: return POINT_MAGIC_DEF_GRADE_BONUS;
+		case CItemData::APPLY_CURSE_PCT: return POINT_CURSE_PCT;
+		case CItemData::APPLY_MAX_STAMINA: return POINT_MAX_STAMINA;
+		case CItemData::APPLY_ATT_BONUS_TO_WARRIOR: return POINT_ATTBONUS_UNUSED1;
+		case CItemData::APPLY_ATT_BONUS_TO_ASSASSIN: return POINT_ATTBONUS_UNUSED2;
+		case CItemData::APPLY_ATT_BONUS_TO_SURA: return POINT_ATTBONUS_UNUSED3;
+		case CItemData::APPLY_ATT_BONUS_TO_SHAMAN: return POINT_ATTBONUS_UNUSED4;
+		case CItemData::APPLY_ATT_BONUS_TO_MONSTER: return POINT_ATTBONUS_UNUSED0;
+		case CItemData::APPLY_MALL_ATTBONUS: return POINT_ATT_BONUS;
+		case CItemData::APPLY_MALL_DEFBONUS: return POINT_MALL_DEFBONUS;
+		case CItemData::APPLY_MALL_EXPBONUS: return POINT_MALL_EXPBONUS;
+		case CItemData::APPLY_MALL_ITEMBONUS: return POINT_MALL_ITEMBONUS;
+		case CItemData::APPLY_MALL_GOLDBONUS: return POINT_MALL_GOLDBONUS;
+		case CItemData::APPLY_MAX_HP_PCT: return POINT_MAX_HP_PCT;
+		case CItemData::APPLY_MAX_SP_PCT: return POINT_MAX_SP_PCT;
+		case CItemData::APPLY_SKILL_DAMAGE_BONUS: return POINT_SKILL_DAMAGE_BONUS;
+		case CItemData::APPLY_NORMAL_HIT_DAMAGE_BONUS: return POINT_NORMAL_HIT_DAMAGE_BONUS;
+		case CItemData::APPLY_SKILL_DEFEND_BONUS: return POINT_SKILL_DEFEND_BONUS;
+		case CItemData::APPLY_NORMAL_HIT_DEFEND_BONUS: return POINT_NORMAL_HIT_DEFEND_BONUS;
+		case CItemData::APPLY_EXTRACT_HP_PCT: return POINT_NONE;
+		case CItemData::APPLY_PC_BANG_EXP_BONUS: return POINT_PC_BANG_EXP_BONUS;
+		case CItemData::APPLY_PC_BANG_DROP_BONUS: return POINT_PC_BANG_DROP_BONUS;
+		case CItemData::APPLY_RESIST_WARRIOR: return POINT_ATTBONUS_UNUSED6;
+		case CItemData::APPLY_RESIST_ASSASSIN: return POINT_ATTBONUS_UNUSED7;
+		case CItemData::APPLY_RESIST_SURA: return POINT_ATTBONUS_UNUSED8;
+		case CItemData::APPLY_RESIST_SHAMAN: return POINT_ATTBONUS_UNUSED9;
+		case CItemData::APPLY_ENERGY: return POINT_ENERGY;
+		case CItemData::APPLY_DEF_GRADE: return POINT_DEF_GRADE;
+		case CItemData::APPLY_COSTUME_ATTR_BONUS: return POINT_COSTUME_ATTR_BONUS;
+		case CItemData::APPLY_MAGIC_ATTBONUS_PER: return POINT_MAGIC_ATT_BONUS_PER;
+		case CItemData::APPLY_MELEE_MAGIC_ATTBONUS_PER: return POINT_MELEE_MAGIC_ATT_BONUS_PER;
+		case CItemData::APPLY_RESIST_ICE: return POINT_RESIST_ICE;
+		case CItemData::APPLY_RESIST_EARTH: return POINT_RESIST_EARTH;
+		case CItemData::APPLY_RESIST_DARK: return POINT_RESIST_DARK;
+		case CItemData::APPLY_ANTI_CRITICAL_PCT: return POINT_RESIST_CRITICAL;
+		case CItemData::APPLY_ANTI_PENETRATE_PCT: return POINT_RESIST_PENETRATE;
+	}
+	return POINT_MAX_NUM;
+}
+
+PyObject* itemGetApplyPoint(PyObject* poSelf, PyObject* poArgs)
+{
+	BYTE bApplyType;
+	if (!PyTuple_GetByte(poArgs, 0, &bApplyType))
+		return Py_BuildException();
+
+	const BYTE bApplyPointType = __GetApplyPointType(bApplyType);
+	if (bApplyPointType == POINT_MAX_NUM)
+		TraceError("itemGetApplyPoint - Cannot find Apply Point Type(Apply Type: %d)", bApplyType);
+
+	return Py_BuildValue("i", bApplyPointType);
+}
+#endif
+
 void initItem()
 {
 	static PyMethodDef s_methods[] =
@@ -580,6 +697,9 @@ void initItem()
 		{ "Pick",							itemPick,								METH_VARARGS },
 
 		{ "LoadItemTable",					itemLoadItemTable,						METH_VARARGS },
+#if defined(__BL__DETAILS_UI__)
+		{ "GetApplyPoint",					itemGetApplyPoint,						METH_VARARGS },
+#endif
 
 		{ NULL,								NULL,									NULL		 },
 	};

@@ -1,4 +1,5 @@
 #include "StdAfx.h"
+#include "../UserInterface/Locale_inc.h"
 #if defined(__BL_RENDER_TARGET__)
 #include "../EterLib/RenderTargetManager.h"
 #endif
@@ -2045,6 +2046,9 @@ namespace UI
 
 		Over();
 		PyCallClassMemberFunc(m_poHandler, "ShowToolTip", BuildEmptyTuple());
+#if defined(__BL__DETAILS_UI__)
+		PyCallClassMemberFunc(m_poHandler, "OnMouseOverIn", BuildEmptyTuple());
+#endif
 	}
 	void CButton::OnMouseOverOut()
 	{
@@ -2053,6 +2057,9 @@ namespace UI
 
 		SetUp();
 		PyCallClassMemberFunc(m_poHandler, "HideToolTip", BuildEmptyTuple());
+#if defined(__BL__DETAILS_UI__)
+		PyCallClassMemberFunc(m_poHandler, "OnMouseOverOut", BuildEmptyTuple());
+#endif
 	}
 
 	void CButton::SetCurrentVisual(CGraphicImageInstance * pVisual)
@@ -2110,6 +2117,9 @@ namespace UI
 		}
 
 		PyCallClassMemberFunc(m_poHandler, "ShowToolTip", BuildEmptyTuple());
+#if defined(__BL__DETAILS_UI__)
+		PyCallClassMemberFunc(m_poHandler, "OnMouseOverIn", BuildEmptyTuple());
+#endif
 	}
 	void CRadioButton::OnMouseOverOut()
 	{
@@ -2122,6 +2132,9 @@ namespace UI
 		}
 
 		PyCallClassMemberFunc(m_poHandler, "HideToolTip", BuildEmptyTuple());
+#if defined(__BL__DETAILS_UI__)
+		PyCallClassMemberFunc(m_poHandler, "OnMouseOverOut", BuildEmptyTuple());
+#endif
 	}
 
 	///////////////////////////////////////////////////////////////////////////////////////////////
@@ -2173,6 +2186,9 @@ namespace UI
 		}
 
 		PyCallClassMemberFunc(m_poHandler, "ShowToolTip", BuildEmptyTuple());
+#if defined(__BL__DETAILS_UI__)
+		PyCallClassMemberFunc(m_poHandler, "OnMouseOverIn", BuildEmptyTuple());
+#endif
 	}
 	void CToggleButton::OnMouseOverOut()
 	{
@@ -2185,6 +2201,9 @@ namespace UI
 		}
 
 		PyCallClassMemberFunc(m_poHandler, "HideToolTip", BuildEmptyTuple());
+#if defined(__BL__DETAILS_UI__)
+		PyCallClassMemberFunc(m_poHandler, "OnMouseOverOut", BuildEmptyTuple());
+#endif
 	}
 
 	///////////////////////////////////////////////////////////////////////////////////////////////
