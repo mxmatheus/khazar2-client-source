@@ -1521,6 +1521,12 @@ void initapp()
 	PyModule_AddIntConstant(poModule, "ENABLE_SPIRIT_STONE_READING",	0);
 #endif
 
+#ifdef ENABLE_DS_GRADE_MYTH
+	PyModule_AddIntConstant(poModule, "ENABLE_DS_GRADE_MYTH",	1);
+#else
+	PyModule_AddIntConstant(poModule, "ENABLE_DS_GRADE_MYTH",	0);
+#endif
+
 #ifdef ENABLE_SEND_TARGET_INFO
 	PyModule_AddIntConstant(poModule, "ENABLE_SEND_TARGET_INFO",	1);
 #else
