@@ -1397,6 +1397,15 @@ PyObject * playerisItem(PyObject* poSelf, PyObject* poArgs)
 }
 
 #ifdef ENABLE_NEW_EQUIPMENT_SYSTEM
+#ifdef WJ_SPLIT_INVENTORY_SYSTEM
+PyObject * playerIsSkillBookInventorySlot(PyObject* poSelf, PyObject* poArgs) { int i; if (!PyTuple_GetInteger(poArgs, 0, &i)) return Py_BuildException(); return Py_BuildValue("i", CPythonPlayer::Instance().IsSkillBookInventorySlot(TItemPos(INVENTORY, i))); }
+PyObject * playerIsUpgradeItemsInventorySlot(PyObject* poSelf, PyObject* poArgs) { int i; if (!PyTuple_GetInteger(poArgs, 0, &i)) return Py_BuildException(); return Py_BuildValue("i", CPythonPlayer::Instance().IsUpgradeItemsInventorySlot(TItemPos(INVENTORY, i))); }
+PyObject * playerIsStoneInventorySlot(PyObject* poSelf, PyObject* poArgs) { int i; if (!PyTuple_GetInteger(poArgs, 0, &i)) return Py_BuildException(); return Py_BuildValue("i", CPythonPlayer::Instance().IsStoneInventorySlot(TItemPos(INVENTORY, i))); }
+PyObject * playerIsBoxInventorySlot(PyObject* poSelf, PyObject* poArgs) { int i; if (!PyTuple_GetInteger(poArgs, 0, &i)) return Py_BuildException(); return Py_BuildValue("i", CPythonPlayer::Instance().IsBoxInventorySlot(TItemPos(INVENTORY, i))); }
+PyObject * playerIsEfsunInventorySlot(PyObject* poSelf, PyObject* poArgs) { int i; if (!PyTuple_GetInteger(poArgs, 0, &i)) return Py_BuildException(); return Py_BuildValue("i", CPythonPlayer::Instance().IsEfsunInventorySlot(TItemPos(INVENTORY, i))); }
+PyObject * playerIsCicekInventorySlot(PyObject* poSelf, PyObject* poArgs) { int i; if (!PyTuple_GetInteger(poArgs, 0, &i)) return Py_BuildException(); return Py_BuildValue("i", CPythonPlayer::Instance().IsCicekInventorySlot(TItemPos(INVENTORY, i))); }
+#endif
+
 PyObject * playerIsBeltInventorySlot(PyObject* poSelf, PyObject* poArgs)
 {
 	int iSlotIndex;
@@ -2414,6 +2423,14 @@ void initPlayer()
 		{ "IsOpenPrivateShop",			playerIsOpenPrivateShop,			METH_VARARGS },
 
 		{ "IsBeltInventorySlot",			playerIsBeltInventorySlot,			METH_VARARGS },
+#ifdef WJ_SPLIT_INVENTORY_SYSTEM
+		{ "IsSkillBookInventorySlot",		playerIsSkillBookInventorySlot,		METH_VARARGS },
+		{ "IsUpgradeItemsInventorySlot",	playerIsUpgradeItemsInventorySlot,	METH_VARARGS },
+		{ "IsStoneInventorySlot",			playerIsStoneInventorySlot,			METH_VARARGS },
+		{ "IsBoxInventorySlot",				playerIsBoxInventorySlot,			METH_VARARGS },
+		{ "IsEfsunInventorySlot",			playerIsEfsunInventorySlot,			METH_VARARGS },
+		{ "IsCicekInventorySlot",			playerIsCicekInventorySlot,			METH_VARARGS },
+#endif
 		{ "IsEquippingBelt",				playerIsEquippingBelt,				METH_VARARGS },	
 		{ "IsAvailableBeltInventoryCell",	playerIsAvailableBeltInventoryCell,	METH_VARARGS },
 
@@ -2578,6 +2595,20 @@ void initPlayer()
 	PyModule_AddIntConstant(poModule, "SLOT_TYPE_MALL",						SLOT_TYPE_MALL);
 	PyModule_AddIntConstant(poModule, "SLOT_TYPE_EMOTION",					SLOT_TYPE_EMOTION);
 	PyModule_AddIntConstant(poModule, "SLOT_TYPE_DRAGON_SOUL_INVENTORY",	SLOT_TYPE_DRAGON_SOUL_INVENTORY);
+#ifdef WJ_SPLIT_INVENTORY_SYSTEM
+	PyModule_AddIntConstant(poModule, "SLOT_TYPE_SKILL_BOOK_INVENTORY",		SLOT_TYPE_SKILL_BOOK_INVENTORY);
+	PyModule_AddIntConstant(poModule, "SLOT_TYPE_UPGRADE_ITEMS_INVENTORY",	SLOT_TYPE_UPGRADE_ITEMS_INVENTORY);
+	PyModule_AddIntConstant(poModule, "SLOT_TYPE_STONE_INVENTORY",			SLOT_TYPE_STONE_INVENTORY);
+	PyModule_AddIntConstant(poModule, "SLOT_TYPE_BOX_INVENTORY",			SLOT_TYPE_BOX_INVENTORY);
+	PyModule_AddIntConstant(poModule, "SLOT_TYPE_EFSUN_INVENTORY",			SLOT_TYPE_EFSUN_INVENTORY);
+	PyModule_AddIntConstant(poModule, "SLOT_TYPE_CICEK_INVENTORY",			SLOT_TYPE_CICEK_INVENTORY);
+	PyModule_AddIntConstant(poModule, "SKILL_BOOK_INVENTORY_SLOT_COUNT",	c_Skill_Book_Inventory_Slot_Count);
+	PyModule_AddIntConstant(poModule, "UPGRADE_ITEMS_INVENTORY_SLOT_COUNT",	c_Upgrade_Items_Inventory_Slot_Count);
+	PyModule_AddIntConstant(poModule, "STONE_INVENTORY_SLOT_COUNT",			c_Stone_Inventory_Slot_Count);
+	PyModule_AddIntConstant(poModule, "BOX_INVENTORY_SLOT_COUNT",			c_Box_Inventory_Slot_Count);
+	PyModule_AddIntConstant(poModule, "EFSUN_INVENTORY_SLOT_COUNT",			c_Efsun_Inventory_Slot_Count);
+	PyModule_AddIntConstant(poModule, "CICEK_INVENTORY_SLOT_COUNT",			c_Cicek_Inventory_Slot_Count);
+#endif
 
 	PyModule_AddIntConstant(poModule, "RESERVED_WINDOW",					RESERVED_WINDOW);
 	PyModule_AddIntConstant(poModule, "INVENTORY",							INVENTORY);
