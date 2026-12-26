@@ -1503,6 +1503,24 @@ void initapp()
 	PyModule_AddIntConstant(poModule, "ENABLE_COSTUME_SYSTEM",	0);
 #endif
 
+#ifdef ENABLE_UI_BACKGROUND_BLUR
+	PyModule_AddIntConstant(poModule, "ENABLE_UI_BACKGROUND_BLUR",	1);
+#else
+	PyModule_AddIntConstant(poModule, "ENABLE_UI_BACKGROUND_BLUR",	0);
+#endif
+
+#ifdef ENABLE_SKILL_BOOK_READING
+	PyModule_AddIntConstant(poModule, "ENABLE_SKILL_BOOK_READING",	1);
+#else
+	PyModule_AddIntConstant(poModule, "ENABLE_SKILL_BOOK_READING",	0);
+#endif
+
+#ifdef ENABLE_SPIRIT_STONE_READING
+	PyModule_AddIntConstant(poModule, "ENABLE_SPIRIT_STONE_READING",	1);
+#else
+	PyModule_AddIntConstant(poModule, "ENABLE_SPIRIT_STONE_READING",	0);
+#endif
+
 #ifdef ENABLE_SEND_TARGET_INFO
 	PyModule_AddIntConstant(poModule, "ENABLE_SEND_TARGET_INFO",	1);
 #else

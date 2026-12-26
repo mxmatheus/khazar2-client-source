@@ -14,6 +14,29 @@
 
 #include "EterPythonLib/PythonWindowManager.h"
 
+#if defined(__BL_MINIMAP_SMOOTH_ZOOM__)
+constexpr DWORD g_dwMinimapSmoothZoomMSec = 500; // Upper = Slower
+
+static float __EaseOutQuad(float t)
+{
+	return 1 - (1 - t) * (1 - t);
+}
+
+void CPythonMiniMap::__StartZoomProcess(float fTargetScale)
+{
+	m_fTargetBeginScale = m_fScale;
+	m_fTargetEndScale = fTargetScale;
+
+	m_dwZoomBeginTime = CTimer::Instance().GetCurrentMillisecond();
+	m_dwZoomEndTime = m_dwZoomBeginTime + g_dwMinimapSmoothZoomMSec;
+}
+
+bool CPythonMiniMap::__IsZoomProcess() const
+{
+	return m_fTargetEndScale != m_fScale;
+}
+#endif
+
 void CPythonMiniMap::AddObserver(DWORD dwVID, float fSrcX, float fSrcY)
 {
 	std::map<DWORD, SObserver>::iterator f=m_kMap_dwVID_kObserver.find(dwVID);
@@ -91,6 +114,22 @@ void CPythonMiniMap::Update(float fCenterX, float fCenterY)
 	CPythonBackground& rkBG=CPythonBackground::Instance();
 	if (!rkBG.IsMapOutdoor())
 		return;
+
+#if defined(__BL_MINIMAP_SMOOTH_ZOOM__)
+	if (__IsZoomProcess())
+	{
+		const DWORD dwCurMSec = CTimer::Instance().GetCurrentMillisecond();
+		if (dwCurMSec <= m_dwZoomEndTime)
+		{
+			const float fRatio = static_cast<float>(dwCurMSec - m_dwZoomBeginTime) / g_dwMinimapSmoothZoomMSec;
+			SetScale(GetLinearInterpolation(m_fTargetBeginScale, m_fTargetEndScale, __EaseOutQuad(fRatio)));
+		}
+		else
+		{
+			SetScale(m_fTargetEndScale);
+		}
+	}
+#endif
 	
 	// 미니맵 그림 갱신
 	if (m_fCenterX != fCenterX || m_fCenterY != fCenterY )
@@ -496,6 +535,17 @@ void CPythonMiniMap::SetScale(float fScale)
 	__SetPosition();
 }
 
+#if defined(__BL_MINIMAP_SMOOTH_ZOOM__)
+void CPythonMiniMap::ScaleUp()
+{
+	__StartZoomProcess(fMIN(m_fTargetEndScale * 2.0f, 4.0f));
+}
+
+void CPythonMiniMap::ScaleDown()
+{
+	__StartZoomProcess(fMAX(m_fTargetEndScale * 0.5f, 0.5f));
+}
+#else
 void CPythonMiniMap::ScaleUp()
 {
 	m_fScale *= 2.0f;
@@ -511,6 +561,7 @@ void CPythonMiniMap::ScaleDown()
 		m_fScale = 0.5f;
 	__SetPosition();
 }
+#endif
 
 void CPythonMiniMap::SetMiniMapSize(float fWidth, float fHeight)
 {
@@ -1428,6 +1479,10 @@ void CPythonMiniMap::__Initialize()
 	SetMiniMapSize(128.0f, 128.0f);
 
 	m_fScale = 2.0f;
+#if defined(__BL_MINIMAP_SMOOTH_ZOOM__)
+	m_fTargetBeginScale = m_fTargetEndScale = m_fScale;
+	m_dwZoomBeginTime = m_dwZoomEndTime = 0;
+#endif
 
 	m_fCenterX = m_fWidth * 0.5f;
 	m_fCenterY = m_fHeight * 0.5f;

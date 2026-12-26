@@ -259,4 +259,14 @@ class CPythonMiniMap : public CScreen, public CSingleton<CPythonMiniMap>
 		std::vector<TSignalPoint>				m_SignalPointVector;
 
 		PyObject*							m_poHandler;
+
+#if defined(__BL_MINIMAP_SMOOTH_ZOOM__)
+	private:
+		void __StartZoomProcess(float fTargetScale);
+		bool __IsZoomProcess() const;
+
+	private:
+		float m_fTargetBeginScale, m_fTargetEndScale;
+		DWORD m_dwZoomBeginTime, m_dwZoomEndTime;
+#endif
 };

@@ -80,6 +80,10 @@ namespace UI
 
 			void			Show();
 			void			Hide();
+#ifdef ENABLE_UI_BACKGROUND_BLUR
+			void			SetBackgroundBlur(bool bBlur)	{ m_bBackgroundBlur = bBlur; }
+			bool			IsBackgroundBlur() const		{ return m_bBackgroundBlur; }
+#endif
 			bool			IsShow() { return m_bShow; }
 			bool			IsRendering();
 
@@ -194,6 +198,9 @@ namespace UI
 			bool				m_bEnableScissorRect;
 
 			DWORD				m_dwFlag;			
+#ifdef ENABLE_UI_BACKGROUND_BLUR
+			bool				m_bBackgroundBlur;
+#endif
 
 			PyObject *			m_poHandler;
 

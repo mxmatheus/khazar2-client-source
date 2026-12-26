@@ -7,6 +7,9 @@
 #include "PythonWindow.h"
 #include "PythonSlotWindow.h"
 #include "PythonWindowManager.h"
+#ifdef ENABLE_UI_BACKGROUND_BLUR
+#include "PythonBackgroundBlur.h"
+#endif
 
 #include "EterLib/StateManager.h"
 #include "UserInterface/Locale.h"
@@ -74,6 +77,9 @@ namespace UI
 		m_lHeight(0),
 		m_poHandler(ppyObject),
 		m_bShow(false),
+#ifdef ENABLE_UI_BACKGROUND_BLUR
+		m_bBackgroundBlur(false),
+#endif
 		m_bEnableScissorRect(false),
 		m_pParent(NULL),
 		m_dwFlag(0),
@@ -211,6 +217,11 @@ namespace UI
 	{
 		if (!IsShow())
 			return;
+
+#ifdef ENABLE_UI_BACKGROUND_BLUR
+		if (m_bBackgroundBlur)
+			CPythonBackgroundBlur::Instance().Draw(m_rect);
+#endif
 
 		if (m_bEnableScissorRect)
 		{

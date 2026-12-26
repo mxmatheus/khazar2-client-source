@@ -2,6 +2,9 @@
 #include "PythonWindow.h"
 #include "PythonSlotWindow.h"
 #include "PythonGridSlotWindow.h"
+#ifdef ENABLE_UI_BACKGROUND_BLUR
+#include "PythonBackgroundBlur.h"
+#endif
 
 bool PyTuple_GetWindow(PyObject* poArgs, int pos, UI::CWindow ** ppRetWindow)
 {
@@ -484,6 +487,37 @@ PyObject * wndMgrHide(PyObject * poSelf, PyObject * poArgs)
 	pWin->Hide();
 	return Py_BuildNone();
 }
+
+#ifdef ENABLE_UI_BACKGROUND_BLUR
+PyObject *wndMgrSetBackgroundBlur(PyObject *poSelf, PyObject *poArgs)
+{
+	UI::CWindow * pWin;
+	if (!PyTuple_GetWindow(poArgs, 0, &pWin))
+		return Py_BuildException();
+
+	int iBlur;
+	if (!PyTuple_GetInteger(poArgs, 1, &iBlur))
+		return Py_BuildException();
+
+	pWin->SetBackgroundBlur(iBlur != 0);
+	return Py_BuildNone();
+}
+
+PyObject *wndMgrSetBackgroundBlurEnabled(PyObject *poSelf, PyObject *poArgs)
+{
+	int iEnabled;
+	if (!PyTuple_GetInteger(poArgs, 0, &iEnabled))
+		return Py_BuildException();
+
+	CPythonBackgroundBlur::Instance().SetEnabled(iEnabled != 0);
+	return Py_BuildNone();
+}
+
+PyObject *wndMgrIsBackgroundBlurEnabled(PyObject *poSelf, PyObject *poArgs)
+{
+	return Py_BuildValue("i", CPythonBackgroundBlur::Instance().IsEnabled() ? 1 : 0);
+}
+#endif
 
 PyObject * wndMgrIsShow(PyObject * poSelf, PyObject * poArgs)
 {
@@ -2615,6 +2649,11 @@ void initwndMgr()
 		{ "Show",						wndMgrShow,							METH_VARARGS },
 		{ "Hide",						wndMgrHide,							METH_VARARGS },
 		{ "IsShow",						wndMgrIsShow,						METH_VARARGS },
+#ifdef ENABLE_UI_BACKGROUND_BLUR
+		{ "SetBackgroundBlur",			wndMgrSetBackgroundBlur,			METH_VARARGS },
+		{ "SetBackgroundBlurEnabled",	wndMgrSetBackgroundBlurEnabled,		METH_VARARGS },
+		{ "IsBackgroundBlurEnabled",	wndMgrIsBackgroundBlurEnabled,		METH_VARARGS },
+#endif
 		{ "SetParent",					wndMgrSetParent,					METH_VARARGS },
 		{ "SetPickAlways",				wndMgrSetPickAlways,				METH_VARARGS },
 
