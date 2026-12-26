@@ -477,6 +477,16 @@ int CInstanceBase::GetAlignment()
 
 UINT CInstanceBase::GetAlignmentGrade()
 {
+#ifdef ENABLE_ALIGN_RENEWAL
+	if (m_sAlignment >= 100000)
+		return 12;
+	else if (m_sAlignment >= 75000)
+		return 11;
+	else if (m_sAlignment >= 50000)
+		return 10;
+	else if (m_sAlignment >= 25000)
+		return 9;
+#endif
 	if (m_sAlignment >= 12000)
 		return 0;
 	else if (m_sAlignment >= 8000)
@@ -505,6 +515,12 @@ int CInstanceBase::GetAlignmentType()
 		case 1:
 		case 2:
 		case 3:
+#ifdef ENABLE_ALIGN_RENEWAL
+		case 9:
+		case 10:
+		case 11:
+		case 12:
+#endif
 		{
 			return ALIGNMENT_TYPE_WHITE;
 			break;

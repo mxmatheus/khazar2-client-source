@@ -260,7 +260,7 @@ class CInstanceBase
 			EMOTICON_FISH			= 11,
 			EMOTICON_NUM			= 128,
 
-			TITLE_NUM				= 9,
+			TITLE_NUM				= 13,
 			TITLE_NONE				= 4,
 		};
 
