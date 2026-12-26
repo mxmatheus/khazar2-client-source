@@ -34,7 +34,7 @@ struct SNetworkActorData
 
 	DWORD	m_dwOwnerVID;
 
-	short	m_sAlignment;
+	int		m_sAlignment;
 	BYTE	m_byPKMode;
 	DWORD	m_dwMountVnum;
 
@@ -87,7 +87,7 @@ struct SNetworkUpdateActorData
 	DWORD m_dwHair;
 	DWORD m_dwMovSpd;
 	DWORD m_dwAtkSpd;
-	short m_sAlignment;
+	int m_sAlignment;
 	BYTE m_byPKMode;
 	DWORD m_dwMountVnum;
 	DWORD m_dwStateFlags; // 본래 Create 때만 쓰이는 변수임

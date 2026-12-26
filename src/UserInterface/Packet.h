@@ -1315,7 +1315,7 @@ typedef struct packet_char_additional_info
 	uint8_t	bEmpire;
 	uint32_t   dwGuildID;
 	uint32_t   dwLevel;
-	int16_t   sAlignment; //선악치
+	int32_t   sAlignment; //선악치
 	uint8_t    bPKMode;
 	uint32_t   dwMountVnum;
 } TPacketGCCharacterAdditionalInfo;
@@ -1374,7 +1374,7 @@ typedef struct packet_add_char2
     uint8_t        bEmpire;
 
     uint32_t       dwGuild;
-    int16_t       sAlignment;
+    int32_t       sAlignment;
 	uint8_t		bPKMode;
 	uint32_t		dwMountVnum;
 } TPacketGCCharacterAdd2;
@@ -1393,7 +1393,7 @@ typedef struct packet_update_char
     uint32_t       dwAffectFlag[2];
 
 	uint32_t		dwGuildID;
-    int16_t       sAlignment;
+    int32_t       sAlignment;
 	uint8_t		bPKMode;
 	uint32_t		dwMountVnum;
 } TPacketGCCharacterUpdate;
@@ -1412,7 +1412,7 @@ typedef struct packet_update_char2
     uint32_t       dwAffectFlag[2];
 
 	uint32_t		dwGuildID;
-    int16_t       sAlignment;
+    int32_t       sAlignment;
 	uint8_t		bPKMode;
 	uint32_t		dwMountVnum;
 } TPacketGCCharacterUpdate2;

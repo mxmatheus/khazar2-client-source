@@ -2067,7 +2067,7 @@ void CInstanceBase::SetInstanceType(int iInstanceType)
 	m_GraphicThingInstance.SetActorType(iInstanceType);
 }
 
-void CInstanceBase::SetAlignment(short sAlignment)
+void CInstanceBase::SetAlignment(int sAlignment)
 {
 	m_sAlignment = sAlignment;
 	RefreshTextTailTitle();

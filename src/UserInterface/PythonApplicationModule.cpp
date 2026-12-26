@@ -1531,6 +1531,21 @@ void initapp()
 #else
 	PyModule_AddIntConstant(poModule, "ENABLE_SWITCHBOT",		0);
 #endif
+#ifdef ENABLE_WEAPON_COSTUME_SYSTEM
+	PyModule_AddIntConstant(poModule, "ENABLE_WEAPON_COSTUME_SYSTEM",	1);
+#else
+	PyModule_AddIntConstant(poModule, "ENABLE_WEAPON_COSTUME_SYSTEM",	0);
+#endif
+#ifdef ENABLE_HIDE_COSTUME_SYSTEM
+	PyModule_AddIntConstant(poModule, "ENABLE_HIDE_COSTUME_SYSTEM",		1);
+#else
+	PyModule_AddIntConstant(poModule, "ENABLE_HIDE_COSTUME_SYSTEM",		0);
+#endif
+#ifdef ENABLE_ALIGN_RENEWAL
+	PyModule_AddIntConstant(poModule, "ENABLE_ALIGN_RENEWAL",			1);
+#else
+	PyModule_AddIntConstant(poModule, "ENABLE_ALIGN_RENEWAL",			0);
+#endif
 
 #ifdef ENABLE_SEND_TARGET_INFO
 	PyModule_AddIntConstant(poModule, "ENABLE_SEND_TARGET_INFO",	1);

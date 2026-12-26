@@ -1456,9 +1456,12 @@ PyObject * playerIsCostumeSlot(PyObject* poSelf, PyObject* poArgs)
 		return Py_BuildException();
 
 #ifdef ENABLE_COSTUME_SYSTEM
-	if (iSlotIndex >= c_Costume_Slot_Start)
-	if (iSlotIndex <= c_Costume_Slot_End)
+	if (iSlotIndex >= c_Costume_Slot_Start && iSlotIndex < c_Costume_Slot_End)
 		return Py_BuildValue("i", 1);
+#ifdef ENABLE_WEAPON_COSTUME_SYSTEM
+	if (iSlotIndex == c_Costume_Slot_Weapon)
+		return Py_BuildValue("i", 1);
+#endif
 #endif
 
 	return Py_BuildValue("i", 0);

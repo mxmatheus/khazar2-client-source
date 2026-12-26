@@ -28,7 +28,7 @@ class CInstanceBase
 			DWORD	m_dwHair;
 			DWORD	m_dwMountVnum;
 			
-			short	m_sAlignment;
+			int		m_sAlignment;
 			BYTE	m_byPKMode;
 			CAffectFlagContainer	m_kAffectFlags;
 
@@ -496,7 +496,7 @@ class CInstanceBase
 		void					SetVirtualID(DWORD wVirtualNumber);
 		void					SetVirtualNumber(DWORD dwVirtualNumber);
 		void					SetInstanceType(int iInstanceType);
-		void					SetAlignment(short sAlignment);
+		void					SetAlignment(int sAlignment);
 		void					SetPKMode(BYTE byPKMode);
 		void					SetKiller(bool bFlag);
 		void					SetPartyMemberFlag(bool bFlag);
@@ -968,7 +968,7 @@ class CInstanceBase
 		DWORD					m_eShape;
 		DWORD					m_dwRace;
 		DWORD					m_dwVirtualNumber;
-		short					m_sAlignment;
+		int						m_sAlignment;
 		BYTE					m_byPKMode;
 		bool					m_isKiller;
 		bool					m_isPartyMember;

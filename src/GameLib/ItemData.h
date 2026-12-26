@@ -103,6 +103,9 @@ class CItemData
 		{
 			COSTUME_BODY,				//0	갑옷(main look)
 			COSTUME_HAIR,				//1	헤어(탈착가능)
+#ifdef ENABLE_WEAPON_COSTUME_SYSTEM
+			COSTUME_WEAPON,				//2	무기(탈착가능)
+#endif
 			COSTUME_NUM_TYPES,
 		};
 
@@ -252,6 +255,9 @@ class CItemData
 			WEAR_RING1,			//21
 			WEAR_RING2,			//22
 			WEAR_BELT,			//23
+#ifdef ENABLE_WEAPON_COSTUME_SYSTEM
+			WEAR_COSTUME_WEAPON,	//24
+#endif
 
 			WEAR_MAX_NUM,
 		};

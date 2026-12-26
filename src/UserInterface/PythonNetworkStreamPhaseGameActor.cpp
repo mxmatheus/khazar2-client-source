@@ -57,6 +57,21 @@ void __SetWeaponPower(IAbstractPlayer& rkPlayer, DWORD dwWeaponID)
 	CItemData* pkWeapon;
 	if (CItemManager::Instance().GetItemDataPointer(dwWeaponID, &pkWeapon))
 	{
+#ifdef ENABLE_WEAPON_COSTUME_SYSTEM
+		if (pkWeapon->GetType() == CItemData::ITEM_TYPE_COSTUME && pkWeapon->GetSubType() == CItemData::COSTUME_WEAPON)
+		{
+			DWORD dwRealWeaponID = rkPlayer.GetItemIndex(TItemPos(INVENTORY, c_Equipment_Weapon));
+			if (dwRealWeaponID && CItemManager::Instance().GetItemDataPointer(dwRealWeaponID, &pkWeapon) && pkWeapon->GetType() == CItemData::ITEM_TYPE_WEAPON)
+			{
+				minPower=pkWeapon->GetValue(3);
+				maxPower=pkWeapon->GetValue(4);
+				minMagicPower=pkWeapon->GetValue(1);
+				maxMagicPower=pkWeapon->GetValue(2);
+				addPower=pkWeapon->GetValue(5);
+			}
+		}
+		else
+#endif
 		if (pkWeapon->GetType()==CItemData::ITEM_TYPE_WEAPON)
 		{
 			minPower=pkWeapon->GetValue(3);
