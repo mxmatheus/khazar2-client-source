@@ -1193,7 +1193,8 @@ typedef struct SSimplePlayerInformation
     uint16_t                wMainPart;
     uint8_t                bChangeName;
 	uint16_t				wHairPart;
-    uint8_t                bDummy[4];
+	uint16_t				wWeaponPart;
+    uint8_t                bDummy[2];
 	int32_t				x, y;
 	uint32_t				lAddr;
 	uint16_t				wPort;

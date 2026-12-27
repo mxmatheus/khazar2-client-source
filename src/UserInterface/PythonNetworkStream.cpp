@@ -238,6 +238,9 @@ UINT CPythonNetworkStream::GetAccountCharacterSlotDatau(UINT iSlot, UINT eType)
 		case ACCOUNT_CHARACTER_SLOT_HAIR:
 			return rkSimplePlayerInfo.wHairPart;
 			break;
+		case ACCOUNT_CHARACTER_SLOT_WEAPON:
+			return rkSimplePlayerInfo.wWeaponPart;
+			break;
 	}
 	return 0;
 }
