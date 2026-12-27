@@ -635,8 +635,15 @@ void CGraphicTextInstance::Render(RECT * pClipRect)
 	s_outlineBatches.clear();
 	s_mainBatches.clear();
 
+	// Snap origin to integer pixels before applying DirectX 9 half-pixel offset
+	fStanX = floorf(fStanX);
+	fStanY = floorf(fStanY);
+
 	STATEMANAGER.SaveRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
 	STATEMANAGER.SaveRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
+	STATEMANAGER.SaveSamplerState(0, D3DSAMP_MINFILTER, D3DTEXF_POINT);
+	STATEMANAGER.SaveSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_POINT);
+	STATEMANAGER.SaveSamplerState(0, D3DSAMP_MIPFILTER, D3DTEXF_NONE);
 	DWORD dwFogEnable = STATEMANAGER.GetRenderState(D3DRS_FOGENABLE);
 	DWORD dwLighting = STATEMANAGER.GetRenderState(D3DRS_LIGHTING);
 	STATEMANAGER.SetRenderState(D3DRS_FOGENABLE, FALSE);
@@ -649,10 +656,6 @@ void CGraphicTextInstance::Render(RECT * pClipRect)
 	STATEMANAGER.SetTextureStageState(0, D3DTSS_ALPHAARG1,	D3DTA_TEXTURE);
 	STATEMANAGER.SetTextureStageState(0, D3DTSS_ALPHAARG2,	D3DTA_DIFFUSE);
 	STATEMANAGER.SetTextureStageState(0, D3DTSS_ALPHAOP,	D3DTOP_MODULATE);
-
-	// LCD subpixel rendering: mask alpha writes to prevent corruption during two-pass blending
-	STATEMANAGER.SaveRenderState(D3DRS_COLORWRITEENABLE,
-		D3DCOLORWRITEENABLE_RED | D3DCOLORWRITEENABLE_GREEN | D3DCOLORWRITEENABLE_BLUE);
 
 	{
 		const float fFontHalfWeight=1.0f;
@@ -720,8 +723,8 @@ void CGraphicTextInstance::Render(RECT * pClipRect)
 				}
 #endif
 
-				fFontSx = fCurX + pCurCharInfo->bearingX - 0.5f;
-				fFontSy = fCurY - 0.5f;
+				fFontSx = floorf(fCurX + pCurCharInfo->bearingX) - 0.5f;
+				fFontSy = floorf(fCurY) - 0.5f;
 				fFontEx = fFontSx + fFontWidth;
 				fFontEy = fFontSy + fFontHeight;
 
@@ -857,8 +860,8 @@ void CGraphicTextInstance::Render(RECT * pClipRect)
 			}
 #endif
 
-			fFontSx = fCurX + pCurCharInfo->bearingX - 0.5f;
-			fFontSy = fCurY-0.5f;
+			fFontSx = floorf(fCurX + pCurCharInfo->bearingX) - 0.5f;
+			fFontSy = floorf(fCurY) - 0.5f;
 			fFontEx = fFontSx + fFontWidth;
 			fFontEy = fFontSy + fFontHeight;
 
@@ -1028,46 +1031,20 @@ void CGraphicTextInstance::Render(RECT * pClipRect)
 		}
 	}
 
-	// LCD subpixel two-pass rendering: correct per-channel alpha blending
-	auto DrawBatchLCD = [](const std::unordered_map<LPDIRECT3DTEXTURE9, std::vector<SVertex>>& batches, bool skipPass2) {
+	// Single-pass standard alpha blending for crisp grayscale anti-aliased text
+	auto DrawBatch = [](const std::unordered_map<LPDIRECT3DTEXTURE9, std::vector<SVertex>>& batches) {
 		for (const auto& [pTexture, vtxBatch] : batches) {
 			if (vtxBatch.empty())
 				continue;
 
 			STATEMANAGER.SetTexture(0, pTexture);
-
-			// Pass 1: dest.rgb *= (1 - coverage.rgb)
-			STATEMANAGER.SetRenderState(D3DRS_SRCBLEND, D3DBLEND_ZERO);
-			STATEMANAGER.SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCCOLOR);
-			STATEMANAGER.SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
-			STATEMANAGER.SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
-			STATEMANAGER.SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
-			STATEMANAGER.SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
 			STATEMANAGER.DrawPrimitiveUP(D3DPT_TRIANGLELIST,
 				vtxBatch.size() / 3, vtxBatch.data(), sizeof(SVertex));
-
-			if (!skipPass2) {
-				// Pass 2: dest.rgb += textColor.rgb * coverage.rgb
-				STATEMANAGER.SetRenderState(D3DRS_SRCBLEND, D3DBLEND_ONE);
-				STATEMANAGER.SetRenderState(D3DRS_DESTBLEND, D3DBLEND_ONE);
-				STATEMANAGER.SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
-				STATEMANAGER.SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
-				STATEMANAGER.SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
-				STATEMANAGER.SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
-				STATEMANAGER.SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
-				STATEMANAGER.SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
-				STATEMANAGER.DrawPrimitiveUP(D3DPT_TRIANGLELIST,
-					vtxBatch.size() / 3, vtxBatch.data(), sizeof(SVertex));
-			}
 		}
 	};
 
-	// Draw outline batches first (skip Pass 2 for black outlines — MODULATE with black = 0)
-	bool outlineIsBlack = ((m_dwOutLineColor & 0x00FFFFFF) == 0);
-	DrawBatchLCD(s_outlineBatches, outlineIsBlack);
-
-	// Draw main text batches (always both passes)
-	DrawBatchLCD(s_mainBatches, false);
+	DrawBatch(s_outlineBatches);
+	DrawBatch(s_mainBatches);
 
 	if (m_isCursor)
 	{
@@ -1175,7 +1152,9 @@ void CGraphicTextInstance::Render(RECT * pClipRect)
 		}
 	}
 
-	STATEMANAGER.RestoreRenderState(D3DRS_COLORWRITEENABLE);
+	STATEMANAGER.RestoreSamplerState(0, D3DSAMP_MINFILTER);
+	STATEMANAGER.RestoreSamplerState(0, D3DSAMP_MAGFILTER);
+	STATEMANAGER.RestoreSamplerState(0, D3DSAMP_MIPFILTER);
 	STATEMANAGER.RestoreRenderState(D3DRS_SRCBLEND);
 	STATEMANAGER.RestoreRenderState(D3DRS_DESTBLEND);
 
