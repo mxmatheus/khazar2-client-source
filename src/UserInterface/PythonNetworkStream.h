@@ -817,6 +817,10 @@ class CPythonNetworkStream : public CNetworkStream, public CSingleton<CPythonNet
 
 		bool SendSwitchbotStartPacket(BYTE slot, std::vector<CPythonSwitchbot::TSwitchbotAttributeAlternativeTable> alternatives);
 		bool SendSwitchbotStopPacket(BYTE slot);
+#ifdef ENABLE_VIEW_EQUIP
+		bool RecvPermissionViewEquip();
+		bool SendPermissionViewEquip(DWORD vid, BYTE mode);
+#endif
 #endif
 
 	// --- Packet sequence tracking (debug aid) ---

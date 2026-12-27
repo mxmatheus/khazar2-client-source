@@ -1506,6 +1506,32 @@ bool CPythonNetworkStream::SendSkillChooseInfo(int data)
 }
 #endif
 
+#ifdef ENABLE_VIEW_EQUIP
+bool CPythonNetworkStream::RecvPermissionViewEquip()
+{
+	TPacketGCPermissionViewEquip p;
+	if (!Recv(sizeof(p), &p))
+		return false;
+
+	if (p.eMode == VIEW_EQUIP_PERMISSION)
+		PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "PermissionViewEquip", Py_BuildValue("(i)", p.vid));
+	else if (p.eMode == VIEW_EQUIP_DECLINE)
+		PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "ShowPopUpDialogViewEquip", Py_BuildValue("(i)", p.vid));
+
+	return true;
+}
+
+bool CPythonNetworkStream::SendPermissionViewEquip(DWORD vid, BYTE mode)
+{
+	TPacketCGPermissionViewEquip p;
+	p.header = CG::PERMISSION_VIEW_EQUIP;
+	p.length = sizeof(p);
+	p.vid = vid;
+	p.eMode = mode;
+	return Send(sizeof(p), &p);
+}
+#endif
+
 bool CPythonNetworkStream::RecvExchangePacket()
 {
 	TPacketGCExchange exchange_packet;

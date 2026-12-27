@@ -1546,6 +1546,11 @@ void initapp()
 #else
 	PyModule_AddIntConstant(poModule, "ENABLE_ALIGN_RENEWAL",			0);
 #endif
+#ifdef ENABLE_NEW_PASSIVE_SKILL
+	PyModule_AddIntConstant(poModule, "ENABLE_NEW_PASSIVE_SKILL",		1);
+#else
+	PyModule_AddIntConstant(poModule, "ENABLE_NEW_PASSIVE_SKILL",		0);
+#endif
 
 #ifdef ENABLE_SEND_TARGET_INFO
 	PyModule_AddIntConstant(poModule, "ENABLE_SEND_TARGET_INFO",	1);
