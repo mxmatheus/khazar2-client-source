@@ -921,9 +921,6 @@ void CPythonNetworkStream::RegisterGameHandlers()
 #endif
 #ifdef ENABLE_SWITCHBOT
 	h[GC::SWITCHBOT]              = { &CPythonNetworkStream::RecvSwitchbotPacket,          sizeof(TPacketGCSwitchbot),                  false };
-#ifdef ENABLE_VIEW_EQUIP
-	h[GC::PERMISSION_VIEW_EQUIP]  = { &CPythonNetworkStream::RecvPermissionViewEquip,      sizeof(TPacketGCPermissionViewEquip),       false };
-#endif
 #endif
 }
 

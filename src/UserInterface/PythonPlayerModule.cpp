@@ -2739,9 +2739,5 @@ void initPlayer()
 	PyModule_AddIntConstant(poModule, "DS_SUB_HEADER_DO_UPGRADE",	DragonSoulSub::DO_UPGRADE);
 	PyModule_AddIntConstant(poModule, "DS_SUB_HEADER_DO_IMPROVEMENT",	DragonSoulSub::DO_IMPROVEMENT);
 	PyModule_AddIntConstant(poModule, "DS_SUB_HEADER_DO_REFINE",	DragonSoulSub::DO_REFINE);
-#ifdef ENABLE_VIEW_EQUIP
-	PyModule_AddIntConstant(poModule, "PERMISSION",					VIEW_EQUIP_PERMISSION);
-	PyModule_AddIntConstant(poModule, "ACCEPT",						VIEW_EQUIP_ACCEPT);
-	PyModule_AddIntConstant(poModule, "DECLINE",					VIEW_EQUIP_DECLINE);
-#endif
+
 }

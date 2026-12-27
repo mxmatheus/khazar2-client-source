@@ -855,22 +855,6 @@ PyObject* netSendShopSellPacketNew(PyObject* poSelf, PyObject* poArgs)
 	return Py_BuildNone();
 }
 
-#ifdef ENABLE_VIEW_EQUIP
-PyObject* netSendPermissionViewEquip(PyObject* poSelf, PyObject* poArgs)
-{
-	int vid;
-	if (!PyTuple_GetInteger(poArgs, 0, &vid))
-		return Py_BuildException();
-	int mode;
-	if (!PyTuple_GetInteger(poArgs, 1, &mode))
-		return Py_BuildException();
-
-	CPythonNetworkStream& rkNetStream = CPythonNetworkStream::Instance();
-	rkNetStream.SendPermissionViewEquip(vid, (BYTE)mode);
-	return Py_BuildNone();
-}
-#endif
-
 PyObject* netSendExchangeStartPacket(PyObject* poSelf, PyObject* poArgs)
 {
 	int vid;
@@ -1789,9 +1773,6 @@ void initnet()
 		{ "SendShopSellPacketNew",				netSendShopSellPacketNew,				METH_VARARGS },
 
 		{ "SendExchangeStartPacket",			netSendExchangeStartPacket,				METH_VARARGS },
-#ifdef ENABLE_VIEW_EQUIP
-		{ "SendPermissionViewEquip",			netSendPermissionViewEquip,				METH_VARARGS },
-#endif
 		{ "SendExchangeItemAddPacket",			netSendExchangeItemAddPacket,			METH_VARARGS },
 		{ "SendExchangeItemDelPacket",			netSendExchangeItemDelPacket,			METH_VARARGS },
 		{ "SendExchangeElkAddPacket",			netSendExchangeElkAddPacket,			METH_VARARGS },

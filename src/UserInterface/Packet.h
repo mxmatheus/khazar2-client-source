@@ -92,9 +92,6 @@ namespace CG
 #ifdef ENABLE_SWITCHBOT
     constexpr uint16_t SWITCHBOT          = 0x050F;
 #endif
-#ifdef ENABLE_VIEW_EQUIP
-    constexpr uint16_t PERMISSION_VIEW_EQUIP = 0x0510;
-#endif
 
     // Chat
     constexpr uint16_t CHAT               = 0x0601;
@@ -229,9 +226,6 @@ namespace GC
     constexpr uint16_t DRAGON_SOUL_REFINE = 0x051F;
 #ifdef ENABLE_SWITCHBOT
     constexpr uint16_t SWITCHBOT          = 0x0520;
-#endif
-#ifdef ENABLE_VIEW_EQUIP
-    constexpr uint16_t PERMISSION_VIEW_EQUIP = 0x0521;
 #endif
 
     // Chat
@@ -2779,31 +2773,6 @@ struct TSwitchbotUpdateItem
 	BYTE	count;
 	long	alSockets[ITEM_SOCKET_SLOT_MAX_NUM];
 	TPlayerItemAttribute aAttr[ITEM_ATTRIBUTE_SLOT_MAX_NUM];
-};
-#endif
-
-#ifdef ENABLE_VIEW_EQUIP
-enum EPacketPermissionViewEquip
-{
-	VIEW_EQUIP_PERMISSION,
-	VIEW_EQUIP_ACCEPT,
-	VIEW_EQUIP_DECLINE
-};
-
-struct TPacketCGPermissionViewEquip
-{
-	uint16_t header;
-	uint16_t length;
-	uint32_t vid;
-	uint8_t  eMode;
-};
-
-struct TPacketGCPermissionViewEquip
-{
-	uint16_t header;
-	uint16_t length;
-	uint32_t vid;
-	uint8_t  eMode;
 };
 #endif
 
