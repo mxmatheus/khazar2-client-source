@@ -974,9 +974,8 @@ void CInstanceBase::ChangeMount(UINT race)
 	if (dwWeapon && dwWeapon != m_GraphicThingInstance.GetPartItemID(CRaceData::PART_WEAPON))
 		SetWeapon(dwWeapon);
 
-	RefreshState(CRaceMotionData::NAME_WAIT, true);
-	if (moving)
-		m_GraphicThingInstance.Move();
+	// Rebind motion directly to the target state to avoid a 1-frame WAIT->RUN snap/jitter on dismount.
+	RefreshState(moving ? CRaceMotionData::NAME_RUN : CRaceMotionData::NAME_WAIT, true);
 }
 
 void CInstanceBase::GetInfo(std::string* pstInfo)
