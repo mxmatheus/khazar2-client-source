@@ -235,7 +235,12 @@ DWORD CItemData::GetWeaponType() const
 {
 #ifdef ENABLE_WEAPON_COSTUME_SYSTEM
 	if (m_ItemTable.bType == ITEM_TYPE_COSTUME && m_ItemTable.bSubType == COSTUME_WEAPON)
-		return m_ItemTable.alValues[3];
+	{
+		const DWORD dwSubType = static_cast<DWORD>(m_ItemTable.alValues[3]);
+		if (dwSubType < WEAPON_NUM_TYPES)
+			return dwSubType;
+		return WEAPON_SWORD;
+	}
 #endif
 	return m_ItemTable.bSubType;
 }

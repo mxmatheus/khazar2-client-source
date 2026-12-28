@@ -493,7 +493,8 @@ BOOL CActorInstance::ComboAttack(DWORD dwMotionIndex, float fDirRot, float fBlen
 	BlendRotation(fDirRot, fBlendTime);
 	SetAdvancingRotation(fDirRot);
 
-	InterceptOnceMotion(dwMotionIndex, fBlendTime, 0, __GetAttackSpeed());
+	if (!InterceptOnceMotion(dwMotionIndex, fBlendTime, 0, __GetAttackSpeed()))
+		return NormalAttack(fDirRot, fBlendTime);
 
 	__OnAttack(dwMotionIndex);
 

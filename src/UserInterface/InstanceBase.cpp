@@ -969,7 +969,11 @@ void CInstanceBase::ChangeMount(UINT race)
 		__AttachHorseSaddle();
 	}
 
-	// Rebind the rider's motion to the current weapon and mount, preserving movement.
+	// Re-attach the active weapon and rebind the rider's motion mode to the weapon and mount.
+	const DWORD dwWeapon = GetPart(CRaceData::PART_WEAPON);
+	if (dwWeapon)
+		SetWeapon(dwWeapon);
+
 	RefreshState(CRaceMotionData::NAME_WAIT, true);
 	if (moving)
 		m_GraphicThingInstance.Move();
