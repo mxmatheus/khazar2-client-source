@@ -140,6 +140,7 @@ void CActorInstance::AttachWeapon(DWORD dwItemIndex,DWORD dwParentPartIndex, DWO
 	if (dwPartIndex>=CRaceData::PART_MAX_NUM)
 		return;
 	
+	__DestroyWeaponTrace();
 	m_adwPartItemID[dwPartIndex]=dwItemIndex;
 
 	if (USE_VIETNAM_CONVERT_WEAPON_VNUM)
@@ -158,7 +159,6 @@ void CActorInstance::AttachWeapon(DWORD dwItemIndex,DWORD dwParentPartIndex, DWO
 		return;
 	}
 
-	__DestroyWeaponTrace();
 	//양손무기(자객 이도류) 왼손,오른손 모두에 장착.
 	if (__IsRightHandWeapon(pItemData->GetWeaponType()))
 		AttachWeapon(dwParentPartIndex, CRaceData::PART_WEAPON, pItemData);

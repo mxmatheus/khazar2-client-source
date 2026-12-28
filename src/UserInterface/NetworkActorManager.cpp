@@ -407,6 +407,22 @@ CInstanceBase* CNetworkActorManager::__AppendCharacterManagerActor(SNetworkActor
 
 void CNetworkActorManager::AppendActor(const SNetworkActorData& c_rkNetActorData)
 {
+	const auto existing = m_kNetActorDict.find(c_rkNetActorData.m_dwVID);
+	if (existing != m_kNetActorDict.end() && existing->second.m_dwMountVnum != c_rkNetActorData.m_dwMountVnum)
+	{
+		auto* actor = CPythonCharacterManager::Instance().GetInstancePtr(c_rkNetActorData.m_dwVID);
+		if (actor && actor->GetRace() == c_rkNetActorData.m_dwRace)
+		{
+			actor->ChangeMount(c_rkNetActorData.m_dwMountVnum);
+			actor->ChangeWeapon(c_rkNetActorData.m_dwWeapon);
+			actor->SetMoveSpeed(c_rkNetActorData.m_dwMovSpd);
+			actor->SetAttackSpeed(c_rkNetActorData.m_dwAtkSpd);
+			actor->SetAffectFlagContainer(c_rkNetActorData.m_kAffectFlags);
+			existing->second = c_rkNetActorData;
+			return;
+		}
+	}
+
 	if (__IsMainActorVID(c_rkNetActorData.m_dwVID))
 	{
 		bool bChangeMountStatus = false;
@@ -470,6 +486,8 @@ void CNetworkActorManager::UpdateActor(const SNetworkUpdateActorData& c_rkNetUpd
 	CInstanceBase* pkInstFind=__FindActor(rkNetActorData);
 	if (pkInstFind)
 	{
+		if (rkNetActorData.m_dwMountVnum != c_rkNetUpdateActorData.m_dwMountVnum)
+			pkInstFind->ChangeMount(c_rkNetUpdateActorData.m_dwMountVnum);
 		pkInstFind->ChangeArmor(c_rkNetUpdateActorData.m_dwArmor);		
 		pkInstFind->ChangeWeapon(c_rkNetUpdateActorData.m_dwWeapon);
 		pkInstFind->ChangeHair(c_rkNetUpdateActorData.m_dwHair);		
@@ -481,17 +499,6 @@ void CNetworkActorManager::UpdateActor(const SNetworkUpdateActorData& c_rkNetUpd
 		pkInstFind->SetPKMode(c_rkNetUpdateActorData.m_byPKMode);
 		pkInstFind->SetStateFlags(c_rkNetUpdateActorData.m_dwStateFlags);
 
-		//if( c_rkNetUpdateActorData.m_dwMountVnum != 0 )
-		//{
-		//	pkInstFind->MountHorse(c_rkNetUpdateActorData.m_dwMountVnum);
-		//}
-		//else
-		//{
-		//	if( pkInstFind->IsMountingHorse() )
-		//	{
-		//		pkInstFind->DismountHorse();
-		//	}
-		//}
 	}
 
 	rkNetActorData.m_kAffectFlags=c_rkNetUpdateActorData.m_kAffectFlags;
@@ -501,6 +508,7 @@ void CNetworkActorManager::UpdateActor(const SNetworkUpdateActorData& c_rkNetUpd
 	rkNetActorData.m_dwAtkSpd=c_rkNetUpdateActorData.m_dwAtkSpd;
 	rkNetActorData.m_dwArmor=c_rkNetUpdateActorData.m_dwArmor;
 	rkNetActorData.m_dwWeapon=c_rkNetUpdateActorData.m_dwWeapon;
+	rkNetActorData.m_dwMountVnum=c_rkNetUpdateActorData.m_dwMountVnum;
 	rkNetActorData.m_dwHair=c_rkNetUpdateActorData.m_dwHair;
 	rkNetActorData.m_sAlignment=c_rkNetUpdateActorData.m_sAlignment;
 	rkNetActorData.m_byPKMode=c_rkNetUpdateActorData.m_byPKMode;

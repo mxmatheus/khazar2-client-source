@@ -443,7 +443,8 @@ class CInstanceBase
 		bool LessRenderOrder(CInstanceBase* pkInst);
 
 		void MountHorse(UINT eRace);
-		void DismountHorse();		
+		void DismountHorse();
+		void ChangeMount(UINT race);
 
 		// 스크립트용 테스트 함수. 나중에 없에자
 		void SCRIPT_SetAffect(UINT eAffect, bool isVisible); 

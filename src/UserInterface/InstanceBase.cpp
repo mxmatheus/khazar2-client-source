@@ -950,7 +950,29 @@ void CInstanceBase::MountHorse(UINT eRace)
 
 void CInstanceBase::DismountHorse()
 {
+	if (!IsMountingHorse())
+		return;
+
+	__DetachHorseSaddle();
+	m_GraphicThingInstance.MountHorse(nullptr);
 	m_kHorse.Destroy();
+	__InitializeRotationSpeed();
+}
+
+void CInstanceBase::ChangeMount(UINT race)
+{
+	const bool moving = IsWalking();
+	DismountHorse();
+	if (race)
+	{
+		MountHorse(race);
+		__AttachHorseSaddle();
+	}
+
+	// Rebind the rider's motion to the current weapon and mount, preserving movement.
+	RefreshState(CRaceMotionData::NAME_WAIT, true);
+	if (moving)
+		m_GraphicThingInstance.Move();
 }
 
 void CInstanceBase::GetInfo(std::string* pstInfo)
@@ -2700,24 +2722,23 @@ void CInstanceBase::SetShape(DWORD eShape, float fSpecular)
 
 DWORD CInstanceBase::GetWeaponType()
 {
-	const DWORD dwWeapon = GetPart(CRaceData::PART_WEAPON);
-	CItemData* pItemData;
-	auto& manager = CItemManager::Instance();
-	if (!manager.GetItemDataPointer(dwWeapon, &pItemData))
+	const DWORD visibleWeapon = GetPart(CRaceData::PART_WEAPON);
+	if (!visibleWeapon)
 		return CItemData::WEAPON_NONE;
 
-#ifdef ENABLE_WEAPON_COSTUME_SYSTEM
-	if (__IsMainInstance() && pItemData->GetType() == CItemData::ITEM_TYPE_COSTUME &&
-		pItemData->GetSubType() == CItemData::COSTUME_WEAPON)
+	auto& manager = CItemManager::Instance();
+	CItemData* equipped;
+	if (__IsMainInstance())
 	{
 		const DWORD realWeapon = IAbstractPlayer::GetSingleton().GetItemIndex(TItemPos(INVENTORY, c_Equipment_Weapon));
-		CItemData* equipped;
 		if (realWeapon && manager.GetItemDataPointer(realWeapon, &equipped) &&
 			equipped->GetType() == CItemData::ITEM_TYPE_WEAPON)
 			return equipped->GetWeaponType();
 	}
-#endif
-	return pItemData->GetWeaponType();
+
+	if (!manager.GetItemDataPointer(visibleWeapon, &equipped))
+		return CItemData::WEAPON_NONE;
+	return equipped->GetWeaponType();
 }
 
 
@@ -2844,8 +2865,13 @@ void CInstanceBase::ChangeWeapon(DWORD eWeapon)
 	if (eWeapon == m_GraphicThingInstance.GetPartItemID(CRaceData::PART_WEAPON))
 		return;
 
+	const bool moving = IsWalking();
 	if (SetWeapon(eWeapon))
+	{
 		RefreshState(CRaceMotionData::NAME_WAIT, true);
+		if (moving)
+			m_GraphicThingInstance.Move();
+	}
 }
 
 bool CInstanceBase::ChangeArmor(DWORD dwArmor)
@@ -2924,7 +2950,7 @@ void CInstanceBase::RefreshState(DWORD dwMotIndex, bool isLoop)
 	const DWORD dwPartItemID = GetPart(CRaceData::PART_WEAPON);
 
 	BYTE byItemType = 0xff;
-	BYTE bySubType = 0xff;
+	const DWORD bySubType = GetWeaponType();
 
 	CItemManager & rkItemMgr = CItemManager::Instance();
 	CItemData * pItemData;
@@ -2932,7 +2958,6 @@ void CInstanceBase::RefreshState(DWORD dwMotIndex, bool isLoop)
 	if (rkItemMgr.GetItemDataPointer(dwPartItemID, &pItemData))
 	{
 		byItemType = pItemData->GetType();
-		bySubType = static_cast<BYTE>(GetWeaponType());
 	}
 
 	if (IsPoly())
