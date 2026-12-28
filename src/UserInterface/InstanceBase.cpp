@@ -969,9 +969,9 @@ void CInstanceBase::ChangeMount(UINT race)
 		__AttachHorseSaddle();
 	}
 
-	// Re-attach the active weapon and rebind the rider's motion mode to the weapon and mount.
+	// Only re-attach the weapon when the model ID is not already bound, avoiding trace/effect flicker on dismount.
 	const DWORD dwWeapon = GetPart(CRaceData::PART_WEAPON);
-	if (dwWeapon)
+	if (dwWeapon && dwWeapon != m_GraphicThingInstance.GetPartItemID(CRaceData::PART_WEAPON))
 		SetWeapon(dwWeapon);
 
 	RefreshState(CRaceMotionData::NAME_WAIT, true);

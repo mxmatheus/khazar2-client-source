@@ -413,7 +413,8 @@ void CNetworkActorManager::AppendActor(const SNetworkActorData& c_rkNetActorData
 		auto* actor = CPythonCharacterManager::Instance().GetInstancePtr(c_rkNetActorData.m_dwVID);
 		if (actor && actor->GetRace() == c_rkNetActorData.m_dwRace)
 		{
-			actor->SetWeapon(c_rkNetActorData.m_dwWeapon);
+			if (c_rkNetActorData.m_dwWeapon != actor->GetPart(CRaceData::PART_WEAPON))
+				actor->SetWeapon(c_rkNetActorData.m_dwWeapon);
 			actor->ChangeMount(c_rkNetActorData.m_dwMountVnum);
 			actor->SetMoveSpeed(c_rkNetActorData.m_dwMovSpd);
 			actor->SetAttackSpeed(c_rkNetActorData.m_dwAtkSpd);
