@@ -294,6 +294,9 @@ class CInstanceBase
 
 			EFFECT_BODYARMOR_SPECIAL,	// 갑옷 4-2-1
 			EFFECT_BODYARMOR_SPECIAL2,	// 갑옷 4-2-2
+#ifdef VERSION_162_ENABLED
+			EFFECT_BODYARMOR_SPECIAL3,
+#endif
 
 			EFFECT_REFINED_NUM,
 		};
@@ -380,6 +383,9 @@ class CInstanceBase
 			EFFECT_HALLOWEEN_CANDY_EQUIP,		// 할로윈 사탕 착용 순간에 발동하는 이펙트
 			EFFECT_HAPPINESS_RING_EQUIP,				// 행복의 반지 착용 순간에 발동하는 이펙트
 			EFFECT_LOVE_PENDANT_EQUIP,				// 행복의 반지 착용 순간에 발동하는 이펙트
+#ifdef VERSION_162_ENABLED
+			EFFECT_HEALER,
+#endif
 			EFFECT_TEMP,
 			EFFECT_AGGREGATE_MONSTER,
 			EFFECT_NUM,

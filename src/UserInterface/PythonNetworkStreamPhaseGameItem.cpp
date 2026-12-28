@@ -941,6 +941,11 @@ bool CPythonNetworkStream::RecvSpecialEffect()
 		case SE_EQUIP_LOVE_PENDANT:
 			effect = CInstanceBase::EFFECT_LOVE_PENDANT_EQUIP;
 			break;
+#ifdef VERSION_162_ENABLED
+		case SE_EFFECT_HEALER:
+			effect = CInstanceBase::EFFECT_HEALER;
+			break;
+#endif
 		case SE_AGGREGATE_MONSTER:
 			effect = CInstanceBase::EFFECT_AGGREGATE_MONSTER;
 			break;

@@ -1502,6 +1502,11 @@ void initapp()
 #else
 	PyModule_AddIntConstant(poModule, "ENABLE_COSTUME_SYSTEM",	0);
 #endif
+#ifdef VERSION_162_ENABLED
+	PyModule_AddIntConstant(poModule, "VERSION_162_ENABLED",	1);
+#else
+	PyModule_AddIntConstant(poModule, "VERSION_162_ENABLED",	0);
+#endif
 
 #ifdef ENABLE_UI_BACKGROUND_BLUR
 	PyModule_AddIntConstant(poModule, "ENABLE_UI_BACKGROUND_BLUR",	1);

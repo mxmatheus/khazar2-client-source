@@ -2815,6 +2815,13 @@ UINT CInstanceBase::__GetRefinedEffect(CItemData* pItem)
 				__AttachEffect(EFFECT_REFINED+EFFECT_BODYARMOR_SPECIAL);
 				__AttachEffect(EFFECT_REFINED+EFFECT_BODYARMOR_SPECIAL2);
 			}
+#ifdef VERSION_162_ENABLED
+			if (20760 <= vnum && vnum <= 20959)
+			{
+				__AttachEffect(EFFECT_REFINED+EFFECT_BODYARMOR_SPECIAL3);
+				break;
+			}
+#endif
 		}
 
 		if (refine < 7)	//현재 제련도 7 이상만 이펙트가 있습니다.
