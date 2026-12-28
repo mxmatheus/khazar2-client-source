@@ -381,6 +381,10 @@ class CItemData
 			APPLY_ANTI_CRITICAL_PCT,	//90 크리티컬 저항
 			APPLY_ANTI_PENETRATE_PCT,	//91 관통타격 저항
 
+#ifdef METIN_BOSS_BONUSES
+			APPLY_ATTBONUS_METIN,		// 92
+			APPLY_ATTBONUS_BOSS,		// 93
+#endif
    			MAX_APPLY_NUM,              // 
 		};
 

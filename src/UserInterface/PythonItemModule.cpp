@@ -629,6 +629,10 @@ static BYTE __GetApplyPointType(BYTE bApplyType)
 		case CItemData::APPLY_COSTUME_ATTR_BONUS: return POINT_COSTUME_ATTR_BONUS;
 		case CItemData::APPLY_MAGIC_ATTBONUS_PER: return POINT_MAGIC_ATT_BONUS_PER;
 		case CItemData::APPLY_MELEE_MAGIC_ATTBONUS_PER: return POINT_MELEE_MAGIC_ATT_BONUS_PER;
+#ifdef METIN_BOSS_BONUSES
+		case CItemData::APPLY_ATTBONUS_METIN: return POINT_ATTBONUS_METIN;
+		case CItemData::APPLY_ATTBONUS_BOSS: return POINT_ATTBONUS_BOSS;
+#endif
 		case CItemData::APPLY_RESIST_ICE: return POINT_RESIST_ICE;
 		case CItemData::APPLY_RESIST_EARTH: return POINT_RESIST_EARTH;
 		case CItemData::APPLY_RESIST_DARK: return POINT_RESIST_DARK;
@@ -992,6 +996,10 @@ void initItem()
 	PyModule_AddIntConstant(poModule, "APPLY_NORMAL_HIT_DAMAGE_BONUS",	CItemData::APPLY_NORMAL_HIT_DAMAGE_BONUS);
 	PyModule_AddIntConstant(poModule, "APPLY_SKILL_DEFEND_BONUS",		CItemData::APPLY_SKILL_DEFEND_BONUS);
 	PyModule_AddIntConstant(poModule, "APPLY_NORMAL_HIT_DEFEND_BONUS",	CItemData::APPLY_NORMAL_HIT_DEFEND_BONUS);
+#ifdef METIN_BOSS_BONUSES
+	PyModule_AddIntConstant(poModule, "APPLY_ATTBONUS_METIN",			CItemData::APPLY_ATTBONUS_METIN);
+	PyModule_AddIntConstant(poModule, "APPLY_ATTBONUS_BOSS",			CItemData::APPLY_ATTBONUS_BOSS);
+#endif
 
 	PyModule_AddIntConstant(poModule, "APPLY_PC_BANG_EXP_BONUS",	CItemData::APPLY_PC_BANG_EXP_BONUS);
 	PyModule_AddIntConstant(poModule, "APPLY_PC_BANG_DROP_BONUS",	CItemData::APPLY_PC_BANG_DROP_BONUS);

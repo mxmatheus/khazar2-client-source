@@ -1689,6 +1689,10 @@ enum EPointTypes
 #ifdef NEW_ADD_INVENTORY
 	POINT_BLACK = 145,
 #endif
+#ifdef METIN_BOSS_BONUSES
+	POINT_ATTBONUS_METIN = 146,
+	POINT_ATTBONUS_BOSS = 147,
+#endif
 
 	// 클라이언트 포인트
 	POINT_MIN_WEP = 200,
