@@ -46,44 +46,7 @@ void CPythonNetworkStream::__ClearNetworkActorManager()
 	m_rokNetActorMgr->Destroy();
 }
 
-void __SetWeaponPower(IAbstractPlayer& rkPlayer, DWORD dwWeaponID)
-{
-	DWORD minPower=0;
-	DWORD maxPower=0;
-	DWORD minMagicPower=0;
-	DWORD maxMagicPower=0;
-	DWORD addPower=0;
 
-	CItemData* pkWeapon;
-	if (CItemManager::Instance().GetItemDataPointer(dwWeaponID, &pkWeapon))
-	{
-#ifdef ENABLE_WEAPON_COSTUME_SYSTEM
-		if (pkWeapon->GetType() == CItemData::ITEM_TYPE_COSTUME && pkWeapon->GetSubType() == CItemData::COSTUME_WEAPON)
-		{
-			DWORD dwRealWeaponID = rkPlayer.GetItemIndex(TItemPos(INVENTORY, c_Equipment_Weapon));
-			if (dwRealWeaponID && CItemManager::Instance().GetItemDataPointer(dwRealWeaponID, &pkWeapon) && pkWeapon->GetType() == CItemData::ITEM_TYPE_WEAPON)
-			{
-				minPower=pkWeapon->GetValue(3);
-				maxPower=pkWeapon->GetValue(4);
-				minMagicPower=pkWeapon->GetValue(1);
-				maxMagicPower=pkWeapon->GetValue(2);
-				addPower=pkWeapon->GetValue(5);
-			}
-		}
-		else
-#endif
-		if (pkWeapon->GetType()==CItemData::ITEM_TYPE_WEAPON)
-		{
-			minPower=pkWeapon->GetValue(3);
-			maxPower=pkWeapon->GetValue(4);
-			minMagicPower=pkWeapon->GetValue(1);
-			maxMagicPower=pkWeapon->GetValue(2);
-			addPower=pkWeapon->GetValue(5);
-		}
-	}
-
-	rkPlayer.SetWeaponPower(minPower, maxPower, minMagicPower, maxMagicPower, addPower);
-}
 
 //테이블에서 이름이 "." 인 것들
 //차후에 서버에서 보내주지 않게 되면 없어질 함수..(서버님께 꼭!!협박; )
@@ -303,7 +266,7 @@ void CPythonNetworkStream::__RecvCharacterAppendPacket(SNetworkActorData * pkNet
 	{
 		rkPlayer.SetRace(pkNetActorData->m_dwRace);
 
-		__SetWeaponPower(rkPlayer, pkNetActorData->m_dwWeapon);
+
 
 		if (rkPlayer.NEW_GetMainActorPtr())
 		{
@@ -344,7 +307,7 @@ void CPythonNetworkStream::__RecvCharacterUpdatePacket(SNetworkUpdateActorData *
 	if (rkPlayer.IsMainCharacterIndex(pkNetUpdateActorData->m_dwVID))
 	{
 		__SetGuildID(pkNetUpdateActorData->m_dwGuildID);
-		__SetWeaponPower(rkPlayer, pkNetUpdateActorData->m_dwWeapon);
+
 
 		__RefreshStatus();
 		__RefreshAlignmentWindow();

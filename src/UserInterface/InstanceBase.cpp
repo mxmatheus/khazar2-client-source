@@ -2700,11 +2700,23 @@ void CInstanceBase::SetShape(DWORD eShape, float fSpecular)
 
 DWORD CInstanceBase::GetWeaponType()
 {
-	DWORD dwWeapon = GetPart(CRaceData::PART_WEAPON);
-	CItemData * pItemData;
-	if (!CItemManager::Instance().GetItemDataPointer(dwWeapon, &pItemData))
+	const DWORD dwWeapon = GetPart(CRaceData::PART_WEAPON);
+	CItemData* pItemData;
+	auto& manager = CItemManager::Instance();
+	if (!manager.GetItemDataPointer(dwWeapon, &pItemData))
 		return CItemData::WEAPON_NONE;
 
+#ifdef ENABLE_WEAPON_COSTUME_SYSTEM
+	if (__IsMainInstance() && pItemData->GetType() == CItemData::ITEM_TYPE_COSTUME &&
+		pItemData->GetSubType() == CItemData::COSTUME_WEAPON)
+	{
+		const DWORD realWeapon = IAbstractPlayer::GetSingleton().GetItemIndex(TItemPos(INVENTORY, c_Equipment_Weapon));
+		CItemData* equipped;
+		if (realWeapon && manager.GetItemDataPointer(realWeapon, &equipped) &&
+			equipped->GetType() == CItemData::ITEM_TYPE_WEAPON)
+			return equipped->GetWeaponType();
+	}
+#endif
 	return pItemData->GetWeaponType();
 }
 
@@ -2909,7 +2921,7 @@ DWORD CInstanceBase::__GetRaceType()
 
 void CInstanceBase::RefreshState(DWORD dwMotIndex, bool isLoop)
 {
-	DWORD dwPartItemID = m_GraphicThingInstance.GetPartItemID(CRaceData::PART_WEAPON);
+	const DWORD dwPartItemID = GetPart(CRaceData::PART_WEAPON);
 
 	BYTE byItemType = 0xff;
 	BYTE bySubType = 0xff;
@@ -2920,7 +2932,7 @@ void CInstanceBase::RefreshState(DWORD dwMotIndex, bool isLoop)
 	if (rkItemMgr.GetItemDataPointer(dwPartItemID, &pItemData))
 	{
 		byItemType = pItemData->GetType();
-		bySubType = pItemData->GetWeaponType();
+		bySubType = static_cast<BYTE>(GetWeaponType());
 	}
 
 	if (IsPoly())

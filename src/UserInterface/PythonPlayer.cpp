@@ -632,6 +632,18 @@ void CPythonPlayer::SetItemData(TItemPos Cell, const TItemData & c_rkItemInst)
 	case INVENTORY:
 	case EQUIPMENT:
 		m_playerStatus.aItem[Cell.cell] = c_rkItemInst;
+		if (Cell.cell == c_Equipment_Weapon)
+		{
+			CItemData* weapon;
+			if (c_rkItemInst.vnum && CItemManager::Instance().GetItemDataPointer(c_rkItemInst.vnum, &weapon)
+				&& weapon->GetType() == CItemData::ITEM_TYPE_WEAPON)
+			{
+				SetWeaponPower(weapon->GetValue(3), weapon->GetValue(4), weapon->GetValue(1),
+					weapon->GetValue(2), weapon->GetValue(5));
+			}
+			else
+				SetWeaponPower(0, 0, 0, 0, 0);
+		}
 		break;
 	case DRAGON_SOUL_INVENTORY:
 		m_playerStatus.aDSItem[Cell.cell] = c_rkItemInst;
