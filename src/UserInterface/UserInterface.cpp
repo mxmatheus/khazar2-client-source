@@ -147,6 +147,7 @@ bool PackInitialize(const char * c_pszFolder)
 		"uiscript",
 		"ETC",
 		"uiloading",
+		"patch_arboreal",
 	};
 
 	Tracef("PackInitialize: Loading root.pck\n");
