@@ -53,6 +53,9 @@ const DWORD c_Equipment_Neck = c_Equipment_Start + CItemData::WEAR_NECK;
 const DWORD c_Equipment_Ear = c_Equipment_Start + CItemData::WEAR_EAR;
 const DWORD c_Equipment_Unique1 = c_Equipment_Start + CItemData::WEAR_UNIQUE1;
 const DWORD c_Equipment_Unique2 = c_Equipment_Start + CItemData::WEAR_UNIQUE2;
+const DWORD c_Equipment_Unique3 = c_Equipment_Start + CItemData::WEAR_UNIQUE3;
+const DWORD c_Equipment_Unique4 = c_Equipment_Start + CItemData::WEAR_UNIQUE4;
+const DWORD c_Equipment_Unique5 = c_Equipment_Start + CItemData::WEAR_UNIQUE5;
 const DWORD c_Equipment_Arrow = c_Equipment_Start + CItemData::WEAR_ARROW;
 const DWORD c_Equipment_Shield = c_Equipment_Start + CItemData::WEAR_SHIELD;
 

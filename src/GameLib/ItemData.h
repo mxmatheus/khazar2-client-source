@@ -261,6 +261,9 @@ class CItemData
 #ifdef ENABLE_WEAPON_COSTUME_SYSTEM
 			WEAR_COSTUME_WEAPON,	//24
 #endif
+			WEAR_UNIQUE3,		//25
+			WEAR_UNIQUE4,		//26
+			WEAR_UNIQUE5,		//27
 
 			WEAR_MAX_NUM,
 		};
