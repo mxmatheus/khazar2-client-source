@@ -1576,6 +1576,31 @@ void initapp()
 #else
 	PyModule_AddIntConstant(poModule, "ENABLE_MOUNT_COSTUME_SYSTEM", 0);
 #endif
+#ifdef ENABLE_ELEMENTAL_TARGET
+	PyModule_AddIntConstant(poModule, "ENABLE_ELEMENTAL_TARGET", 1);
+#else
+	PyModule_AddIntConstant(poModule, "ENABLE_ELEMENTAL_TARGET", 0);
+#endif
+#ifdef WJ_SHOW_MOB_INFO
+	PyModule_AddIntConstant(poModule, "WJ_SHOW_MOB_INFO", 1);
+#else
+	PyModule_AddIntConstant(poModule, "WJ_SHOW_MOB_INFO", 0);
+#endif
+#ifdef WJ_SHOW_MOB_INFO_EX
+	PyModule_AddIntConstant(poModule, "WJ_SHOW_MOB_INFO_EX", 1);
+#else
+	PyModule_AddIntConstant(poModule, "WJ_SHOW_MOB_INFO_EX", 0);
+#endif
+#ifdef ENABLE_QUICKSLOT_IMPROVE
+	PyModule_AddIntConstant(poModule, "ENABLE_QUICKSLOT_IMPROVE", 1);
+#else
+	PyModule_AddIntConstant(poModule, "ENABLE_QUICKSLOT_IMPROVE", 0);
+#endif
+#ifdef SILAH_EVRIM_SISTEMI
+	PyModule_AddIntConstant(poModule, "SILAH_EVRIM_SISTEMI", 1);
+#else
+	PyModule_AddIntConstant(poModule, "SILAH_EVRIM_SISTEMI", 0);
+#endif
 #ifdef ENABLE_WEAPON_COSTUME_SYSTEM
 	PyModule_AddIntConstant(poModule, "ENABLE_WEAPON_COSTUME_SYSTEM",	1);
 #else

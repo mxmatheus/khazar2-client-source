@@ -126,6 +126,9 @@ class CPythonPlayer : public CSingleton<CPythonPlayer>, public IAbstractPlayer
 			TSkillInstance		aSkill[SKILL_MAX_NUM];
 			long				m_alPoint[POINT_MAX_NUM];
 			long				lQuickPageIndex;
+#ifdef ENABLE_QUICKSLOT_IMPROVE
+			bool				bQuickSlotExpanded;
+#endif
 
 			void SetPoint(UINT ePoint, long lPoint);
 			long GetPoint(UINT ePoint);
@@ -300,6 +303,10 @@ class CPythonPlayer : public CSingleton<CPythonPlayer>, public IAbstractPlayer
 		DWORD	GetItemCountByVnum(DWORD dwVnum);
 		DWORD	GetItemMetinSocket(TItemPos Cell, DWORD dwMetinSocketIndex);
 		void	GetItemAttribute(TItemPos Cell, DWORD dwAttrSlotIndex, BYTE * pbyType, short * psValue);
+#ifdef SILAH_EVRIM_SISTEMI
+		DWORD	GetItemEvolution(TItemPos Cell);
+		void	SetItemEvolution(TItemPos Cell, DWORD dwEvolution);
+#endif
 		void	SendClickItemPacket(DWORD dwIID);
 
 		void	RequestAddLocalQuickSlot(DWORD dwLocalSlotIndex, DWORD dwWndType, DWORD dwWndItemPos);
@@ -310,6 +317,11 @@ class CPythonPlayer : public CSingleton<CPythonPlayer>, public IAbstractPlayer
 		DWORD	LocalQuickSlotIndexToGlobalQuickSlotIndex(DWORD dwLocalSlotIndex);
 
 		void	GetGlobalQuickSlotData(DWORD dwGlobalSlotIndex, DWORD* pdwWndType, DWORD* pdwWndItemPos);
+#ifdef ENABLE_QUICKSLOT_IMPROVE
+		void	RequestAddGlobalQuickSlot(DWORD dwGlobalSlotIndex, DWORD dwWndType, DWORD dwWndItemPos);
+		void	RequestMoveGlobalQuickSlot(DWORD dwGlobalSrcSlotIndex, DWORD dwGlobalDstSlotIndex);
+		void	RequestUseGlobalQuickSlot(DWORD dwGlobalSlotIndex);
+#endif
 		void	GetLocalQuickSlotData(DWORD dwSlotPos, DWORD* pdwWndType, DWORD* pdwWndItemPos);
 		void	RemoveQuickSlotByValue(int iType, int iPosition);
 
@@ -335,6 +347,10 @@ class CPythonPlayer : public CSingleton<CPythonPlayer>, public IAbstractPlayer
 		// Quickslot
 		int		GetQuickPage();
 		void	SetQuickPage(int nPageIndex);
+#ifdef ENABLE_QUICKSLOT_IMPROVE
+		bool	IsQuickSlotExpanded() const;
+		void	SetQuickSlotExpanded(bool isExpanded);
+#endif
 		void	AddQuickSlot(int QuickslotIndex, char IconType, char IconPosition);
 		void	DeleteQuickSlot(int QuickslotIndex);
 		void	MoveQuickSlot(int Source, int Target);

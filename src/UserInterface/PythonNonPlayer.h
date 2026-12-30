@@ -17,6 +17,59 @@ class CPythonNonPlayer : public CSingleton<CPythonNonPlayer>
 			ON_CLICK_EVENT_MAX_NUM,
 		};
 
+#ifdef WJ_SHOW_MOB_INFO
+		enum EAIFlags
+		{
+			AIFLAG_AGGRESSIVE		= (1 << 0),
+			AIFLAG_NOMOVE			= (1 << 1),
+			AIFLAG_COWARD			= (1 << 2),
+			AIFLAG_NOATTACKSHINSU	= (1 << 3),
+			AIFLAG_NOATTACKJINNO	= (1 << 4),
+			AIFLAG_NOATTACKCHUNJO	= (1 << 5),
+			AIFLAG_ATTACKMOB		= (1 << 6),
+			AIFLAG_BERSERK			= (1 << 7),
+			AIFLAG_STONESKIN		= (1 << 8),
+			AIFLAG_GODSPEED			= (1 << 9),
+			AIFLAG_DEATHBLOW		= (1 << 10),
+			AIFLAG_REVIVE			= (1 << 11),
+		};
+#endif
+
+#ifdef WJ_SHOW_MOB_INFO_EX
+		enum EImmuneFlags
+		{
+			IMMUNE_STUN		= (1 << 0),
+			IMMUNE_SLOW		= (1 << 1),
+			IMMUNE_FALL		= (1 << 2),
+			IMMUNE_CURSE	= (1 << 3),
+			IMMUNE_POISON	= (1 << 4),
+			IMMUNE_TERROR	= (1 << 5),
+			IMMUNE_REFLECT	= (1 << 6),
+		};
+
+		enum ERaceFlags
+		{
+			RACE_FLAG_ANIMAL	= (1 << 0),
+			RACE_FLAG_UNDEAD	= (1 << 1),
+			RACE_FLAG_DEVIL		= (1 << 2),
+			RACE_FLAG_HUMAN		= (1 << 3),
+			RACE_FLAG_ORC		= (1 << 4),
+			RACE_FLAG_MILGYO	= (1 << 5),
+			RACE_FLAG_INSECT	= (1 << 6),
+			RACE_FLAG_FIRE		= (1 << 7),
+			RACE_FLAG_ICE		= (1 << 8),
+			RACE_FLAG_DESERT	= (1 << 9),
+			RACE_FLAG_TREE		= (1 << 10),
+			RACE_FLAG_ATT_ELEC	= (1 << 11),
+			RACE_FLAG_ATT_FIRE	= (1 << 12),
+			RACE_FLAG_ATT_ICE	= (1 << 13),
+			RACE_FLAG_ATT_WIND	= (1 << 14),
+			RACE_FLAG_ATT_EARTH	= (1 << 15),
+			RACE_FLAG_ATT_DARK	= (1 << 16),
+			RACE_FLAG_MAX_NUM	= 17,
+		};
+#endif
+
 		enum EMobEnchants
 		{   
 			MOB_ENCHANT_CURSE,
@@ -133,6 +186,11 @@ class CPythonNonPlayer : public CSingleton<CPythonNonPlayer>
 		BYTE				GetEventTypeByVID(DWORD dwVID);
 		DWORD				GetMonsterColor(DWORD dwVnum);
 		const char*			GetMonsterName(DWORD dwVnum);
+
+#ifdef WJ_SHOW_MOB_INFO
+		DWORD				GetMonsterLevel(DWORD dwVnum);
+		bool				IsAggressive(DWORD dwVnum);
+#endif
 
 		// Function for outer
 		void				GetMatchableMobList(int iLevel, int iInterval, TMobTableList * pMobTableList);

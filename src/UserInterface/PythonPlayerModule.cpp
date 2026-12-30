@@ -1113,6 +1113,31 @@ PyObject * playerGetItemMetinSocket(PyObject* poSelf, PyObject* poArgs)
 	return Py_BuildValue("i", nMetinSocketValue);
 }
 
+#ifdef SILAH_EVRIM_SISTEMI
+PyObject * playerGetItemEvolution(PyObject* poSelf, PyObject* poArgs)
+{
+	TItemPos Cell;
+
+	switch (PyTuple_Size(poArgs))
+	{
+	case 1:
+		if (!PyTuple_GetInteger(poArgs, 0, &Cell.cell))
+			return Py_BuildException();
+		break;
+	case 2:
+		if (!PyTuple_GetByte(poArgs, 0, &Cell.window_type))
+			return Py_BuildException();
+		if (!PyTuple_GetInteger(poArgs, 1, &Cell.cell))
+			return Py_BuildException();
+		break;
+	default:
+		return Py_BuildException();
+	}
+
+	return Py_BuildValue("i", CPythonPlayer::Instance().GetItemEvolution(Cell));
+}
+#endif
+
 PyObject * playerGetItemAttribute(PyObject* poSelf, PyObject* poArgs)
 {
 	TItemPos Cell;
@@ -1384,6 +1409,55 @@ PyObject * playerRemoveQuickSlotByValue(PyObject* poSelf, PyObject* poArgs)
 
 	return Py_BuildNone();
 }
+
+#ifdef ENABLE_QUICKSLOT_IMPROVE
+PyObject * playerIsQuickSlotExpanded(PyObject* poSelf, PyObject* poArgs)
+{
+	return Py_BuildValue("i", CPythonPlayer::Instance().IsQuickSlotExpanded());
+}
+
+PyObject * playerSetQuickSlotExpanded(PyObject* poSelf, PyObject* poArgs)
+{
+	int isExpanded;
+	if (!PyTuple_GetInteger(poArgs, 0, &isExpanded))
+		return Py_BuildException();
+
+	CPythonPlayer::Instance().SetQuickSlotExpanded(isExpanded != 0);
+	return Py_BuildNone();
+}
+
+PyObject * playerRequestAddGlobalQuickSlot(PyObject * poSelf, PyObject * poArgs)
+{
+	int nSlotIndex, nWndType, nWndItemPos;
+	if (!PyTuple_GetInteger(poArgs, 0, &nSlotIndex) ||
+		!PyTuple_GetInteger(poArgs, 1, &nWndType) ||
+		!PyTuple_GetInteger(poArgs, 2, &nWndItemPos))
+		return Py_BuildException();
+
+	CPythonPlayer::Instance().RequestAddGlobalQuickSlot(nSlotIndex, nWndType, nWndItemPos);
+	return Py_BuildNone();
+}
+
+PyObject * playerRequestMoveGlobalQuickSlot(PyObject * poSelf, PyObject * poArgs)
+{
+	int nSource, nTarget;
+	if (!PyTuple_GetInteger(poArgs, 0, &nSource) || !PyTuple_GetInteger(poArgs, 1, &nTarget))
+		return Py_BuildException();
+
+	CPythonPlayer::Instance().RequestMoveGlobalQuickSlot(nSource, nTarget);
+	return Py_BuildNone();
+}
+
+PyObject * playerRequestUseGlobalQuickSlot(PyObject* poSelf, PyObject* poArgs)
+{
+	int iGlobalPosition;
+	if (!PyTuple_GetInteger(poArgs, 0, &iGlobalPosition))
+		return Py_BuildException();
+
+	CPythonPlayer::Instance().RequestUseGlobalQuickSlot(iGlobalPosition);
+	return Py_BuildNone();
+}
+#endif
 
 PyObject * playerisItem(PyObject* poSelf, PyObject* poArgs)
 {
@@ -2384,6 +2458,9 @@ void initPlayer()
 		{ "GetItemCount",						playerGetItemCount,							METH_VARARGS },
 		{ "GetItemCountByVnum",					playerGetItemCountByVnum,					METH_VARARGS },
 		{ "GetItemMetinSocket",					playerGetItemMetinSocket,					METH_VARARGS },
+#ifdef SILAH_EVRIM_SISTEMI
+		{ "GetItemEvolution",					playerGetItemEvolution,						METH_VARARGS },
+#endif
 		{ "GetItemAttribute",					playerGetItemAttribute,						METH_VARARGS },
 		{ "GetISellItemPrice",					playerGetISellItemPrice,					METH_VARARGS },
 		{ "MoveItem",							playerMoveItem,								METH_VARARGS },
@@ -2427,6 +2504,13 @@ void initPlayer()
 		{ "GetLocalQuickSlot",			playerGetLocalQuickSlot,			METH_VARARGS },
 		{ "GetGlobalQuickSlot",			playerGetGlobalQuickSlot,			METH_VARARGS },
 		{ "RemoveQuickSlotByValue",		playerRemoveQuickSlotByValue,		METH_VARARGS },
+#ifdef ENABLE_QUICKSLOT_IMPROVE
+		{ "IsQuickSlotExpanded",		playerIsQuickSlotExpanded,			METH_VARARGS },
+		{ "SetQuickSlotExpanded",		playerSetQuickSlotExpanded,			METH_VARARGS },
+		{ "RequestAddGlobalQuickSlot",	playerRequestAddGlobalQuickSlot,	METH_VARARGS },
+		{ "RequestMoveGlobalQuickSlot",	playerRequestMoveGlobalQuickSlot,	METH_VARARGS },
+		{ "RequestUseGlobalQuickSlot",	playerRequestUseGlobalQuickSlot,	METH_VARARGS },
+#endif
 
 		{ "isItem",						playerisItem,						METH_VARARGS },
 		{ "IsEquipmentSlot",			playerIsEquipmentSlot,				METH_VARARGS },

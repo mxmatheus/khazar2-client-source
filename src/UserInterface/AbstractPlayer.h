@@ -32,6 +32,9 @@ class IAbstractPlayer : public TAbstractSingleton<IAbstractPlayer>
 		virtual void	SetItemCount(TItemPos itemPos, BYTE byCount) = 0;
 		virtual void	SetItemMetinSocket(TItemPos itemPos, DWORD dwMetinSocketIndex, DWORD dwMetinNumber) = 0;
 		virtual void	SetItemAttribute(TItemPos itemPos, DWORD dwAttrIndex, BYTE byType, short sValue) = 0;
+#ifdef SILAH_EVRIM_SISTEMI
+		virtual void	SetItemEvolution(TItemPos itemPos, DWORD dwEvolution) = 0;
+#endif
 
 		virtual DWORD	GetItemIndex(TItemPos itemPos) = 0;
 		virtual DWORD	GetItemFlags(TItemPos itemPos) = 0;

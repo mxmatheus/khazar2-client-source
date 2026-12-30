@@ -78,6 +78,12 @@ class CPythonSystem : public CSingleton<CPythonSystem>
 			bool			bAlwaysShowName;
 			bool			bShowDamage;
 			bool			bShowSalesText;
+#if defined(WJ_SHOW_MOB_INFO) && defined(ENABLE_SHOW_MOBAIFLAG)
+			bool			bShowMobAIFlag;
+#endif
+#if defined(WJ_SHOW_MOB_INFO) && defined(ENABLE_SHOW_MOBLEVEL)
+			bool			bShowMobLevel;
+#endif
 #if defined(__BL_HIDE_EFFECT__)
 			bool			bBuffEffect;
 			bool			bSkillEffect;
@@ -134,6 +140,14 @@ class CPythonSystem : public CSingleton<CPythonSystem>
 		void							SetAlwaysShowNameFlag(int iFlag);
 		void							SetShowDamageFlag(int iFlag);
 		void							SetShowSalesTextFlag(int iFlag);
+#if defined(WJ_SHOW_MOB_INFO) && defined(ENABLE_SHOW_MOBAIFLAG)
+		bool							IsShowMobAIFlag();
+		void							SetShowMobAIFlagFlag(int iFlag);
+#endif
+#if defined(WJ_SHOW_MOB_INFO) && defined(ENABLE_SHOW_MOBLEVEL)
+		bool							IsShowMobLevel();
+		void							SetShowMobLevelFlag(int iFlag);
+#endif
 #if defined(__BL_HIDE_EFFECT__)
 		bool							GetBLEffectOption(std::uint8_t idx);
 		void							SetBLEffectOption(std::uint8_t idx, bool ret);

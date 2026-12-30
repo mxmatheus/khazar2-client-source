@@ -87,6 +87,9 @@ bool CPythonNetworkStream::RecvSafeBoxSetPacket()
 		kItemData.alSockets[isocket] = kItemSet.alSockets[isocket];
 	for (int iattr=0; iattr<ITEM_ATTRIBUTE_SLOT_MAX_NUM; ++iattr)
 		kItemData.aAttr[iattr] = kItemSet.aAttr[iattr];
+#ifdef SILAH_EVRIM_SISTEMI
+	kItemData.evolution = kItemSet.evolution;
+#endif
 
 	CPythonSafeBox::Instance().SetItemData(kItemSet.pos.cell, kItemData);
 
@@ -190,6 +193,9 @@ bool CPythonNetworkStream::RecvMallItemSetPacket()
 		kItemData.alSockets[isocket] = kItemSet.alSockets[isocket];
 	for (int iattr=0; iattr<ITEM_ATTRIBUTE_SLOT_MAX_NUM; ++iattr)
 		kItemData.aAttr[iattr] = kItemSet.aAttr[iattr];
+#ifdef SILAH_EVRIM_SISTEMI
+	kItemData.evolution = kItemSet.evolution;
+#endif
 
 	CPythonSafeBox::Instance().SetMallItemData(kItemSet.pos.cell, kItemData);
 
@@ -247,6 +253,9 @@ bool CPythonNetworkStream::RecvItemSetPacket()
 		kItemData.alSockets[i]=packet_item_set.alSockets[i];
 	for (int j=0; j<ITEM_ATTRIBUTE_SLOT_MAX_NUM; ++j)
 		kItemData.aAttr[j]=packet_item_set.aAttr[j];
+#ifdef SILAH_EVRIM_SISTEMI
+	kItemData.evolution=packet_item_set.evolution;
+#endif
 
 	IAbstractPlayer& rkPlayer=IAbstractPlayer::GetSingleton();
 	rkPlayer.SetItemData(packet_item_set.pos, kItemData);
@@ -325,6 +334,9 @@ bool CPythonNetworkStream::RecvItemUpdatePacket()
 		rkPlayer.SetItemMetinSocket(packet_item_update.Cell, i, packet_item_update.alSockets[i]);
 	for (int j = 0; j < ITEM_ATTRIBUTE_SLOT_MAX_NUM; ++j)
 		rkPlayer.SetItemAttribute(packet_item_update.Cell, j, packet_item_update.aAttr[j].bType, packet_item_update.aAttr[j].sValue);
+#ifdef SILAH_EVRIM_SISTEMI
+	rkPlayer.SetItemEvolution(packet_item_update.Cell, packet_item_update.evolution);
+#endif
 
 	__RefreshInventoryWindow();
 	return true;

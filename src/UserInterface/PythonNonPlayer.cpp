@@ -115,6 +115,26 @@ BYTE CPythonNonPlayer::GetEventType(DWORD dwVnum)
 	return p->bOnClickType;
 }
 
+#ifdef WJ_SHOW_MOB_INFO
+DWORD CPythonNonPlayer::GetMonsterLevel(DWORD dwVnum)
+{
+	const CPythonNonPlayer::TMobTable * c_pTable = GetTable(dwVnum);
+	if (!c_pTable)
+		return 0;
+
+	return c_pTable->bLevel;
+}
+
+bool CPythonNonPlayer::IsAggressive(DWORD dwVnum)
+{
+	const CPythonNonPlayer::TMobTable * c_pTable = GetTable(dwVnum);
+	if (!c_pTable)
+		return false;
+
+	return (IS_SET(c_pTable->dwAIFlag, AIFLAG_AGGRESSIVE));
+}
+#endif
+
 BYTE CPythonNonPlayer::GetEventTypeByVID(DWORD dwVID)
 {
 	CInstanceBase * pInstance = CPythonCharacterManager::Instance().GetInstancePtr(dwVID);

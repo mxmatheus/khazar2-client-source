@@ -10,6 +10,10 @@
 
 #include "EterLib/StateManager.h"
 #include "GameLib/ItemManager.h"
+#ifdef WJ_SHOW_MOB_INFO
+#include "PythonSystem.h"
+#include "PythonTextTail.h"
+#endif
 
 BOOL HAIR_COLOR_ENABLE=FALSE;
 BOOL USE_ARMOR_SPECULAR=FALSE;
@@ -746,12 +750,23 @@ bool CInstanceBase::Create(const SCreateData& c_rkCreateData)
 	if (IsPC())
 	{
 		SetHair(c_rkCreateData.m_dwHair);
+#ifdef SILAH_EVRIM_SISTEMI
+		SetWeapon(c_rkCreateData.m_dwWeapon, c_rkCreateData.m_dwWeaponEvolution);
+#else
 		SetWeapon(c_rkCreateData.m_dwWeapon);
+#endif
 	}
 
 	__Create_SetName(c_rkCreateData);
 
+#if defined(WJ_SHOW_MOB_INFO) && defined(ENABLE_SHOW_MOBLEVEL)
+	if (IsEnemy() && CPythonSystem::Instance().IsShowMobLevel())
+		m_dwLevel = CPythonNonPlayer::Instance().GetMonsterLevel(GetRace());
+	else
+		m_dwLevel = c_rkCreateData.m_dwLevel;
+#else
 	m_dwLevel = c_rkCreateData.m_dwLevel;
+#endif
 	m_dwGuildID = c_rkCreateData.m_dwGuildID;
 	m_dwEmpireID = c_rkCreateData.m_dwEmpireID;
 
@@ -849,7 +864,18 @@ void CInstanceBase::__Create_SetName(const SCreateData& c_rkCreateData)
 		return;
 	}
 
+#if defined(WJ_SHOW_MOB_INFO) && defined(ENABLE_SHOW_MOBAIFLAG)
+	if (IsEnemy() && CPythonSystem::Instance().IsShowMobAIFlag() && CPythonNonPlayer::Instance().IsAggressive(GetRace()))
+	{
+		std::string strName = c_rkCreateData.m_stName;
+		strName += "*";
+		SetNameString(strName.c_str(), strName.length());
+	}
+	else
+		SetNameString(c_rkCreateData.m_stName.c_str(), c_rkCreateData.m_stName.length());
+#else
 	SetNameString(c_rkCreateData.m_stName.c_str(), c_rkCreateData.m_stName.length());
+#endif
 }
 
 void CInstanceBase::__Create_SetWarpName(const SCreateData& c_rkCreateData)
@@ -2185,6 +2211,33 @@ const char * CInstanceBase::GetNameString()
 	return m_stName.c_str();
 }
 
+#if defined(WJ_SHOW_MOB_INFO) && defined(ENABLE_SHOW_MOBAIFLAG)
+void CInstanceBase::MobInfoAiFlagRefresh()
+{
+	std::string strName = CPythonNonPlayer::Instance().GetMonsterName(GetRace());
+	if (CPythonSystem::Instance().IsShowMobAIFlag() && CPythonNonPlayer::Instance().IsAggressive(GetRace()))
+		strName += "*";
+	SetNameString(strName.c_str(), strName.length());
+	DetachTextTail();
+	AttachTextTail();
+	RefreshTextTail();
+}
+#endif
+
+#if defined(WJ_SHOW_MOB_INFO) && defined(ENABLE_SHOW_MOBLEVEL)
+void CInstanceBase::MobInfoLevelRefresh()
+{
+	if (CPythonSystem::Instance().IsShowMobLevel())
+		m_dwLevel = CPythonNonPlayer::Instance().GetMonsterLevel(GetRace());
+	else
+		m_dwLevel = 0;
+	if (m_dwLevel)
+		UpdateTextTailLevel(m_dwLevel);
+	else
+		CPythonTextTail::Instance().DetachLevel(GetVirtualID());
+}
+#endif
+
 DWORD CInstanceBase::GetRace()
 {
 	return m_dwRace;
@@ -2778,8 +2831,15 @@ UINT CInstanceBase::__GetRefinedEffect(CItemData* pItem)
 	{
 	case CItemData::ITEM_TYPE_WEAPON:
 		__ClearWeaponRefineEffect();		
+#ifdef SILAH_EVRIM_SISTEMI
+		if (refine < 7 && m_dwWeaponEvolution == 0)	//현재 제련도 7 이상만 이펙트가 있습니다.
+			return 0;
+		if (m_dwWeaponEvolution >= 1 && refine < 9)
+			refine = 9;
+#else
 		if (refine < 7)	//현재 제련도 7 이상만 이펙트가 있습니다.
 			return 0;
+#endif
 		switch(pItem->GetSubType())
 		{
 		case CItemData::WEAPON_DAGGER:
@@ -2839,7 +2899,11 @@ UINT CInstanceBase::__GetRefinedEffect(CItemData* pItem)
 	return 0;
 }
 
-bool CInstanceBase::SetWeapon(DWORD eWeapon)
+bool CInstanceBase::SetWeapon(DWORD eWeapon
+#ifdef SILAH_EVRIM_SISTEMI
+	, DWORD dwEvolution
+#endif
+)
 {
 	if (IsPoly())
 		return false;
@@ -2850,6 +2914,9 @@ bool CInstanceBase::SetWeapon(DWORD eWeapon)
 	if (__IsChangableWeapon(eWeapon) == false)
 		eWeapon = 0;
 
+#ifdef SILAH_EVRIM_SISTEMI
+	m_dwWeaponEvolution = dwEvolution;
+#endif
 	m_GraphicThingInstance.AttachWeapon(eWeapon);
 	m_awPart[CRaceData::PART_WEAPON] = eWeapon;
 	
@@ -2873,13 +2940,26 @@ bool CInstanceBase::SetWeapon(DWORD eWeapon)
 	return true;
 }
 
-void CInstanceBase::ChangeWeapon(DWORD eWeapon)
+void CInstanceBase::ChangeWeapon(DWORD eWeapon
+#ifdef SILAH_EVRIM_SISTEMI
+	, DWORD dwEvolution
+#endif
+)
 {
+#ifdef SILAH_EVRIM_SISTEMI
+	if (eWeapon == m_GraphicThingInstance.GetPartItemID(CRaceData::PART_WEAPON) && m_dwWeaponEvolution == dwEvolution)
+		return;
+#else
 	if (eWeapon == m_GraphicThingInstance.GetPartItemID(CRaceData::PART_WEAPON))
 		return;
+#endif
 
 	const bool moving = IsWalking();
+#ifdef SILAH_EVRIM_SISTEMI
+	if (SetWeapon(eWeapon, dwEvolution))
+#else
 	if (SetWeapon(eWeapon))
+#endif
 	{
 		RefreshState(CRaceMotionData::NAME_WAIT, true);
 		if (moving)

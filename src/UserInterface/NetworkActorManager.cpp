@@ -83,6 +83,9 @@ void SNetworkActorData::__copy__(const SNetworkActorData& src)
 	m_sAlignment = src.m_sAlignment;
 	m_byPKMode = src.m_byPKMode;
 	m_dwMountVnum = src.m_dwMountVnum;
+#ifdef SILAH_EVRIM_SISTEMI
+	m_dwWeaponEvolution = src.m_dwWeaponEvolution;
+#endif
 
 	m_dwGuildID = src.m_dwGuildID;
 	m_dwLevel = src.m_dwLevel;
@@ -115,6 +118,9 @@ SNetworkActorData::SNetworkActorData()
 	m_sAlignment=0;
 	m_byPKMode=0;
 	m_dwMountVnum=0;
+#ifdef SILAH_EVRIM_SISTEMI
+	m_dwWeaponEvolution=0;
+#endif
 
 	m_stName="";
 
@@ -355,6 +361,9 @@ CInstanceBase* CNetworkActorManager::__AppendCharacterManagerActor(SNetworkActor
 	kCreateData.m_kAffectFlags=rkNetActorData.m_kAffectFlags;
 	kCreateData.m_dwArmor=rkNetActorData.m_dwArmor;
 	kCreateData.m_dwWeapon=rkNetActorData.m_dwWeapon;
+#ifdef SILAH_EVRIM_SISTEMI
+	kCreateData.m_dwWeaponEvolution=rkNetActorData.m_dwWeaponEvolution;
+#endif
 	kCreateData.m_dwHair=rkNetActorData.m_dwHair;
 	kCreateData.m_isMain=__IsMainActorVID(dwVID);
 
@@ -490,7 +499,11 @@ void CNetworkActorManager::UpdateActor(const SNetworkUpdateActorData& c_rkNetUpd
 		if (rkNetActorData.m_dwMountVnum != c_rkNetUpdateActorData.m_dwMountVnum)
 			pkInstFind->ChangeMount(c_rkNetUpdateActorData.m_dwMountVnum);
 		pkInstFind->ChangeArmor(c_rkNetUpdateActorData.m_dwArmor);		
+#ifdef SILAH_EVRIM_SISTEMI
+		pkInstFind->ChangeWeapon(c_rkNetUpdateActorData.m_dwWeapon, c_rkNetUpdateActorData.m_dwWeaponEvolution);
+#else
 		pkInstFind->ChangeWeapon(c_rkNetUpdateActorData.m_dwWeapon);
+#endif
 		pkInstFind->ChangeHair(c_rkNetUpdateActorData.m_dwHair);		
 		pkInstFind->ChangeGuild(c_rkNetUpdateActorData.m_dwGuildID);
 		pkInstFind->SetAffectFlagContainer(c_rkNetUpdateActorData.m_kAffectFlags);
@@ -509,6 +522,9 @@ void CNetworkActorManager::UpdateActor(const SNetworkUpdateActorData& c_rkNetUpd
 	rkNetActorData.m_dwAtkSpd=c_rkNetUpdateActorData.m_dwAtkSpd;
 	rkNetActorData.m_dwArmor=c_rkNetUpdateActorData.m_dwArmor;
 	rkNetActorData.m_dwWeapon=c_rkNetUpdateActorData.m_dwWeapon;
+#ifdef SILAH_EVRIM_SISTEMI
+	rkNetActorData.m_dwWeaponEvolution=c_rkNetUpdateActorData.m_dwWeaponEvolution;
+#endif
 	rkNetActorData.m_dwMountVnum=c_rkNetUpdateActorData.m_dwMountVnum;
 	rkNetActorData.m_dwHair=c_rkNetUpdateActorData.m_dwHair;
 	rkNetActorData.m_sAlignment=c_rkNetUpdateActorData.m_sAlignment;

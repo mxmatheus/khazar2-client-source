@@ -156,6 +156,9 @@ bool CPythonNetworkStream::RecvCharacterAdditionalInfo()
 		kNetActorData.m_dwEmpireID=chrInfoPacket.bEmpire;
 		kNetActorData.m_dwArmor=chrInfoPacket.awPart[CHR_EQUIPPART_ARMOR];
 		kNetActorData.m_dwWeapon=chrInfoPacket.awPart[CHR_EQUIPPART_WEAPON];
+#ifdef SILAH_EVRIM_SISTEMI
+		kNetActorData.m_dwWeaponEvolution=chrInfoPacket.dwWeaponEvolution;
+#endif
 		kNetActorData.m_dwHair=chrInfoPacket.awPart[CHR_EQUIPPART_HAIR];	
 		kNetActorData.m_dwMountVnum=chrInfoPacket.dwMountVnum;
 
@@ -225,6 +228,9 @@ bool CPythonNetworkStream::RecvCharacterUpdatePacket()
 	kNetUpdateActorData.m_byPKMode=chrUpdatePacket.bPKMode;
 	kNetUpdateActorData.m_dwStateFlags=chrUpdatePacket.bStateFlag;
 	kNetUpdateActorData.m_dwMountVnum=chrUpdatePacket.dwMountVnum;
+#ifdef SILAH_EVRIM_SISTEMI
+	kNetUpdateActorData.m_dwWeaponEvolution=chrUpdatePacket.dwWeaponEvolution;
+#endif
 	__RecvCharacterUpdatePacket(&kNetUpdateActorData);
 
 	return true;

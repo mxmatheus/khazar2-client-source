@@ -1331,6 +1331,9 @@ typedef struct packet_char_additional_info
 	int32_t   sAlignment; //선악치
 	uint8_t    bPKMode;
 	uint32_t   dwMountVnum;
+#ifdef SILAH_EVRIM_SISTEMI
+	uint32_t   dwWeaponEvolution;
+#endif
 } TPacketGCCharacterAdditionalInfo;
 
 typedef struct packet_add_char
@@ -1409,6 +1412,9 @@ typedef struct packet_update_char
     int32_t       sAlignment;
 	uint8_t		bPKMode;
 	uint32_t		dwMountVnum;
+#ifdef SILAH_EVRIM_SISTEMI
+	uint32_t		dwWeaponEvolution;
+#endif
 } TPacketGCCharacterUpdate;
 
 typedef struct packet_update_char2
@@ -1766,6 +1772,9 @@ typedef struct packet_set_item
 	uint8_t					highlight;
 	int32_t					alSockets[ITEM_SOCKET_SLOT_MAX_NUM];
     TPlayerItemAttribute	aAttr[ITEM_ATTRIBUTE_SLOT_MAX_NUM];
+#ifdef SILAH_EVRIM_SISTEMI
+	uint32_t				evolution;
+#endif
 } TPacketGCItemSet;
 
 typedef struct packet_item_get
@@ -1797,6 +1806,9 @@ typedef struct packet_update_item
 	uint8_t		count;
 	int32_t		alSockets[ITEM_SOCKET_SLOT_MAX_NUM];
     TPlayerItemAttribute aAttr[ITEM_ATTRIBUTE_SLOT_MAX_NUM];
+#ifdef SILAH_EVRIM_SISTEMI
+	uint32_t	evolution;
+#endif
 } TPacketGCItemUpdate;
 
 typedef struct packet_ground_add_item

@@ -711,6 +711,24 @@ DWORD CPythonPlayer::GetItemMetinSocket(TItemPos Cell, DWORD dwMetinSocketIndex)
 	return GetItemData(Cell)->alSockets[dwMetinSocketIndex];
 }
 
+#ifdef SILAH_EVRIM_SISTEMI
+DWORD CPythonPlayer::GetItemEvolution(TItemPos Cell)
+{
+	if (!Cell.IsValidCell())
+		return 0;
+
+	return GetItemData(Cell)->evolution;
+}
+
+void CPythonPlayer::SetItemEvolution(TItemPos Cell, DWORD dwEvolution)
+{
+	if (!Cell.IsValidCell())
+		return;
+
+	const_cast<TItemData*>(GetItemData(Cell))->evolution = dwEvolution;
+}
+#endif
+
 void CPythonPlayer::GetItemAttribute(TItemPos Cell, DWORD dwAttrSlotIndex, BYTE * pbyType, short * psValue)
 {
 	*pbyType = 0;
@@ -908,6 +926,69 @@ void CPythonPlayer::RequestUseLocalQuickSlot(DWORD dwLocalSlotIndex)
 		}
 	}
 }
+
+#ifdef ENABLE_QUICKSLOT_IMPROVE
+bool CPythonPlayer::IsQuickSlotExpanded() const
+{
+	return m_playerStatus.bQuickSlotExpanded;
+}
+
+void CPythonPlayer::SetQuickSlotExpanded(bool isExpanded)
+{
+	m_playerStatus.bQuickSlotExpanded = isExpanded;
+}
+
+void CPythonPlayer::RequestMoveGlobalQuickSlot(DWORD dwGlobalSrcSlotIndex, DWORD dwGlobalDstSlotIndex)
+{
+	if (dwGlobalSrcSlotIndex >= QUICKSLOT_MAX_COUNT || dwGlobalDstSlotIndex >= QUICKSLOT_MAX_COUNT)
+		return;
+
+	CPythonNetworkStream& rkNetStream = CPythonNetworkStream::Instance();
+	rkNetStream.SendQuickSlotMovePacket((BYTE)dwGlobalSrcSlotIndex, (BYTE)dwGlobalDstSlotIndex);
+}
+
+void CPythonPlayer::RequestAddGlobalQuickSlot(DWORD dwGlobalSlotIndex, DWORD dwWndType, DWORD dwWndItemPos)
+{
+	if (dwGlobalSlotIndex >= QUICKSLOT_MAX_COUNT || dwWndItemPos > 255)
+		return;
+	if (dwWndType != SLOT_TYPE_INVENTORY && dwWndType != SLOT_TYPE_SKILL && dwWndType != SLOT_TYPE_EMOTION)
+		return;
+	if (dwWndType == SLOT_TYPE_INVENTORY && dwWndItemPos == 255)
+		return;
+
+	CPythonNetworkStream::Instance().SendQuickSlotAddPacket((BYTE)dwGlobalSlotIndex, (BYTE)dwWndType, (BYTE)dwWndItemPos);
+}
+
+void CPythonPlayer::RequestUseGlobalQuickSlot(DWORD dwGlobalSlotIndex)
+{
+	if (dwGlobalSlotIndex >= QUICKSLOT_MAX_COUNT)
+		return;
+
+	DWORD dwRegisteredType;
+	DWORD dwRegisteredItemPos;
+	GetGlobalQuickSlotData(dwGlobalSlotIndex, &dwRegisteredType, &dwRegisteredItemPos);
+
+	switch (dwRegisteredType)
+	{
+		case SLOT_TYPE_INVENTORY:
+		{
+			CPythonNetworkStream& rkNetStream = CPythonNetworkStream::Instance();
+			rkNetStream.SendItemUsePacket(TItemPos(INVENTORY, (WORD)dwRegisteredItemPos));
+			break;
+		}
+		case SLOT_TYPE_SKILL:
+		{
+			ClickSkillSlot(dwRegisteredItemPos);
+			break;
+		}
+		case SLOT_TYPE_EMOTION:
+		{
+			PyCallClassMemberFunc(m_ppyGameWindow, "BINARY_ActEmotion", Py_BuildValue("(i)", dwRegisteredItemPos));
+			break;
+		}
+	}
+}
+#endif
 
 void CPythonPlayer::AddQuickSlot(int QuickSlotIndex, char IconType, char IconPosition)
 {

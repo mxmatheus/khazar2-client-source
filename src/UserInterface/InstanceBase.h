@@ -26,6 +26,9 @@ class CInstanceBase
 			DWORD	m_dwArmor;
 			DWORD	m_dwWeapon;
 			DWORD	m_dwHair;
+#ifdef SILAH_EVRIM_SISTEMI
+			DWORD	m_dwWeaponEvolution;
+#endif
 			DWORD	m_dwMountVnum;
 			
 			int		m_sAlignment;
@@ -518,9 +521,17 @@ class CInstanceBase
 		void					SetArmor(DWORD dwArmor);
 		void					SetShape(DWORD eShape, float fSpecular=0.0f);
 		void					SetHair(DWORD eHair);
-		bool					SetWeapon(DWORD eWeapon);
+		bool					SetWeapon(DWORD eWeapon
+#ifdef SILAH_EVRIM_SISTEMI
+			, DWORD dwEvolution = 0
+#endif
+		);
 		bool					ChangeArmor(DWORD dwArmor);
-		void					ChangeWeapon(DWORD eWeapon);
+		void					ChangeWeapon(DWORD eWeapon
+#ifdef SILAH_EVRIM_SISTEMI
+			, DWORD dwEvolution = 0
+#endif
+		);
 		void					ChangeHair(DWORD eHair);
 		void					ChangeGuild(DWORD dwGuildID);
 		DWORD					GetWeaponType();
@@ -928,6 +939,9 @@ class CInstanceBase
 		DWORD					m_dwLevel;
 		DWORD					m_dwEmpireID;
 		DWORD					m_dwGuildID;
+#ifdef SILAH_EVRIM_SISTEMI
+		DWORD					m_dwWeaponEvolution;
+#endif
 
 	protected:		
 		CAffectFlagContainer	m_kAffectFlagContainer;
@@ -1147,6 +1161,16 @@ class CInstanceBase
 		static DWORD ms_dwUpdateCounter;
 		static DWORD ms_dwRenderCounter;
 		static DWORD ms_dwDeformCounter;
+
+#if defined(WJ_SHOW_MOB_INFO) && defined(ENABLE_SHOW_MOBAIFLAG)
+	public:
+		void					MobInfoAiFlagRefresh();
+#endif
+
+#if defined(WJ_SHOW_MOB_INFO) && defined(ENABLE_SHOW_MOBLEVEL)
+	public:
+		void					MobInfoLevelRefresh();
+#endif
 
 	public:		
 		DWORD					GetDuelMode();

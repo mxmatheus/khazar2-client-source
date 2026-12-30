@@ -37,6 +37,9 @@ struct SNetworkActorData
 	int		m_sAlignment;
 	BYTE	m_byPKMode;
 	DWORD	m_dwMountVnum;
+#ifdef SILAH_EVRIM_SISTEMI
+	DWORD	m_dwWeaponEvolution;
+#endif
 
 	DWORD	m_dwGuildID;
 	DWORD	m_dwLevel;
@@ -90,6 +93,9 @@ struct SNetworkUpdateActorData
 	int m_sAlignment;
 	BYTE m_byPKMode;
 	DWORD m_dwMountVnum;
+#ifdef SILAH_EVRIM_SISTEMI
+	DWORD m_dwWeaponEvolution;
+#endif
 	DWORD m_dwStateFlags; // 본래 Create 때만 쓰이는 변수임
 	CAffectFlagContainer m_kAffectFlags;
 
@@ -105,6 +111,9 @@ struct SNetworkUpdateActorData
 		m_sAlignment=0;
 		m_byPKMode=0;
 		m_dwMountVnum=0;
+#ifdef SILAH_EVRIM_SISTEMI
+		m_dwWeaponEvolution=0;
+#endif
 		m_dwStateFlags=0;
 		m_kAffectFlags.Clear();
 	}

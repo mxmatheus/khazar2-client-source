@@ -431,6 +431,9 @@ typedef struct packet_item
 	uint32_t		anti_flags;
 	int32_t		alSockets[ITEM_SOCKET_SLOT_MAX_NUM];
     TPlayerItemAttribute aAttr[ITEM_ATTRIBUTE_SLOT_MAX_NUM];
+#ifdef SILAH_EVRIM_SISTEMI
+	uint32_t	evolution;
+#endif
 } TItemData;
 
 typedef struct packet_shop_item
