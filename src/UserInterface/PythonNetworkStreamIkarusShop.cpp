@@ -88,6 +88,12 @@ bool CPythonNetworkStream::RecvOfflineshopPacket()
 
 		case ikashop::SUBHEADER_GC_SEARCH_RESULT_DELETE:
 			return RecvOfflineshopSearchResultDelete();
+#ifdef ENABLE_IKASHOP_RENEWAL_TITEL
+		case ikashop::SUBHEADER_GC_IKASHOP_TITLE:
+			return RecvOfflineshopTitle();
+		case ikashop::SUBHEADER_GC_IKASHOP_TITLE_CHANGE:
+			return RecvOfflineshopTitleChange();
+#endif
 
 		default:
 			TraceError("UNKNOWN OFFLINESHOP SUBHEADER : %d ",pack.subheader);
@@ -341,6 +347,44 @@ bool CPythonNetworkStream::RecvOfflineshopSearchResultDelete()
 	CPythonIkarusShop::instance().DeleteSearchResult(itemid);
 	return true;
 }
+
+#ifdef ENABLE_IKASHOP_RENEWAL_TITEL
+bool CPythonNetworkStream::RecvOfflineshopTitle()
+{
+	ikashop::TSubPacketGCIkaShopTitle subpack;
+	if (!Recv(sizeof(subpack), &subpack))
+		return false;
+	CPythonIkarusShop::instance().SetShopTitle(subpack.dwShopID, subpack.dwOwnerID, subpack.szTitle, subpack.bTitleType);
+	return true;
+}
+
+bool CPythonNetworkStream::RecvOfflineshopTitleChange()
+{
+	ikashop::TSubPacketGCIkaShopTitle subpack;
+	if (!Recv(sizeof(subpack), &subpack))
+		return false;
+	CPythonIkarusShop::instance().SetShopTitle(subpack.dwShopID, subpack.dwOwnerID, subpack.szTitle, subpack.bTitleType);
+	if (PyObject* pyBoard = CPythonIkarusShop::instance().GetBusinessBoard())
+		PyCallClassMemberFunc(pyBoard, "OnIkaShopTitleChanged", PyTuple_New(0));
+	return true;
+}
+
+void CPythonNetworkStream::SendIkarusShopTitleChange(const char* szTitle)
+{
+	if (m_strPhase != "Game")
+		return;
+	TPacketCGNewOfflineShop pack;
+	pack.header = CG::NEW_OFFLINESHOP;
+	pack.subheader = ikashop::SUBHEADER_CG_IKASHOP_TITLE_CHANGE;
+	pack.size = sizeof(pack) + IKASHOP_TITLE_MAX_LEN + 1;
+	if (!Send(sizeof(pack), &pack))
+		return;
+	char szTitleBuffer[IKASHOP_TITLE_MAX_LEN + 1]{};
+	strncpy(szTitleBuffer, szTitle, IKASHOP_TITLE_MAX_LEN);
+	szTitleBuffer[IKASHOP_TITLE_MAX_LEN] = '\0';
+	Send(sizeof(szTitleBuffer), szTitleBuffer);
+}
+#endif
 
 bool CPythonNetworkStream::RecvOfflineshopBoardCounters()
 {

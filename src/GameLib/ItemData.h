@@ -109,6 +109,9 @@ class CItemData
 #ifdef ENABLE_WEAPON_COSTUME_SYSTEM
 			COSTUME_WEAPON,				//2	무기(탈착가능)
 #endif
+#ifdef ENABLE_MOUNT_COSTUME_SYSTEM
+			COSTUME_MOUNT,				//3	탈것(탈착가능)
+#endif
 			COSTUME_NUM_TYPES,
 		};
 
@@ -264,6 +267,9 @@ class CItemData
 			WEAR_UNIQUE3,		//25
 			WEAR_UNIQUE4,		//26
 			WEAR_UNIQUE5,		//27
+#ifdef ENABLE_MOUNT_COSTUME_SYSTEM
+			WEAR_COSTUME_MOUNT,	//28
+#endif
 
 			WEAR_MAX_NUM,
 		};

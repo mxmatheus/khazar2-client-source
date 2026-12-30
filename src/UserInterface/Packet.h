@@ -2843,7 +2843,7 @@ namespace ikashop
 		uint32_t owner;
 	} TPlayerItem;
 
-	enum class ExpirationType
+	enum class ExpirationType : uint8_t
 	{
 		EXPIRE_NONE,
 		EXPIRE_REAL_TIME,
@@ -2939,6 +2939,10 @@ namespace ikashop
 		int32_t decoration;
 		int32_t decoration_time;
 		int32_t lock_index;
+#endif
+#ifdef ENABLE_IKASHOP_RENEWAL_TITEL
+		char title[IKASHOP_TITLE_MAX_LEN + 1];
+		uint8_t title_type;
 #endif
 	};
 
@@ -3066,6 +3070,10 @@ namespace ikashop
 #ifdef EXTEND_IKASHOP_ULTIMATE
 		SUBHEADER_GC_PRICE_AVERAGE_RESPONSE,
 #endif
+#ifdef ENABLE_IKASHOP_RENEWAL_TITEL
+		SUBHEADER_GC_IKASHOP_TITLE,
+		SUBHEADER_GC_IKASHOP_TITLE_CHANGE,
+#endif
 		SUBHEADER_GC_SEARCH_RESULT_DELETE,
 	};
 
@@ -3116,6 +3124,16 @@ namespace ikashop
 	struct TSubPacketGCNotificationList { uint32_t count; };
 #endif
 
+#ifdef ENABLE_IKASHOP_RENEWAL_TITEL
+	struct TSubPacketGCIkaShopTitle
+	{
+		uint32_t dwShopID;
+		uint32_t dwOwnerID;
+		char szTitle[IKASHOP_TITLE_MAX_LEN + 1];
+		uint8_t bTitleType;
+	};
+#endif
+
 	enum eSubHeaderCG
 	{
 		SUBHEADER_CG_SHOP_CREATE_NEW,
@@ -3162,6 +3180,9 @@ namespace ikashop
 		SUBHEADER_CG_PRICE_AVERAGE_REQUEST,
 		SUBHEADER_CG_SHOP_DECORATION_USE,
 		SUBHEADER_CG_SHOP_MOVE_ITEM,
+#endif
+#ifdef ENABLE_IKASHOP_RENEWAL_TITEL
+		SUBHEADER_CG_IKASHOP_TITLE_CHANGE,
 #endif
 	};
 

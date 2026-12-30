@@ -846,6 +846,10 @@ class CPythonNetworkStream : public CNetworkStream, public CSingleton<CPythonNet
 		void SendIkarusShopMoveShopEntity();
 #endif
 		bool RecvOfflineshopSearchResultDelete();
+#ifdef ENABLE_IKASHOP_RENEWAL_TITEL
+		bool RecvOfflineshopTitle();
+		bool RecvOfflineshopTitleChange();
+#endif
 #endif
 		void SendIkarusShopCreateShop();
 		void SendIkarusShopForceCloseShop();
@@ -874,6 +878,9 @@ class CPythonNetworkStream : public CNetworkStream, public CSingleton<CPythonNet
 		void SendIkarusShopMyAuctionOpen();
 		void SendIkarusShopMyAuctionClose();
 		void SendIkarusShopMyAuctionCancel();
+#ifdef ENABLE_IKASHOP_RENEWAL_TITEL
+		void SendIkarusShopTitleChange(const char* szTitle);
+#endif
 		void SendIkarusMyShopCloseBoard();
 		void SendIkarusOffersListClose();
 		void SendIkarusCloseShopGuestBoard();

@@ -574,6 +574,18 @@ public:
 	void PopupMessage(const std::string& message);
 	void DeleteSearchResult(DWORD itemid);
 
+#ifdef ENABLE_IKASHOP_RENEWAL_TITEL
+	void SetShopTitle(DWORD dwShopID, DWORD dwOwnerID, const char* szTitle, BYTE bTitleType);
+	void MarkShopAsVisited(DWORD dwOwnerID);
+	bool IsShopVisited(DWORD dwOwnerID);
+	void ClearVisitedShops();
+	PyObject* GetBusinessBoard() const { return m_businessBoard; }
+#endif
+
+#ifdef ENABLE_IKASHOP_ENTITIES
+	std::vector<std::unique_ptr<ikashop::ShopInstance>> m_shopInstances;
+#endif
+
 private:
 	bool CallOnBusinessBoard(const std::string& func, PyObject* args = nullptr);
 	bool CallOnSearchShopBoard(const std::string& func, PyObject* args = nullptr);
@@ -594,8 +606,11 @@ private:
 #endif
 
 #ifdef ENABLE_IKASHOP_ENTITIES
-	std::vector<std::unique_ptr<ikashop::ShopInstance>> m_shopInstances;
 	bool m_bIsShowName;
+#endif
+
+#ifdef ENABLE_IKASHOP_RENEWAL_TITEL
+	std::set<DWORD> m_visitedShops;
 #endif
 
 #ifdef EXTEND_IKASHOP_PRO

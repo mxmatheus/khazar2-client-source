@@ -548,6 +548,10 @@ void CPythonIkarusShop::OpenShopOwner(const ikashop::TShopInfo& shop, const std:
 #else
 	shopDict.set("items", ExtractPythonShopItemList(vec));
 #endif
+#ifdef ENABLE_IKASHOP_RENEWAL_TITEL
+	shopDict.set("title", shop.title);
+	shopDict.set("title_type", shop.title_type);
+#endif
 
 	CallOnBusinessBoard("OpenShopOwner", Py_BuildValue("(O)", shopDict.weakRef()));
 }
@@ -1300,8 +1304,111 @@ void CPythonIkarusShop::InsertEntity(DWORD vid, int type, const char* name, long
 	shop->Show(x,y,z);
 }
 
+#ifdef ENABLE_IKASHOP_RENEWAL_TITEL
+void CPythonIkarusShop::SetShopTitle(DWORD dwShopID, DWORD dwOwnerID, const char* szTitle, BYTE bTitleType)
+{
+	PyObject* pyModule = PyImport_ImportModule("uiikashop");
+	if (pyModule)
+	{
+		PyObject* pyFunc = PyObject_GetAttrString(pyModule, "CreateIkaShopTitleBoard");
+		if (pyFunc && PyCallable_Check(pyFunc))
+		{
+			PyObject* result = PyObject_CallFunction(pyFunc, const_cast<char*>("iis"), dwShopID, dwOwnerID, szTitle);
+			Py_XDECREF(result);
+			Py_DECREF(pyFunc);
+		}
+		else
+			PyErr_Clear();
+		Py_DECREF(pyModule);
+	}
+	CallOnBusinessBoard("OnShopTitleUpdate", Py_BuildValue("(iisi)", dwShopID, dwOwnerID, szTitle, bTitleType));
+}
+
+void CPythonIkarusShop::MarkShopAsVisited(DWORD dwOwnerID) { m_visitedShops.insert(dwOwnerID); }
+bool CPythonIkarusShop::IsShopVisited(DWORD dwOwnerID) { return m_visitedShops.find(dwOwnerID) != m_visitedShops.end(); }
+void CPythonIkarusShop::ClearVisitedShops() { m_visitedShops.clear(); }
+
+PyObject* ikashopSendTitleChange(PyObject* poSelf, PyObject* poArgs)
+{
+	char* szTitle = nullptr;
+	if (!PyTuple_GetString(poArgs, 0, &szTitle))
+		return Py_BadArgument();
+	CPythonNetworkStream::instance().SendIkarusShopTitleChange(szTitle);
+	return Py_BuildNone();
+}
+
+PyObject* ikashopIsShopVisited(PyObject* poSelf, PyObject* poArgs)
+{
+	int iOwnerID = 0;
+	if (!PyTuple_GetInteger(poArgs, 0, &iOwnerID))
+		return Py_BadArgument();
+	return Py_BuildValue("i", CPythonIkarusShop::instance().IsShopVisited(iOwnerID) ? 1 : 0);
+}
+
+PyObject* ikashopClearVisitedShops(PyObject* poSelf, PyObject* poArgs)
+{
+	CPythonIkarusShop::instance().ClearVisitedShops();
+	return Py_BuildNone();
+}
+
+#ifdef ENABLE_IKASHOP_ENTITIES
+PyObject* ikashopGetProjectPosition(PyObject* poSelf, PyObject* poArgs)
+{
+	int iVirtualID = 0, iHeight = 0;
+	if (!PyTuple_GetInteger(poArgs, 0, &iVirtualID) || !PyTuple_GetInteger(poArgs, 1, &iHeight))
+		return Py_BuildException();
+	ikashop::ShopInstance* pShopInstance = nullptr;
+	for (auto& shop : CPythonIkarusShop::Instance().m_shopInstances)
+		if (shop->GetVID() == static_cast<DWORD>(iVirtualID)) { pShopInstance = shop.get(); break; }
+	if (!pShopInstance || !pShopInstance->GetThingInstancePtr())
+		return Py_BuildValue("ii", -100, -100);
+	const D3DXVECTOR3 v3Position = pShopInstance->GetThingInstancePtr()->GetPosition();
+	float fx, fy, fz;
+	CPythonGraphic::Instance().ProjectPosition(v3Position.x, v3Position.y, v3Position.z + float(iHeight), &fx, &fy, &fz);
+	if (1 == int(fz))
+		return Py_BuildValue("ii", -100, -100);
+	return Py_BuildValue("ii", int(fx), int(fy));
+}
+
+PyObject* ikashopGetMainCharacterDistance(PyObject* poSelf, PyObject* poArgs)
+{
+	int iVirtualID = 0;
+	if (!PyTuple_GetInteger(poArgs, 0, &iVirtualID))
+		return Py_BuildException();
+	ikashop::ShopInstance* pShopInstance = nullptr;
+	for (auto& shop : CPythonIkarusShop::Instance().m_shopInstances)
+		if (shop->GetVID() == static_cast<DWORD>(iVirtualID)) { pShopInstance = shop.get(); break; }
+	CInstanceBase* pMain = CPythonCharacterManager::Instance().GetMainInstancePtr();
+	if (!pShopInstance || !pShopInstance->GetThingInstancePtr() || !pMain)
+		return Py_BuildValue("f", -1.0f);
+	const D3DXVECTOR3& v3ShopPos = pShopInstance->GetThingInstancePtr()->GetPosition();
+	TPixelPosition kPPosMain;
+	pMain->NEW_GetPixelPosition(&kPPosMain);
+	float dx = v3ShopPos.x - kPPosMain.x;
+	float dy = v3ShopPos.y - (-kPPosMain.y);
+	return Py_BuildValue("f", sqrtf(dx * dx + dy * dy));
+}
+#endif
+#endif
+
 void CPythonIkarusShop::RemoveEntity(DWORD vid)
 {
+#ifdef ENABLE_IKASHOP_RENEWAL_TITEL
+	PyObject* pyModule = PyImport_ImportModule("uiikashop");
+	if (pyModule)
+	{
+		PyObject* pyDeleteFunc = PyObject_GetAttrString(pyModule, "DeleteIkaShopTitleBoard");
+		if (pyDeleteFunc && PyCallable_Check(pyDeleteFunc))
+		{
+			PyObject* result = PyObject_CallFunction(pyDeleteFunc, const_cast<char*>("i"), vid);
+			Py_XDECREF(result);
+			Py_DECREF(pyDeleteFunc);
+		}
+		else
+			PyErr_Clear();
+		Py_DECREF(pyModule);
+	}
+#endif
 	for (auto it = m_shopInstances.begin(); it != m_shopInstances.end(); it++)
 	{
 		ikashop::ShopInstance& shop = *(*it);
@@ -1377,6 +1484,9 @@ void CPythonIkarusShop::DeleteEntities()
 	for (auto& iter : m_shopInstances)
 		iter->Clear();
 
+#ifdef ENABLE_IKASHOP_RENEWAL_TITEL
+	ClearVisitedShops();
+#endif
 	m_shopInstances.clear();
 }
 
@@ -2432,6 +2542,15 @@ void initikashop()
 		{ "SendShopDecorationUse", ikashopSendShopDecorationUse, METH_VARARGS },
 		{ "SendShopMoveItem", ikashopSendShopMoveItem, METH_VARARGS },
 #endif
+#ifdef ENABLE_IKASHOP_RENEWAL_TITEL
+		{ "SendTitleChange", ikashopSendTitleChange, METH_VARARGS },
+		{ "IsShopVisited", ikashopIsShopVisited, METH_VARARGS },
+		{ "ClearVisitedShops", ikashopClearVisitedShops, METH_VARARGS },
+#ifdef ENABLE_IKASHOP_ENTITIES
+		{ "GetProjectPosition", ikashopGetProjectPosition, METH_VARARGS },
+		{ "GetMainCharacterDistance", ikashopGetMainCharacterDistance, METH_VARARGS },
+#endif
+#endif
 
 		{ NULL, NULL, NULL },
 	};
@@ -2450,6 +2569,13 @@ void initikashop()
 #endif
 #ifdef EXTEND_IKASHOP_ULTIMATE
 	PyModule_AddIntConstant(poModule, "OFFSHOP_LOCK_INDEX_INIT", CPythonIkarusShop::OFFSHOP_LOCK_INDEX_INIT);
+#endif
+#ifdef ENABLE_IKASHOP_RENEWAL_TITEL
+	PyModule_AddIntConstant(poModule, "TITLE_MAX_LEN", IKASHOP_TITLE_MAX_LEN);
+	PyModule_AddIntConstant(poModule, "TITLE_MIN_LEN", IKASHOP_TITLE_MIN_LEN);
+#ifdef ENABLE_IKASHOP_ENTITIES
+	PyModule_AddIntConstant(poModule, "MAX_VIEW_DISTANCE", 5000);
+#endif
 #endif
 #ifdef EXTEND_IKASHOP_PRO
 	PyModule_AddIntConstant(poModule, "NOTIFICATION_SELLER_SELLER_SOLD_ITEM", static_cast<int>(ikashop::ENotificationType::SELLER_SOLD_ITEM));

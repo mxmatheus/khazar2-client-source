@@ -112,6 +112,9 @@ enum EDragonSoulStepTypes
 #ifdef ENABLE_WEAPON_COSTUME_SYSTEM
 	const DWORD	c_Costume_Slot_Weapon = c_Equipment_Start + CItemData::WEAR_COSTUME_WEAPON;
 #endif
+#ifdef ENABLE_MOUNT_COSTUME_SYSTEM
+	const DWORD	c_Costume_Slot_Mount = c_Equipment_Start + CItemData::WEAR_COSTUME_MOUNT;
+#endif
 
 	const DWORD c_Costume_Slot_Count = 2;
 	const DWORD c_Costume_Slot_End = c_Costume_Slot_Start + c_Costume_Slot_Count;

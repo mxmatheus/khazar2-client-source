@@ -1551,6 +1551,11 @@ void initapp()
 #else
 	PyModule_AddIntConstant(poModule, "ENABLE_IKASHOP_RENEWAL",	0);
 #endif
+#ifdef ENABLE_IKASHOP_RENEWAL_TITEL
+	PyModule_AddIntConstant(poModule, "ENABLE_IKASHOP_RENEWAL_TITEL", 1);
+#else
+	PyModule_AddIntConstant(poModule, "ENABLE_IKASHOP_RENEWAL_TITEL", 0);
+#endif
 #ifdef __BL_HIDE_EFFECT__
 	PyModule_AddIntConstant(poModule, "__BL_HIDE_EFFECT__",		1);
 #else
@@ -1565,6 +1570,11 @@ void initapp()
 	PyModule_AddIntConstant(poModule, "ENABLE_PORTABLE_BIOLOGIST", 1);
 #else
 	PyModule_AddIntConstant(poModule, "ENABLE_PORTABLE_BIOLOGIST", 0);
+#endif
+#ifdef ENABLE_MOUNT_COSTUME_SYSTEM
+	PyModule_AddIntConstant(poModule, "ENABLE_MOUNT_COSTUME_SYSTEM", 1);
+#else
+	PyModule_AddIntConstant(poModule, "ENABLE_MOUNT_COSTUME_SYSTEM", 0);
 #endif
 #ifdef ENABLE_WEAPON_COSTUME_SYSTEM
 	PyModule_AddIntConstant(poModule, "ENABLE_WEAPON_COSTUME_SYSTEM",	1);
