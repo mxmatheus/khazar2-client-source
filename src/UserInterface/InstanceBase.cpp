@@ -2832,14 +2832,11 @@ UINT CInstanceBase::__GetRefinedEffect(CItemData* pItem)
 	case CItemData::ITEM_TYPE_WEAPON:
 		__ClearWeaponRefineEffect();		
 #ifdef SILAH_EVRIM_SISTEMI
-		if (refine < 7 && m_dwWeaponEvolution == 0)	//현재 제련도 7 이상만 이펙트가 있습니다.
-			return 0;
-		if (m_dwWeaponEvolution >= 1 && refine < 9)
-			refine = 9;
-#else
-		if (refine < 7)	//현재 제련도 7 이상만 이펙트가 있습니다.
+		if (m_dwWeaponEvolution >= 1)
 			return 0;
 #endif
+		if (refine < 7)	//현재 제련도 7 이상만 이펙트가 있습니다.
+			return 0;
 		switch(pItem->GetSubType())
 		{
 		case CItemData::WEAPON_DAGGER:
@@ -3366,6 +3363,43 @@ void CInstanceBase::__GetShiningEffect(CItemData* pItem)
 		__ClearWeaponShiningEffect();
 		if (shiningTable.Any() && removeRefineEffect)
 			__ClearWeaponRefineEffect();
+
+#ifdef SILAH_EVRIM_SISTEMI
+		if (pItem->GetType() == CItemData::ITEM_TYPE_WEAPON && m_dwWeaponEvolution >= 1)
+		{
+			const DWORD dwEvo = (m_dwWeaponEvolution > 5) ? 5 : m_dwWeaponEvolution;
+			const char* szPrefix = "sword";
+			switch (bSubType)
+			{
+			case CItemData::WEAPON_DAGGER:
+			case CItemData::WEAPON_BELL:
+				szPrefix = "sword_s";
+				break;
+			case CItemData::WEAPON_BOW:
+				szPrefix = "sword_b";
+				break;
+			case CItemData::WEAPON_FAN:
+				szPrefix = "sword_f";
+				break;
+			default:
+				szPrefix = "sword";
+				break;
+			}
+			char szEvoEffect[128];
+			snprintf(szEvoEffect, sizeof(szEvoEffect), "d:/ymir work/pc/common/effect/sword/%s_evo_%u.mse", szPrefix, dwEvo);
+			if (bSubType == CItemData::WEAPON_BOW)
+			{
+				__AttachWeaponShiningEffect(0, szEvoEffect, "PART_WEAPON_LEFT");
+			}
+			else
+			{
+				bool twoSidedWeapon = (bSubType == CItemData::WEAPON_DAGGER) || (IsMountingHorse() && bSubType == CItemData::WEAPON_FAN);
+				if (twoSidedWeapon)
+					__AttachWeaponShiningEffect(0, szEvoEffect, "PART_WEAPON_LEFT");
+				__AttachWeaponShiningEffect(0, szEvoEffect, "PART_WEAPON");
+			}
+		}
+#endif
 
 		for (int i = 0; i < CItemData::ITEM_SHINING_MAX_COUNT; i++)
 		{
