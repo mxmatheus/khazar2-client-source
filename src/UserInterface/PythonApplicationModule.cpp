@@ -1561,6 +1561,11 @@ void initapp()
 #else
 	PyModule_AddIntConstant(poModule, "ENABLE_NEW_EFFECT_AMULET", 0);
 #endif
+#ifdef ENABLE_PORTABLE_BIOLOGIST
+	PyModule_AddIntConstant(poModule, "ENABLE_PORTABLE_BIOLOGIST", 1);
+#else
+	PyModule_AddIntConstant(poModule, "ENABLE_PORTABLE_BIOLOGIST", 0);
+#endif
 #ifdef ENABLE_WEAPON_COSTUME_SYSTEM
 	PyModule_AddIntConstant(poModule, "ENABLE_WEAPON_COSTUME_SYSTEM",	1);
 #else

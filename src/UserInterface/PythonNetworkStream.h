@@ -894,6 +894,13 @@ class CPythonNetworkStream : public CNetworkStream, public CSingleton<CPythonNet
 		bool SendSwitchbotStartPacket(BYTE slot, std::vector<CPythonSwitchbot::TSwitchbotAttributeAlternativeTable> alternatives);
 		bool SendSwitchbotStopPacket(BYTE slot);
 #endif
+#ifdef ENABLE_PORTABLE_BIOLOGIST
+	public:
+		bool SendBiologistInitPacket();
+		bool SendBiologistReqPacket(BYTE index, bool isChance, bool isTimer);
+		bool SendBiologistRewPacket(BYTE index, BYTE chosenReward);
+		bool RecvPortableBioInfo();
+#endif
 
 	// --- Packet sequence tracking (debug aid) ---
 	// Send tracking lives on CNetworkStream (base class); recv tracking is here.

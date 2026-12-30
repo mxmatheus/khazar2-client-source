@@ -814,6 +814,46 @@ PyObject* netSendGiveItemPacket(PyObject* poSelf, PyObject* poArgs)
 	return Py_BuildNone();
 }
 
+#ifdef ENABLE_PORTABLE_BIOLOGIST
+PyObject* netSendBiologistInitPacket(PyObject* poSelf, PyObject* poArgs)
+{
+	CPythonNetworkStream::Instance().SendBiologistInitPacket();
+	return Py_BuildNone();
+}
+
+PyObject* netSendBiologistReqPacket(PyObject* poSelf, PyObject* poArgs)
+{
+	BYTE index;
+	if (!PyTuple_GetByte(poArgs, 0, &index))
+		return Py_BuildException();
+
+	bool isChance;
+	if (!PyTuple_GetBoolean(poArgs, 1, &isChance))
+		return Py_BuildException();
+
+	bool isTimer;
+	if (!PyTuple_GetBoolean(poArgs, 2, &isTimer))
+		return Py_BuildException();
+
+	CPythonNetworkStream::Instance().SendBiologistReqPacket(index, isChance, isTimer);
+	return Py_BuildNone();
+}
+
+PyObject* netSendBiologistRewPacket(PyObject* poSelf, PyObject* poArgs)
+{
+	BYTE index;
+	if (!PyTuple_GetByte(poArgs, 0, &index))
+		return Py_BuildException();
+
+	BYTE chosenReward;
+	if (!PyTuple_GetByte(poArgs, 1, &chosenReward))
+		return Py_BuildException();
+
+	CPythonNetworkStream::Instance().SendBiologistRewPacket(index, chosenReward);
+	return Py_BuildNone();
+}
+#endif
+
 PyObject* netSendShopEndPacket(PyObject* poSelf, PyObject* poArgs)
 {
 	CPythonNetworkStream& rkNetStream=CPythonNetworkStream::Instance();
@@ -1756,6 +1796,11 @@ void initnet()
 		{ "SendItemMovePacket",					netSendItemMovePacket,					METH_VARARGS },
 		{ "SendItemPickUpPacket",				netSendItemPickUpPacket,				METH_VARARGS },
 		{ "SendGiveItemPacket",					netSendGiveItemPacket,					METH_VARARGS },
+#ifdef ENABLE_PORTABLE_BIOLOGIST
+		{ "SendBiologistInitPacket",			netSendBiologistInitPacket,				METH_VARARGS },
+		{ "SendBiologistReqPacket",				netSendBiologistReqPacket,				METH_VARARGS },
+		{ "SendBiologistRewPacket",				netSendBiologistRewPacket,				METH_VARARGS },
+#endif
 
 		{ "SetOfflinePhase",					netSetOfflinePhase,						METH_VARARGS },
 		{ "Disconnect",							netDisconnect,							METH_VARARGS },

@@ -4616,3 +4616,69 @@ void CPythonNetworkStream::Discord_Close()
 	Discord_Shutdown();
 }
 #endif
+
+#ifdef ENABLE_PORTABLE_BIOLOGIST
+bool CPythonNetworkStream::SendBiologistInitPacket()
+{
+	TPacketCGBiologistRequest sPacket{};
+	sPacket.header = CG::BIOLOGIST_REQUEST;
+	sPacket.length = sizeof(sPacket);
+	sPacket.subheader = PORTABLE_BIOLOGIST_INITIALIZE;
+	return Send(sizeof(sPacket), &sPacket);
+}
+
+bool CPythonNetworkStream::SendBiologistReqPacket(BYTE index, bool isChance, bool isTimer)
+{
+	TPacketCGBiologistRequest sPacket{};
+	sPacket.header = CG::BIOLOGIST_REQUEST;
+	sPacket.length = sizeof(sPacket);
+	sPacket.subheader = PORTABLE_BIOLOGIST_DELIVER;
+	sPacket.index = index;
+	sPacket.isChancePotion = isChance;
+	sPacket.isTimerPotion = isTimer;
+	return Send(sizeof(sPacket), &sPacket);
+}
+
+bool CPythonNetworkStream::SendBiologistRewPacket(BYTE index, BYTE chosenReward)
+{
+	TPacketCGBiologistRequest sPacket{};
+	sPacket.header = CG::BIOLOGIST_REQUEST;
+	sPacket.length = sizeof(sPacket);
+	sPacket.subheader = PORTABLE_BIOLOGIST_CLAIM;
+	sPacket.index = index;
+	sPacket.chosenReward = chosenReward;
+	return Send(sizeof(sPacket), &sPacket);
+}
+
+bool CPythonNetworkStream::RecvPortableBioInfo()
+{
+	TPacketGCBiologistInfo sPacket{};
+	if (!Recv(sizeof(sPacket), &sPacket))
+		return false;
+
+	if (sPacket.subheader == PORTABLE_BIOLOGIST_INFO)
+	{
+		std::string rewards;
+		for (int i = 0; i < BIOLOGIST_REWARD_MAX_NUM; ++i)
+		{
+			if (sPacket.rewards[i].bonusId > 0)
+			{
+				if (!rewards.empty())
+					rewards += ";";
+				rewards += std::to_string(sPacket.rewards[i].bonusId) + "," +
+					std::to_string(sPacket.rewards[i].bonusValue) + "," +
+					std::to_string(sPacket.rewards[i].isCollectPoint ? 1 : 0);
+			}
+		}
+
+		PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "OnPortableBioInfoLoad", Py_BuildValue("(iiiiibs)",
+			sPacket.index, sPacket.itemVnum, sPacket.deliveredCount, sPacket.itemCount, sPacket.itemCooldown, sPacket.isChooseReward, rewards.c_str()));
+	}
+	else if (sPacket.subheader == PORTABLE_BIOLOGIST_CLOSE)
+	{
+		PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "OnPortableBioForceClose", Py_BuildValue("()"));
+	}
+
+	return true;
+}
+#endif

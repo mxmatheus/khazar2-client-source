@@ -925,6 +925,9 @@ void CPythonNetworkStream::RegisterGameHandlers()
 #ifdef ENABLE_IKASHOP_RENEWAL
 	h[GC::NEW_OFFLINESHOP]        = { &CPythonNetworkStream::RecvOfflineshopPacket,        sizeof(TPacketGCNewOfflineshop),             false };
 #endif
+#ifdef ENABLE_PORTABLE_BIOLOGIST
+	h[GC::BIOLOGIST_INFO]         = { &CPythonNetworkStream::RecvPortableBioInfo,          sizeof(TPacketGCBiologistInfo),              false };
+#endif
 }
 
 void CPythonNetworkStream::RegisterLoadingHandlers()

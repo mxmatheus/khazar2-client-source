@@ -95,6 +95,9 @@ namespace CG
 #ifdef ENABLE_IKASHOP_RENEWAL
     constexpr uint16_t NEW_OFFLINESHOP    = 0x0803;
 #endif
+#ifdef ENABLE_PORTABLE_BIOLOGIST
+    constexpr uint16_t BIOLOGIST_REQUEST  = 0x0804;
+#endif
 
     // Chat
     constexpr uint16_t CHAT               = 0x0601;
@@ -232,6 +235,9 @@ namespace GC
 #endif
 #ifdef ENABLE_IKASHOP_RENEWAL
     constexpr uint16_t NEW_OFFLINESHOP    = 0x0812;
+#endif
+#ifdef ENABLE_PORTABLE_BIOLOGIST
+    constexpr uint16_t BIOLOGIST_INFO     = 0x0813;
 #endif
 
     // Chat
@@ -3181,6 +3187,54 @@ namespace ikashop
 	struct TSubPacketCGShopMoveItem { int32_t srcPos; int32_t destPos; };
 #endif
 }
+#endif
+
+#ifdef ENABLE_PORTABLE_BIOLOGIST
+enum EPortableBiologistCG
+{
+	PORTABLE_BIOLOGIST_INITIALIZE,
+	PORTABLE_BIOLOGIST_DELIVER,
+	PORTABLE_BIOLOGIST_CLAIM,
+};
+
+enum EPortableBiologistGC
+{
+	PORTABLE_BIOLOGIST_INFO,
+	PORTABLE_BIOLOGIST_CLOSE,
+	BIOLOGIST_REWARD_MAX_NUM = 4,
+};
+
+struct TPacketCGBiologistRequest
+{
+	uint16_t header;
+	uint16_t length;
+	uint8_t subheader;
+	uint8_t index;
+	bool isChancePotion;
+	bool isTimerPotion;
+	uint8_t chosenReward;
+};
+
+struct TBiologistReward
+{
+	uint8_t bonusId;
+	int32_t bonusValue;
+	bool isCollectPoint;
+};
+
+struct TPacketGCBiologistInfo
+{
+	uint16_t header;
+	uint16_t length;
+	uint8_t subheader;
+	uint8_t index;
+	uint32_t itemVnum;
+	uint8_t deliveredCount;
+	uint8_t itemCount;
+	uint32_t itemCooldown;
+	bool isChooseReward;
+	TBiologistReward rewards[BIOLOGIST_REWARD_MAX_NUM];
+};
 #endif
 
 #pragma pack(pop)
