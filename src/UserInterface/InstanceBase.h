@@ -383,6 +383,12 @@ class CInstanceBase
 			EFFECT_HALLOWEEN_CANDY_EQUIP,		// 할로윈 사탕 착용 순간에 발동하는 이펙트
 			EFFECT_HAPPINESS_RING_EQUIP,				// 행복의 반지 착용 순간에 발동하는 이펙트
 			EFFECT_LOVE_PENDANT_EQUIP,				// 행복의 반지 착용 순간에 발동하는 이펙트
+#ifdef ENABLE_NEW_EFFECT_AMULET
+			EFFECT_HALLOWEEN_CANDY_EQUIP2,
+			EFFECT_CHOCOLATE_AMULET,
+			EFFECT_NAZAR_AMULET,
+			EFFECT_GUARDIANS_AMULET,
+#endif
 #ifdef VERSION_162_ENABLED
 			EFFECT_HEALER,
 #endif

@@ -1551,6 +1551,16 @@ void initapp()
 #else
 	PyModule_AddIntConstant(poModule, "ENABLE_IKASHOP_RENEWAL",	0);
 #endif
+#ifdef __BL_HIDE_EFFECT__
+	PyModule_AddIntConstant(poModule, "__BL_HIDE_EFFECT__",		1);
+#else
+	PyModule_AddIntConstant(poModule, "__BL_HIDE_EFFECT__",		0);
+#endif
+#ifdef ENABLE_NEW_EFFECT_AMULET
+	PyModule_AddIntConstant(poModule, "ENABLE_NEW_EFFECT_AMULET", 1);
+#else
+	PyModule_AddIntConstant(poModule, "ENABLE_NEW_EFFECT_AMULET", 0);
+#endif
 #ifdef ENABLE_WEAPON_COSTUME_SYSTEM
 	PyModule_AddIntConstant(poModule, "ENABLE_WEAPON_COSTUME_SYSTEM",	1);
 #else

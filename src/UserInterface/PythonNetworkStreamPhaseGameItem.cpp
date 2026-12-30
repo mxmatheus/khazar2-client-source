@@ -941,6 +941,20 @@ bool CPythonNetworkStream::RecvSpecialEffect()
 		case SE_EQUIP_LOVE_PENDANT:
 			effect = CInstanceBase::EFFECT_LOVE_PENDANT_EQUIP;
 			break;
+#ifdef ENABLE_NEW_EFFECT_AMULET
+		case SE_EQUIP_HALLOWEEN_CANDY2:
+			effect = CInstanceBase::EFFECT_HALLOWEEN_CANDY_EQUIP2;
+			break;
+		case SE_EQUIP_CHOCOLATE_AMULET:
+			effect = CInstanceBase::EFFECT_CHOCOLATE_AMULET;
+			break;
+		case SE_EQUIP_NAZAR_AMULET:
+			effect = CInstanceBase::EFFECT_NAZAR_AMULET;
+			break;
+		case SE_EQUIP_GUARDIANS_AMULET:
+			effect = CInstanceBase::EFFECT_GUARDIANS_AMULET;
+			break;
+#endif
 #ifdef VERSION_162_ENABLED
 		case SE_EFFECT_HEALER:
 			effect = CInstanceBase::EFFECT_HEALER;

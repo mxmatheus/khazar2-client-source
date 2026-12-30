@@ -2,6 +2,39 @@
 #include "EterBase/Random.h"
 #include "Eterlib/StateManager.h"
 #include "EffectManager.h"
+#if defined(__BL_HIDE_EFFECT__)
+#include <algorithm>
+#include <initializer_list>
+enum { BL_BUFF, BL_SKILL, BL_MAX };
+static bool BLDisableEffects[BL_MAX] = { false, false };
+static const std::initializer_list<std::string> EffectBlockMap[BL_MAX] =
+{
+	// BUFF
+	{
+		"d:/ymir work/pc/shaman/effect/3hosin_loop.mse",
+		"d:/ymir work/pc/shaman/effect/boho_loop.mse",
+		"d:/ymir work/pc/shaman/effect/6gicheon_hand.mse",
+		"d:/ymir work/pc/shaman/effect/jeungryeok_hand.mse"
+	},
+	// SKILL
+	{
+		"d:/ymir work/pc/shaman/effect/10kwaesok_loop.mse",
+		"d:/ymir work/pc/sura/effect/gwigeom_loop.mse",
+		"d:/ymir work/pc/sura/effect/fear_loop.mse",
+		"d:/ymir work/pc/sura/effect/jumagap_loop.mse",
+		"d:/ymir work/pc/sura/effect/muyeong_loop.mse",
+		"d:/ymir work/pc/sura/effect/heuksin_loop.mse",
+		"d:/ymir work/pc/warrior/effect/gyeokgongjang_loop.mse",
+		"d:/ymir work/pc/warrior/effect/geom_sword_loop.mse",
+		"d:/ymir work/pc/assassin/effect/gyeonggong_loop.mse",
+	},
+};
+void CEffectManager::HideOnSomeEffects(std::uint8_t Type, bool IsVisible)
+{
+	if (Type < BL_MAX)
+		BLDisableEffects[Type] = !IsVisible;
+}
+#endif
 
 void CEffectManager::GetInfo(std::string* pstInfo)
 {
@@ -90,6 +123,11 @@ struct CEffectManager_FEffectInstanceRender
 {
 	inline void operator () (CEffectInstance * pkEftInst)
 	{
+#if defined(__BL_HIDE_EFFECT__)
+		for (std::uint8_t i = 0; i < BL_MAX; i++)
+			if (BLDisableEffects[i] && std::find(EffectBlockMap[i].begin(), EffectBlockMap[i].end(), pkEftInst->GetEffectName()) != EffectBlockMap[i].end())
+				return;
+#endif
 		pkEftInst->Render();
 	}
 };
@@ -216,6 +254,9 @@ void CEffectManager::CreateEffectInstance(DWORD dwInstanceIndex, DWORD dwID)
 
 	CEffectInstance * pEffectInstance = CEffectInstance::New();	
 	pEffectInstance->SetEffectDataPointer(pEffect);
+#if defined(__BL_HIDE_EFFECT__)
+	pEffectInstance->SetEffectName(pEffect->GetFileName());
+#endif
 
 	m_kEftInstMap.insert(TEffectInstanceMap::value_type(dwInstanceIndex, pEffectInstance));
 }
@@ -258,6 +299,9 @@ void CEffectManager::CreateUnsafeEffectInstance(DWORD dwEffectDataID, CEffectIns
 
 	CEffectInstance* pkEftInstNew=CEffectInstance::New();
 	pkEftInstNew->SetEffectDataPointer(pEffect);
+#if defined(__BL_HIDE_EFFECT__)
+	pkEftInstNew->SetEffectName(pEffect->GetFileName());
+#endif
 
 	*ppEffectInstance = pkEftInstNew;	
 }

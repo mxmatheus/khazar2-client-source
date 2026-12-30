@@ -373,6 +373,28 @@ PyObject* systemSetShopRangeView(PyObject* poSelf, PyObject* poArgs)
 #endif
 #endif
 
+#if defined(__BL_HIDE_EFFECT__)
+PyObject* systemGetBLEffectOption(PyObject* poSelf, PyObject* poArgs)
+{
+	int idx = 0;
+	if (!PyTuple_GetInteger(poArgs, 0, &idx))
+		return Py_BuildException();
+
+	return Py_BuildValue("b", CPythonSystem::Instance().GetBLEffectOption(static_cast<std::uint8_t>(idx)));
+}
+
+PyObject* systemSetBLEffectOption(PyObject* poSelf, PyObject* poArgs)
+{
+	int idx = 0;
+	bool ret = false;
+	if (!PyTuple_GetInteger(poArgs, 0, &idx) || !PyTuple_GetBoolean(poArgs, 1, &ret))
+		return Py_BuildException();
+
+	CPythonSystem::Instance().SetBLEffectOption(static_cast<std::uint8_t>(idx), ret);
+	return Py_BuildNone();
+}
+#endif
+
 PyObject * systemGetShadowLevel(PyObject * poSelf, PyObject * poArgs)
 {
 	return Py_BuildValue("i", CPythonSystem::Instance().GetShadowLevel());
@@ -501,6 +523,10 @@ void initsystem()
 #endif
 
 		{ "GetShadowLevel",				systemGetShadowLevel,			METH_VARARGS },
+#if defined(__BL_HIDE_EFFECT__)
+		{ "SetBLEffectOption",			systemSetBLEffectOption,		METH_VARARGS },
+		{ "GetBLEffectOption",			systemGetBLEffectOption,		METH_VARARGS },
+#endif
 #ifdef ENABLE_IKASHOP_RENEWAL
 #ifdef EXTEND_IKASHOP_PRO
 		{ "GetShopRangeView",			systemGetShopRangeView,			METH_VARARGS },

@@ -853,6 +853,12 @@ void initchrmgr()
 	PyModule_AddIntConstant(poModule, "EFFECT_HALLOWEEN_CANDY_EQUIP",		CInstanceBase::EFFECT_HALLOWEEN_CANDY_EQUIP);
 	PyModule_AddIntConstant(poModule, "EFFECT_HAPPINESS_RING_EQUIP",		CInstanceBase::EFFECT_HAPPINESS_RING_EQUIP);
 	PyModule_AddIntConstant(poModule, "EFFECT_LOVE_PENDANT_EQUIP",		CInstanceBase::EFFECT_LOVE_PENDANT_EQUIP);
+#ifdef ENABLE_NEW_EFFECT_AMULET
+	PyModule_AddIntConstant(poModule, "EFFECT_HALLOWEEN_CANDY_EQUIP2",	CInstanceBase::EFFECT_HALLOWEEN_CANDY_EQUIP2);
+	PyModule_AddIntConstant(poModule, "EFFECT_CHOCOLATE_AMULET",		CInstanceBase::EFFECT_CHOCOLATE_AMULET);
+	PyModule_AddIntConstant(poModule, "EFFECT_NAZAR_AMULET",			CInstanceBase::EFFECT_NAZAR_AMULET);
+	PyModule_AddIntConstant(poModule, "EFFECT_GUARDIANS_AMULET",		CInstanceBase::EFFECT_GUARDIANS_AMULET);
+#endif
 #ifdef VERSION_162_ENABLED
 	PyModule_AddIntConstant(poModule, "EFFECT_HEALER",					CInstanceBase::EFFECT_HEALER);
 #endif

@@ -1,5 +1,6 @@
 #pragma once
 #include "../UserInterface/Locale_inc.h"
+#include "../UserInterface/Locale_inc.h"
 #include <set>
 
 #include "StdAfx.h"
@@ -50,6 +51,9 @@ class CEffectManager : public CScreen, public CSingleton<CEffectManager>
 		BOOL SelectEffectInstance(DWORD dwInstanceIndex);
 		bool DestroyEffectInstance(DWORD dwInstanceIndex);
 		void DeactiveEffectInstance(DWORD dwInstanceIndex);
+#if defined(__BL_HIDE_EFFECT__)
+		void HideOnSomeEffects(std::uint8_t Type, bool IsVisible);
+#endif
 
 		void SetEffectTextures(DWORD dwID, std::vector<std::string> textures);
 		void SetEffectInstancePosition(const D3DXVECTOR3 & c_rv3Position);

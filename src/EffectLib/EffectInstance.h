@@ -1,4 +1,5 @@
 #pragma once
+#include "../UserInterface/Locale_inc.h"
 
 #include "Eterlib/GrpObjectInstance.h"
 #include "Eterlib/Pool.h"
@@ -42,6 +43,10 @@ class CEffectInstance : public CGraphicObjectInstance
 		bool LessRenderOrder(CEffectInstance* pkEftInst);
 
 		void SetEffectDataPointer(CEffectData * pEffectData);
+#if defined(__BL_HIDE_EFFECT__)
+		void SetEffectName(const char* Name) { m_EffName.assign(Name ? Name : ""); }
+		const std::string& GetEffectName() const { return m_EffName; }
+#endif
 		
 		// Returns the pointer to the effect data associated with this instance.
 		CEffectData* GetEffectDataPointer() const
@@ -77,6 +82,9 @@ class CEffectInstance : public CGraphicObjectInstance
 		BOOL					m_isAlive;
 		DWORD					m_dwFrame;
 		D3DXMATRIX				m_matGlobal;
+#if defined(__BL_HIDE_EFFECT__)
+		std::string				m_EffName;
+#endif
 
 		CEffectData * m_pkEftData;
 

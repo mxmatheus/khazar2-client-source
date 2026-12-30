@@ -78,6 +78,10 @@ class CPythonSystem : public CSingleton<CPythonSystem>
 			bool			bAlwaysShowName;
 			bool			bShowDamage;
 			bool			bShowSalesText;
+#if defined(__BL_HIDE_EFFECT__)
+			bool			bBuffEffect;
+			bool			bSkillEffect;
+#endif
 #ifdef ENABLE_IKASHOP_RENEWAL
 #ifdef EXTEND_IKASHOP_PRO
 			float			shopRangeView = 5000.f;
@@ -130,6 +134,10 @@ class CPythonSystem : public CSingleton<CPythonSystem>
 		void							SetAlwaysShowNameFlag(int iFlag);
 		void							SetShowDamageFlag(int iFlag);
 		void							SetShowSalesTextFlag(int iFlag);
+#if defined(__BL_HIDE_EFFECT__)
+		bool							GetBLEffectOption(std::uint8_t idx);
+		void							SetBLEffectOption(std::uint8_t idx, bool ret);
+#endif
 #ifdef ENABLE_IKASHOP_RENEWAL
 #ifdef EXTEND_IKASHOP_PRO
 		void							SetShopRangeView(float distance) { m_Config.shopRangeView = MINMAX(600.0f, distance, 5000.f); }

@@ -1,4 +1,7 @@
 #include "StdAfx.h"
+#if defined(__BL_HIDE_EFFECT__)
+#include "EffectLib/EffectManager.h"
+#endif
 #include "PythonSystem.h"
 #include "PythonApplication.h"
 
@@ -318,6 +321,10 @@ void CPythonSystem::SetDefaultConfig()
 	m_Config.bAlwaysShowName	= DEFAULT_VALUE_ALWAYS_SHOW_NAME;
 	m_Config.bShowDamage		= true;
 	m_Config.bShowSalesText		= true;
+#if defined(__BL_HIDE_EFFECT__)
+	m_Config.bBuffEffect		= true;
+	m_Config.bSkillEffect		= true;
+#endif
 #ifdef ENABLE_IKASHOP_RENEWAL
 #ifdef EXTEND_IKASHOP_PRO
 	m_Config.shopRangeView		= 5000.0f;
@@ -372,6 +379,37 @@ void CPythonSystem::SetShowSalesTextFlag(int iFlag)
 {
 	m_Config.bShowSalesText = iFlag == 1 ? true : false;
 }
+
+#if defined(__BL_HIDE_EFFECT__)
+bool CPythonSystem::GetBLEffectOption(std::uint8_t idx)
+{
+	switch (idx)
+	{
+	case 0:
+		return m_Config.bBuffEffect;
+	case 1:
+		return m_Config.bSkillEffect;
+	default:
+		return false;
+	}
+}
+
+void CPythonSystem::SetBLEffectOption(std::uint8_t idx, bool ret)
+{
+	switch (idx)
+	{
+	case 0:
+		m_Config.bBuffEffect = ret;
+		break;
+	case 1:
+		m_Config.bSkillEffect = ret;
+		break;
+	default:
+		return;
+	}
+	CEffectManager::Instance().HideOnSomeEffects(idx, ret);
+}
+#endif
 
 #ifdef ENABLE_FOV_OPTION
 float CPythonSystem::GetFOV()
@@ -494,6 +532,12 @@ bool CPythonSystem::LoadConfig()
 			m_Config.bShowDamage = atoi(value) == 1 ? true : false;
 		else if (!stricmp(command, "SHOW_SALESTEXT"))
 			m_Config.bShowSalesText = atoi(value) == 1 ? true : false;
+#if defined(__BL_HIDE_EFFECT__)
+		else if (!stricmp(command, "BUFF_EFFECT"))
+			SetBLEffectOption(0, (atoi(value) == 1));
+		else if (!stricmp(command, "SKILL_EFFECT"))
+			SetBLEffectOption(1, (atoi(value) == 1));
+#endif
 #ifdef ENABLE_IKASHOP_RENEWAL
 #ifdef EXTEND_IKASHOP_PRO
 		else if (!stricmp(command, "SHOP_RANGE_VIEW"))
@@ -592,6 +636,10 @@ bool CPythonSystem::SaveConfig()
 		fprintf(fp, "SHOW_DAMAGE		%d\n", m_Config.bShowDamage);
 	if (m_Config.bShowSalesText == 0)
 		fprintf(fp, "SHOW_SALESTEXT		%d\n", m_Config.bShowSalesText);
+#if defined(__BL_HIDE_EFFECT__)
+	fprintf(fp, "BUFF_EFFECT		%d\n", m_Config.bBuffEffect);
+	fprintf(fp, "SKILL_EFFECT		%d\n", m_Config.bSkillEffect);
+#endif
 #ifdef ENABLE_IKASHOP_RENEWAL
 #ifdef EXTEND_IKASHOP_PRO
 	fprintf(fp, "SHOP_RANGE_VIEW		%f\n", m_Config.shopRangeView);

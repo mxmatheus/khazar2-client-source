@@ -273,6 +273,9 @@ void CEffectInstance::__Initialize()
 	
 	m_isAlive = FALSE;
 	m_dwFrame = 0;
+#if defined(__BL_HIDE_EFFECT__)
+	m_EffName.clear();
+#endif
 	m_pSoundInstanceVector = NULL;
 	m_fBoundingSphereRadius = 0.0f;
 	m_v3BoundingSpherePosition.x = m_v3BoundingSpherePosition.y = m_v3BoundingSpherePosition.z = 0.0f;
