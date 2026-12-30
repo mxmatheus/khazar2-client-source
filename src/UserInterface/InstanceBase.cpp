@@ -155,6 +155,7 @@ UINT CInstanceBase::SHORSE::GetLevel()
 			case 20124:
 			case 20125:
 			case 20246:
+			case 20247:
 				return 3;
 			case 20119: // 라마단 이벤트용 흑마는 스킬불가, 공격가능한 레벨2로 설정
 			case 20219: // 할로윈 이벤트용 흑마는 스킬불가, 공격가능한 레벨2로 설정 (=라마단 흑마 클론)
