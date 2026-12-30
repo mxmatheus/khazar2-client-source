@@ -606,7 +606,7 @@ static BYTE __GetApplyPointType(BYTE bApplyType)
 		case CItemData::APPLY_ATT_BONUS_TO_SURA: return POINT_ATTBONUS_UNUSED3;
 		case CItemData::APPLY_ATT_BONUS_TO_SHAMAN: return POINT_ATTBONUS_UNUSED4;
 		case CItemData::APPLY_ATT_BONUS_TO_MONSTER: return POINT_ATTBONUS_UNUSED0;
-		case CItemData::APPLY_MALL_ATTBONUS: return POINT_ATT_BONUS;
+		case CItemData::APPLY_MALL_ATTBONUS: return POINT_MALL_ATTBONUS;
 		case CItemData::APPLY_MALL_DEFBONUS: return POINT_MALL_DEFBONUS;
 		case CItemData::APPLY_MALL_EXPBONUS: return POINT_MALL_EXPBONUS;
 		case CItemData::APPLY_MALL_ITEMBONUS: return POINT_MALL_ITEMBONUS;
@@ -632,6 +632,8 @@ static BYTE __GetApplyPointType(BYTE bApplyType)
 #ifdef METIN_BOSS_BONUSES
 		case CItemData::APPLY_ATTBONUS_METIN: return POINT_ATTBONUS_METIN;
 		case CItemData::APPLY_ATTBONUS_BOSS: return POINT_ATTBONUS_BOSS;
+		case CItemData::APPLY_MELEE_ATTBONUS_PER: return POINT_ATT_BONUS;
+		case CItemData::APPLY_RESIST_HUMAN: return POINT_RESIST_HUMAN;
 #endif
 		case CItemData::APPLY_RESIST_ICE: return POINT_RESIST_ICE;
 		case CItemData::APPLY_RESIST_EARTH: return POINT_RESIST_EARTH;
@@ -1002,6 +1004,8 @@ void initItem()
 #ifdef METIN_BOSS_BONUSES
 	PyModule_AddIntConstant(poModule, "APPLY_ATTBONUS_METIN",			CItemData::APPLY_ATTBONUS_METIN);
 	PyModule_AddIntConstant(poModule, "APPLY_ATTBONUS_BOSS",			CItemData::APPLY_ATTBONUS_BOSS);
+	PyModule_AddIntConstant(poModule, "APPLY_MELEE_ATTBONUS_PER", CItemData::APPLY_MELEE_ATTBONUS_PER);
+	PyModule_AddIntConstant(poModule, "APPLY_RESIST_HUMAN", CItemData::APPLY_RESIST_HUMAN);
 #endif
 
 	PyModule_AddIntConstant(poModule, "APPLY_PC_BANG_EXP_BONUS",	CItemData::APPLY_PC_BANG_EXP_BONUS);

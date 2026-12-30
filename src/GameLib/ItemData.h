@@ -387,6 +387,8 @@ class CItemData
 #ifdef METIN_BOSS_BONUSES
 			APPLY_ATTBONUS_METIN,		// 92
 			APPLY_ATTBONUS_BOSS,		// 93
+			APPLY_MELEE_ATTBONUS_PER,	// 94
+			APPLY_RESIST_HUMAN,			// 95
 #endif
    			MAX_APPLY_NUM,              // 
 		};
