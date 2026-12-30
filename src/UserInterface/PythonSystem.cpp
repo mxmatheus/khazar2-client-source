@@ -318,6 +318,11 @@ void CPythonSystem::SetDefaultConfig()
 	m_Config.bAlwaysShowName	= DEFAULT_VALUE_ALWAYS_SHOW_NAME;
 	m_Config.bShowDamage		= true;
 	m_Config.bShowSalesText		= true;
+#ifdef ENABLE_IKASHOP_RENEWAL
+#ifdef EXTEND_IKASHOP_PRO
+	m_Config.shopRangeView		= 5000.0f;
+#endif
+#endif
 #ifdef ENABLE_FOV_OPTION
 	m_Config.fFOV				= 30.0f;
 #endif
@@ -489,6 +494,12 @@ bool CPythonSystem::LoadConfig()
 			m_Config.bShowDamage = atoi(value) == 1 ? true : false;
 		else if (!stricmp(command, "SHOW_SALESTEXT"))
 			m_Config.bShowSalesText = atoi(value) == 1 ? true : false;
+#ifdef ENABLE_IKASHOP_RENEWAL
+#ifdef EXTEND_IKASHOP_PRO
+		else if (!stricmp(command, "SHOP_RANGE_VIEW"))
+			m_Config.shopRangeView = std::stof(value);
+#endif
+#endif
 #ifdef ENABLE_FOV_OPTION
 		else if (!stricmp(command, "EXTENDED_FOV"))
 			m_Config.fFOV = atoi(value) == 1 ? 75.0f : 30.0f;
@@ -581,6 +592,11 @@ bool CPythonSystem::SaveConfig()
 		fprintf(fp, "SHOW_DAMAGE		%d\n", m_Config.bShowDamage);
 	if (m_Config.bShowSalesText == 0)
 		fprintf(fp, "SHOW_SALESTEXT		%d\n", m_Config.bShowSalesText);
+#ifdef ENABLE_IKASHOP_RENEWAL
+#ifdef EXTEND_IKASHOP_PRO
+	fprintf(fp, "SHOP_RANGE_VIEW		%f\n", m_Config.shopRangeView);
+#endif
+#endif
 #ifdef ENABLE_FOV_OPTION
 	fprintf(fp, "FOV_LEVEL		%.2f\n", m_Config.fFOV);
 #endif

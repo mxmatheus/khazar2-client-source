@@ -33,6 +33,9 @@
 #include "PythonChat.h"
 #include "PythonTextTail.h"
 #include "PythonSkill.h"
+#ifdef ENABLE_IKASHOP_RENEWAL
+#include "PythonIkarusShop.h"
+#endif
 #include "PythonSystem.h"
 #include "PythonNetworkStream.h"
 #include "PythonCharacterManager.h"
@@ -359,6 +362,9 @@ class CPythonApplication : public CMSApplication, public CInputKeyboard, public 
 		CPythonEventManager			m_pyEventManager;
 		CPythonBackground			m_pyBackground;
 		CPythonSkill				m_pySkill;
+#ifdef ENABLE_IKASHOP_RENEWAL
+		CPythonIkarusShop			m_pyOfflineshop;
+#endif
 		CPythonResource				m_pyRes;
 		CPythonQuest				m_pyQuest;
 		CPythonMessenger			m_pyManager;

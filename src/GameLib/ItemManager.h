@@ -37,6 +37,9 @@ class CItemManager : public CSingleton<CItemManager>
 		bool			LoadShiningTable(const char* szShiningTable);
 #endif
 		CItemData *		MakeItemData(DWORD dwIndex);
+#ifdef ENABLE_IKASHOP_RENEWAL
+		void			GetItemsNameMap(std::map<DWORD, std::string>& inMap);
+#endif
 
 	protected:
 		TItemMap m_ItemMap;

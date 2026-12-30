@@ -68,6 +68,9 @@ void initquest();
 void initsafebox();
 void initguild();
 void initMessenger();
+#ifdef ENABLE_IKASHOP_RENEWAL
+void initikashop();
+#endif
 #if defined(__BL_RENDER_TARGET__)
 void initRenderTarget();
 #endif

@@ -287,6 +287,11 @@ class CPythonPlayer : public CSingleton<CPythonPlayer>, public IAbstractPlayer
 		void	SetItemData(TItemPos Cell, const TItemData & c_rkItemInst);
 		const TItemData * GetItemData(TItemPos Cell) const;
 		void	SetItemCount(TItemPos Cell, BYTE byCount);
+#ifdef ENABLE_IKASHOP_RENEWAL
+#ifdef EXTEND_IKASHOP_PRO
+		void	RefreshInventory() { PyCallClassMemberFunc(m_ppyGameWindow, "RefreshInventory", Py_BuildValue("()")); }
+#endif
+#endif
 		void	SetItemMetinSocket(TItemPos Cell, DWORD dwMetinSocketIndex, DWORD dwMetinNumber);
 		void	SetItemAttribute(TItemPos Cell, DWORD dwAttrIndex, BYTE byType, short sValue);
 		DWORD	GetItemIndex(TItemPos Cell);

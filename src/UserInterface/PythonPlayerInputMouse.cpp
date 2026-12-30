@@ -149,6 +149,12 @@ void CPythonPlayer::__OnPressSmart(CInstanceBase& rkInstMain, bool isAuto)
 	{
 		__OnPressActor(rkInstMain, dwPickedActorID, isAuto);
 	}
+#ifdef ENABLE_IKASHOP_RENEWAL
+#ifdef ENABLE_IKASHOP_ENTITIES
+	else if (CPythonIkarusShop::instance().CheckPickedShopEntity(nullptr))
+		return;
+#endif
+#endif
 	else if (isPickedGroundPos)
 	{
 		__OnPressGround(rkInstMain, kPPosPickedGround);
@@ -172,6 +178,12 @@ void CPythonPlayer::__OnClickSmart(CInstanceBase& rkInstMain, bool isAuto)
 	{
 		__OnClickActor(rkInstMain, dwPickedActorID, isAuto);
 	}
+#ifdef ENABLE_IKASHOP_RENEWAL
+#ifdef ENABLE_IKASHOP_ENTITIES
+	else if (DWORD dwPickedShopVID = 0; CPythonIkarusShop::instance().CheckPickedShopEntity(&dwPickedShopVID))
+		CPythonNetworkStream::instance().SendIkarusShopOnClickShopEntity(dwPickedShopVID);
+#endif
+#endif
 	else if (__GetPickedGroundPos(&kPPosPickedGround))
 	{
 		__OnClickGround(rkInstMain, kPPosPickedGround);

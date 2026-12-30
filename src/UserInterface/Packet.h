@@ -92,6 +92,9 @@ namespace CG
 #ifdef ENABLE_SWITCHBOT
     constexpr uint16_t SWITCHBOT          = 0x050F;
 #endif
+#ifdef ENABLE_IKASHOP_RENEWAL
+    constexpr uint16_t NEW_OFFLINESHOP    = 0x0803;
+#endif
 
     // Chat
     constexpr uint16_t CHAT               = 0x0601;
@@ -226,6 +229,9 @@ namespace GC
     constexpr uint16_t DRAGON_SOUL_REFINE = 0x051F;
 #ifdef ENABLE_SWITCHBOT
     constexpr uint16_t SWITCHBOT          = 0x0520;
+#endif
+#ifdef ENABLE_IKASHOP_RENEWAL
+    constexpr uint16_t NEW_OFFLINESHOP    = 0x0812;
 #endif
 
     // Chat
@@ -2783,6 +2789,392 @@ struct TSwitchbotUpdateItem
 	long	alSockets[ITEM_SOCKET_SLOT_MAX_NUM];
 	TPlayerItemAttribute aAttr[ITEM_ATTRIBUTE_SLOT_MAX_NUM];
 };
+#endif
+
+#ifdef ENABLE_IKASHOP_RENEWAL
+enum EIkarusShopLengths
+{
+	OFFLINE_SHOP_NAME_MAX_LEN = 15 + CHARACTER_NAME_MAX_LEN + 1,
+	OFFLINESHOP_NOTIFICATION_FORMAT_LEN = 40,
+	ITEM_ATTRIBUTE_SLOT_NORM_NUM = 5,
+};
+
+typedef struct
+{
+	uint16_t header;
+#ifdef ENABLE_LARGE_DYNAMIC_PACKETS
+	int32_t size;
+#else
+	uint16_t size;
+#endif
+	uint8_t subheader;
+} TPacketGCNewOfflineshop;
+
+typedef struct
+{
+	uint16_t header;
+	uint16_t size;
+	uint8_t subheader;
+} TPacketCGNewOfflineShop;
+
+namespace ikashop
+{
+	typedef struct SPlayerItem
+	{
+		uint32_t id;
+		uint8_t window;
+		uint16_t pos;
+		uint32_t count;
+		uint32_t vnum;
+		long alSockets[ITEM_SOCKET_SLOT_MAX_NUM];
+		TPlayerItemAttribute aAttr[ITEM_ATTRIBUTE_SLOT_MAX_NUM];
+		uint32_t owner;
+	} TPlayerItem;
+
+	enum class ExpirationType
+	{
+		EXPIRE_NONE,
+		EXPIRE_REAL_TIME,
+		EXPIRE_REAL_TIME_FIRST_USE,
+	};
+
+	struct TPriceInfo
+	{
+		int64_t yang = 0;
+#ifdef ENABLE_CHEQUE_SYSTEM
+		int32_t cheque = 0;
+#endif
+		int64_t GetTotalYangAmount() const
+		{
+			return yang
+#ifdef ENABLE_CHEQUE_SYSTEM
+				+ static_cast<int64_t>(cheque) * YANG_PER_CHEQUE
+#endif
+				;
+		}
+	};
+
+	struct TShopPlayerItem : public TPlayerItem
+	{
+		ExpirationType expiration;
+	};
+
+	struct TShopItem : public TShopPlayerItem
+	{
+		TPriceInfo price;
+	};
+
+	struct TOfferInfo
+	{
+		uint32_t offerid;
+		uint32_t ownerid;
+		uint32_t itemid;
+		uint32_t buyerid;
+		TPriceInfo price;
+		bool notified;
+		bool accepted;
+		char buyername[CHARACTER_NAME_MAX_LEN + 1];
+		int64_t datetime;
+	};
+
+#ifdef ENABLE_IKASHOP_ENTITIES
+	struct TShopSpawn
+	{
+		int32_t x;
+		int32_t y;
+		int32_t map;
+	};
+#endif
+
+	struct TAuctionInfo : public TShopItem
+	{
+		char ownername[CHARACTER_NAME_MAX_LEN + 1];
+		uint32_t duration;
+#ifdef ENABLE_IKASHOP_ENTITIES
+#ifdef EXTEND_IKASHOP_ULTIMATE
+		TShopSpawn spawn;
+#endif
+#endif
+	};
+
+	struct TAuctionOfferInfo
+	{
+		TPriceInfo price;
+		uint32_t ownerid;
+		uint32_t buyerid;
+		char buyername[CHARACTER_NAME_MAX_LEN + 1];
+		bool seenflag;
+		int64_t datetime;
+	};
+
+	struct TValutesInfo
+	{
+		int64_t yang = 0;
+		void operator+=(const TValutesInfo& r) { yang += r.yang; }
+		void operator-=(const TValutesInfo& r) { yang -= r.yang; }
+	};
+
+	struct TShopInfo
+	{
+		uint32_t ownerid;
+		uint32_t duration;
+		char name[OFFLINE_SHOP_NAME_MAX_LEN];
+		uint32_t count;
+#ifdef ENABLE_IKASHOP_ENTITIES
+		TShopSpawn spawn;
+#endif
+#ifdef EXTEND_IKASHOP_ULTIMATE
+		int32_t decoration;
+		int32_t decoration_time;
+		int32_t lock_index;
+#endif
+	};
+
+	struct TFilterInfo
+	{
+		uint8_t type;
+		uint8_t subtype;
+		char name[CItemData::ITEM_NAME_MAX_LEN];
+		TPriceInfo pricestart;
+		TPriceInfo pricend;
+		int32_t levelstart;
+		int32_t levelend;
+		TPlayerItemAttribute attrs[ITEM_ATTRIBUTE_SLOT_NORM_NUM];
+		int32_t sashGrade;
+		int32_t alchemyGrade;
+	};
+
+	struct TShopItemInfo
+	{
+		TItemPos pos;
+		int32_t destpos;
+		TPriceInfo price;
+	};
+
+#ifdef EXTEND_IKASHOP_ULTIMATE
+	struct TShopItemView : public ikashop::TShopItem
+	{
+		int64_t priceavg;
+	};
+#endif
+
+#ifdef EXTEND_IKASHOP_ULTIMATE
+	struct TSearchResultInfo : public ikashop::TShopItemView
+#else
+	struct TSearchResultInfo : public ikashop::TShopItem
+#endif
+	{
+		bool auction;
+		char seller_name[OFFLINE_SHOP_NAME_MAX_LEN];
+		int32_t duration;
+	};
+
+	struct TAuctionListElement
+	{
+		TAuctionInfo auction;
+		TPriceInfo actual_best;
+		uint32_t offercount;
+#ifdef EXTEND_IKASHOP_ULTIMATE
+		int64_t priceavg;
+#endif
+	};
+
+	struct TOfferListElement : public TOfferInfo
+	{
+		TShopItem item;
+		char shopname[OFFLINE_SHOP_NAME_MAX_LEN];
+		bool incoming;
+#ifdef EXTEND_IKASHOP_ULTIMATE
+		int64_t priceavg;
+#endif
+	};
+
+#ifdef EXTEND_IKASHOP_PRO
+	enum class ENotificationType : uint8_t
+	{
+		SELLER_SOLD_ITEM,
+		SELLER_NEW_OFFER_ON_ITEM,
+		SELLER_SHOP_EXPIRED,
+		SELLER_ITEM_EXPIRED,
+		SELLER_AUCTION_NEW_OFFER,
+		SELLER_AUCTION_EXPIRED,
+		SELLER_AUCTION_SOLD,
+		SELLER_OFFER_CANCELLED,
+		BUYER_OFFER_DENIED,
+		BUYER_OFFER_ACCEPTED,
+		BUYER_OFFER_EXPIRED,
+		BUYER_AUCTION_BUY,
+		BUYER_AUCTION_RAISE,
+		BUYER_AUCTION_LOST,
+#ifdef EXTEND_IKASHOP_ULTIMATE
+		SELLER_DECORATION_EXPIRED,
+#endif
+	};
+
+	struct TNotificationInfo
+	{
+		uint32_t id;
+		ENotificationType type;
+		uint32_t what;
+		char who[OFFLINE_SHOP_NAME_MAX_LEN];
+		char format[OFFLINESHOP_NOTIFICATION_FORMAT_LEN];
+		int64_t datetime;
+		bool seenflag;
+	};
+#endif
+
+	enum eSubHeaderGC
+	{
+		SUBHEADER_GC_SHOP_OPEN,
+		SUBHEADER_GC_SHOP_OPEN_OWNER,
+		SUBHEADER_GC_SHOP_OPEN_OWNER_NO_SHOP,
+		SUBHEADER_GC_SHOP_EXPIRED_GUESTING,
+		SUBHEADER_GC_SHOP_REMOVE_ITEM_OWNER,
+		SUBHEADER_GC_SHOP_REMOVE_ITEM_GUEST,
+		SUBHEADER_GC_SHOP_EDIT_ITEM_OWNER,
+		SUBHEADER_GC_SHOP_EDIT_ITEM_GUEST,
+		SUBHEADER_GC_OFFER_LIST,
+		SUBHEADER_GC_SHOP_FILTER_RESULT,
+		SUBHEADER_GC_SHOP_SAFEBOX_REFRESH,
+		SUBHEADER_GC_SHOP_SAFEBOX_REMOVE_ITEM,
+		SUBHEADER_GC_SHOP_SAFEBOX_ADD_ITEM,
+		SUBHEADER_GC_AUCTION_LIST,
+		SUBHEADER_GC_OPEN_MY_AUCTION,
+		SUBHEADER_GC_OPEN_MY_AUCTION_NO_AUCTION,
+		SUBHEADER_GC_OPEN_AUCTION,
+		SUBHEDAER_GC_POPUP_MESSAGE,
+#ifdef ENABLE_IKASHOP_ENTITIES
+		SUBHEADER_GC_INSERT_SHOP_ENTITY,
+		SUBHEADER_GC_REMOVE_SHOP_ENTITY,
+#endif
+		SUBHEADER_GC_BOARD_COUNTERS,
+#ifdef EXTEND_IKASHOP_PRO
+		SUBHEADER_GC_NOTIFICATION_LIST,
+#endif
+#ifdef EXTEND_IKASHOP_ULTIMATE
+		SUBHEADER_GC_PRICE_AVERAGE_RESPONSE,
+#endif
+		SUBHEADER_GC_SEARCH_RESULT_DELETE,
+	};
+
+	struct TSubPacketGCShopOpen { TShopInfo shop; };
+	struct TSubPacketGCShopOpenOwner { TShopInfo shop; };
+	struct TSubPacketGCShopExpiredGuesting { uint32_t ownerid; };
+	struct TSubPacketGCShopRemoveItem { uint32_t itemid; };
+	struct TSubPacketGCShopEditItem { uint32_t itemid; TPriceInfo price; };
+	struct TSubPacketGCShopFilterResult { uint32_t count; };
+	struct TSubPacketGCShopOfferList { uint32_t offercount; };
+	struct TSubPacketGCShopSafeboxRefresh { TValutesInfo valute; uint32_t itemcount; };
+	struct TSubPacketGCShopSafeboxRemoveItem { uint32_t itemid; };
+	struct TSubPacketGCShoppingSafeboxAddItem { TShopPlayerItem item; };
+	struct TSubPacketGCAuctionList { uint32_t count; };
+	struct TSubPacketGCAuctionOpen
+	{
+		TAuctionInfo auction;
+		uint32_t offercount;
+#ifdef EXTEND_IKASHOP_ULTIMATE
+		int64_t priceavg;
+#endif
+	};
+	struct TSubPacketGCPopupMessage
+	{
+		static constexpr inline auto MESSAGE_LEN = 80;
+		char localeString[MESSAGE_LEN];
+	};
+#ifdef ENABLE_IKASHOP_ENTITIES
+	struct TSubPacketGCInsertShopEntity
+	{
+		uint32_t vid;
+		char name[OFFLINE_SHOP_NAME_MAX_LEN];
+		int32_t type;
+		int32_t x, y, z;
+	};
+	struct TSubPacketGCRemoveShopEntity { uint32_t vid; };
+#endif
+	struct TSubPacketGCBoardCounters
+	{
+		int32_t safebox;
+		int32_t offers;
+		int32_t auction;
+#ifdef EXTEND_IKASHOP_PRO
+		int32_t notification;
+#endif
+	};
+#ifdef EXTEND_IKASHOP_PRO
+	struct TSubPacketGCNotificationList { uint32_t count; };
+#endif
+
+	enum eSubHeaderCG
+	{
+		SUBHEADER_CG_SHOP_CREATE_NEW,
+		SUBHEADER_CG_SHOP_FORCE_CLOSE,
+		SUBHEADER_CG_SHOP_REQUEST_SHOPLIST,
+		SUBHEADER_CG_SHOP_OPEN,
+		SUBHEADER_CG_SHOP_OPEN_OWNER,
+		SUBHEADER_CG_SHOP_BUY_ITEM,
+		SUBHEADER_CG_SHOP_ADD_ITEM,
+		SUBHEADER_CG_SHOP_REMOVE_ITEM,
+		SUBHEADER_CG_SHOP_EDIT_ITEM,
+		SUBHEADER_CG_SHOP_FILTER_REQUEST,
+		SUBHEADER_CG_SHOP_SEARCH_FILL_REQUEST,
+		SUBHEADER_CG_SHOP_OFFER_CREATE,
+		SUBHEADER_CG_SHOP_OFFER_ACCEPT,
+		SUBHEADER_CG_SHOP_OFFER_CANCEL,
+		SUBHEADER_CG_SHOP_REQUEST_OFFER_LIST,
+		SUBHEADER_CG_SHOP_SAFEBOX_OPEN,
+		SUBHEADER_CG_SHOP_SAFEBOX_GET_ITEM,
+		SUBHEADER_CG_SHOP_SAFEBOX_GET_VALUTES,
+		SUBHEADER_CG_SHOP_SAFEBOX_CLOSE,
+		SUBHEADER_CG_AUCTION_LIST_REQUEST,
+		SUBHEADER_CG_AUCTION_OPEN_REQUEST,
+		SUBHEADER_CG_MY_AUCTION_OPEN_REQUEST,
+		SUBHEADER_CG_MY_AUCTION_CLOSE,
+		SUBHEADER_CG_MY_AUCTION_CANCEL,
+		SUBHEADER_CG_CREATE_AUCTION,
+		SUBHEADER_CG_AUCTION_ADD_OFFER,
+		SUBHEADER_CG_EXIT_FROM_AUCTION,
+		SUBHEADER_CG_CLOSE_MY_SHOP_BOARD,
+		SUBHEADER_CG_CLOSE_OFFER_LIST,
+		SUBHEADER_CG_CLOSE_SHOP_GUEST,
+#ifdef ENABLE_IKASHOP_ENTITIES
+		SUBHEADER_CG_CLICK_ENTITY,
+#ifdef EXTEND_IKASHOP_PRO
+		SUBHEADER_CG_MOVE_SHOP_ENTITY,
+#endif
+#endif
+#ifdef EXTEND_IKASHOP_PRO
+		SUBHEADER_CG_NOTIFICATION_LIST_REQUEST,
+		SUBHEADER_CG_NOTIFICATION_LIST_CLOSE,
+#endif
+#ifdef EXTEND_IKASHOP_ULTIMATE
+		SUBHEADER_CG_PRICE_AVERAGE_REQUEST,
+		SUBHEADER_CG_SHOP_DECORATION_USE,
+		SUBHEADER_CG_SHOP_MOVE_ITEM,
+#endif
+	};
+
+	struct TSubPacketCGShopOpen { uint32_t ownerid; };
+	struct TSubPacketCGAddItem { TItemPos pos; TPriceInfo price; int32_t destpos; };
+	struct TSubPacketCGRemoveItem { uint32_t itemid; };
+	struct TSubPacketCGEditItem { uint32_t itemid; TPriceInfo price; };
+	struct TSubPacketCGFilterRequest { TFilterInfo filter; };
+	struct TSubPacketCGOfferCreate { TOfferInfo offer; };
+	struct TSubPacketCGOfferAccept { uint32_t offerid; };
+	struct TSubPacketCGOfferCancel { uint32_t offerid; uint32_t ownerid; };
+	struct TSubPacketCGShopSafeboxGetItem { uint32_t itemid; };
+	struct TSubPacketCGShopBuyItem { uint32_t ownerid; uint32_t itemid; bool searching; int64_t seenprice; };
+	struct TSubPacketCGAuctionOpenRequest { uint32_t ownerid; };
+	struct TSubPacketCGAuctionCreate { TItemPos pos; TPriceInfo startprice; };
+	struct TSubPacketCGAuctionAddOffer { uint32_t ownerid; TPriceInfo price; };
+	struct TSubPacketCGAuctionExitFrom { uint32_t ownerid; };
+#ifdef ENABLE_IKASHOP_ENTITIES
+	struct TSubPacketCGShopClickEntity { uint32_t vid; };
+#endif
+#ifdef EXTEND_IKASHOP_ULTIMATE
+	struct TSubPacketCGPriceAverageRequest { uint32_t vnum; uint32_t count; };
+	struct TSubPacketCGShopMoveItem { int32_t srcPos; int32_t destPos; };
+#endif
+}
 #endif
 
 #pragma pack(pop)

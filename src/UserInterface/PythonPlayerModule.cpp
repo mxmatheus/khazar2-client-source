@@ -2294,6 +2294,16 @@ PyObject* playerSendDragonSoulRefine(PyObject* poSelf, PyObject* poArgs)
 	
 	return Py_BuildNone();
 }
+#ifdef ENABLE_IKASHOP_RENEWAL
+#ifdef EXTEND_IKASHOP_PRO
+PyObject* playerRefreshInventory(PyObject* poSelf, PyObject* poArgs)
+{
+	CPythonPlayer::Instance().RefreshInventory();
+	return Py_BuildNone();
+}
+#endif
+#endif
+
 void initPlayer()
 {
 	static PyMethodDef s_methods[] =
@@ -2484,6 +2494,11 @@ void initPlayer()
 		{ "GetItemLink",				playerGetItemLink,					METH_VARARGS },
 		{ "SlotTypeToInvenType",		playerSlotTypeToInvenType,			METH_VARARGS },
 		{ "SendDragonSoulRefine",		playerSendDragonSoulRefine,			METH_VARARGS },
+#ifdef ENABLE_IKASHOP_RENEWAL
+#ifdef EXTEND_IKASHOP_PRO
+		{ "RefreshInventory",			playerRefreshInventory,				METH_VARARGS },
+#endif
+#endif
 
 		{ NULL,							NULL,								NULL },
 	};
@@ -2622,6 +2637,14 @@ void initPlayer()
 	PyModule_AddIntConstant(poModule, "SAFEBOX",							SAFEBOX);
 	PyModule_AddIntConstant(poModule, "MALL",								MALL);
 	PyModule_AddIntConstant(poModule, "DRAGON_SOUL_INVENTORY",				DRAGON_SOUL_INVENTORY);
+#ifdef ENABLE_IKASHOP_RENEWAL
+#ifdef EXTEND_IKASHOP_ULTIMATE
+	PyModule_AddIntConstant(poModule, "SLOT_TYPE_OFFLINESHOP",				SLOT_TYPE_OFFLINESHOP);
+	PyModule_AddIntConstant(poModule, "IKASHOP_OFFLINESHOP",				IKASHOP_OFFLINESHOP);
+	PyModule_AddIntConstant(poModule, "IKASHOP_SAFEBOX",					IKASHOP_SAFEBOX);
+	PyModule_AddIntConstant(poModule, "IKASHOP_AUCTION",					IKASHOP_AUCTION);
+#endif
+#endif
 	PyModule_AddIntConstant(poModule, "GROUND",								GROUND);
 #ifdef ENABLE_SWITCHBOT
 	PyModule_AddIntConstant(poModule, "SWITCHBOT",							SWITCHBOT);

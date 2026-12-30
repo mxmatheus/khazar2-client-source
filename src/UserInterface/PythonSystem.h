@@ -78,6 +78,11 @@ class CPythonSystem : public CSingleton<CPythonSystem>
 			bool			bAlwaysShowName;
 			bool			bShowDamage;
 			bool			bShowSalesText;
+#ifdef ENABLE_IKASHOP_RENEWAL
+#ifdef EXTEND_IKASHOP_PRO
+			float			shopRangeView = 5000.f;
+#endif
+#endif
 #ifdef ENABLE_FOV_OPTION
 			float			fFOV;
 #endif
@@ -125,6 +130,12 @@ class CPythonSystem : public CSingleton<CPythonSystem>
 		void							SetAlwaysShowNameFlag(int iFlag);
 		void							SetShowDamageFlag(int iFlag);
 		void							SetShowSalesTextFlag(int iFlag);
+#ifdef ENABLE_IKASHOP_RENEWAL
+#ifdef EXTEND_IKASHOP_PRO
+		void							SetShopRangeView(float distance) { m_Config.shopRangeView = MINMAX(600.0f, distance, 5000.f); }
+		float							GetShopRangeView() const { return m_Config.shopRangeView; }
+#endif
+#endif
 #ifdef ENABLE_FOV_OPTION
 		float							GetFOV();
 		void							SetFOV(float fFOV);

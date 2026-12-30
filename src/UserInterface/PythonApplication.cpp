@@ -225,6 +225,9 @@ void CPythonApplication::RenderGame()
 	m_pyBackground.EndEnvironment();
 
 	m_kEftMgr.Render();
+#ifdef ENABLE_IKASHOP_RENEWAL
+	m_pyOfflineshop.RenderEntities();
+#endif
 	m_pyItem.Render();
 	m_FlyingManager.Render();
 
@@ -265,6 +268,9 @@ void CPythonApplication::UpdateGame()
 
 	m_GameEventManager.SetCenterPosition(kPPosMainActor.x, kPPosMainActor.y, kPPosMainActor.z);
 	m_GameEventManager.Update();
+#ifdef ENABLE_IKASHOP_RENEWAL
+	m_pyOfflineshop.UpdateEntities();
+#endif
 
 	m_kChrMgr.Update();
 

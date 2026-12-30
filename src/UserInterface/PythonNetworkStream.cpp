@@ -922,6 +922,9 @@ void CPythonNetworkStream::RegisterGameHandlers()
 #ifdef ENABLE_SWITCHBOT
 	h[GC::SWITCHBOT]              = { &CPythonNetworkStream::RecvSwitchbotPacket,          sizeof(TPacketGCSwitchbot),                  false };
 #endif
+#ifdef ENABLE_IKASHOP_RENEWAL
+	h[GC::NEW_OFFLINESHOP]        = { &CPythonNetworkStream::RecvOfflineshopPacket,        sizeof(TPacketGCNewOfflineshop),             false };
+#endif
 }
 
 void CPythonNetworkStream::RegisterLoadingHandlers()

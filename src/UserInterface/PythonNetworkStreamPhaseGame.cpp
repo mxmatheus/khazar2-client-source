@@ -407,6 +407,11 @@ void CPythonNetworkStream::__LeaveGamePhase()
 
 	CPythonItem& rkItemMgr=CPythonItem::Instance();
 	rkItemMgr.Destroy();
+#ifdef ENABLE_IKASHOP_RENEWAL
+#ifdef ENABLE_IKASHOP_ENTITIES
+	CPythonIkarusShop::instance().DeleteEntities();
+#endif
+#endif
 }
 
 void CPythonNetworkStream::SetGamePhase()

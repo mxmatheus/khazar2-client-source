@@ -203,6 +203,9 @@ bool RunMainScript(CPythonLauncher& pyLauncher, const char* lpCmdLine)
 	initquest();
 	initBackground();
 	initMessenger();
+#ifdef ENABLE_IKASHOP_RENEWAL
+	initikashop();
+#endif
 	initsafebox();
 	initguild();
 	initServerStateChecker();
