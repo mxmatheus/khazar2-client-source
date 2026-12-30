@@ -21,23 +21,23 @@ string trim(const string& str){return trim_left(trim_right(str));}
 
 static string* StringSplit(string strOrigin, string strTok)
 {
-    int     cutAt;                            //ÀÚ¸£´ÂÀ§Ä¡
-    int     index     = 0;                    //¹®ÀÚ¿­ÀÎµ¦½º
-    string* strResult = new string[30];		  //°á°úreturn ÇÒº¯¼ö
+    int     cutAt;                            //ìë¥´ëŠ”ìœ„ì¹˜
+    int     index     = 0;                    //ë¬¸ìì—´ì¸ë±ìŠ¤
+    string* strResult = new string[30];		  //ê²°ê³¼return í• ë³€ìˆ˜
 
-    //strTokÀ»Ã£À»¶§±îÁö¹İº¹
+    //strTokì„ì°¾ì„ë•Œê¹Œì§€ë°˜ë³µ
     while ((cutAt = strOrigin.find_first_of(strTok)) != strOrigin.npos)
     {
-       if (cutAt > 0)  //ÀÚ¸£´ÂÀ§Ä¡°¡0º¸´ÙÅ©¸é(¼º°ø½Ã)
+       if (cutAt > 0)  //ìë¥´ëŠ”ìœ„ì¹˜ê°€0ë³´ë‹¤í¬ë©´(ì„±ê³µì‹œ)
        {
-            strResult[index++] = strOrigin.substr(0, cutAt);  //°á°ú¹è¿­¿¡Ãß°¡
+            strResult[index++] = strOrigin.substr(0, cutAt);  //ê²°ê³¼ë°°ì—´ì—ì¶”ê°€
        }
-       strOrigin = strOrigin.substr(cutAt+1);  //¿øº»ÀºÀÚ¸¥ºÎºĞÁ¦¿ÜÇÑ³ª¸ÓÁö
+       strOrigin = strOrigin.substr(cutAt+1);  //ì›ë³¸ì€ìë¥¸ë¶€ë¶„ì œì™¸í•œë‚˜ë¨¸ì§€
     }
 
-    if(strOrigin.length() > 0)  //¿øº»ÀÌ¾ÆÁ÷³²¾ÒÀ¸¸é
+    if(strOrigin.length() > 0)  //ì›ë³¸ì´ì•„ì§ë‚¨ì•˜ìœ¼ë©´
     {
-        strResult[index++] = strOrigin.substr(0, cutAt);  //³ª¸ÓÁö¸¦°á°ú¹è¿­¿¡Ãß°¡
+        strResult[index++] = strOrigin.substr(0, cutAt);  //ë‚˜ë¨¸ì§€ë¥¼ê²°ê³¼ë°°ì—´ì—ì¶”ê°€
     }
 
 	for( int i=0;i<index;i++)
@@ -45,7 +45,7 @@ static string* StringSplit(string strOrigin, string strTok)
 		strResult[i] = trim(strResult[i]);
 	}
 
-    return strResult;  //°á°úreturn
+    return strResult;  //ê²°ê³¼return
 }
 
 
@@ -56,25 +56,25 @@ int get_Item_Type_Value(string inputString)
 		"ITEM_ARMOR", "ITEM_USE", 
 		"ITEM_AUTOUSE", "ITEM_MATERIAL",
 		"ITEM_SPECIAL", "ITEM_TOOL", 
-		"ITEM_LOTTERY", "ITEM_ELK",					//10°³
+		"ITEM_LOTTERY", "ITEM_ELK",					//10ê°œ
 
 		"ITEM_METIN", "ITEM_CONTAINER", 
 		"ITEM_FISH", "ITEM_ROD", 
 		"ITEM_RESOURCE", "ITEM_CAMPFIRE",
 		"ITEM_UNIQUE", "ITEM_SKILLBOOK", 
-		"ITEM_QUEST", "ITEM_POLYMORPH",				//20°³
+		"ITEM_QUEST", "ITEM_POLYMORPH",				//20ê°œ
 
 		"ITEM_TREASURE_BOX", "ITEM_TREASURE_KEY",
 		"ITEM_SKILLFORGET", "ITEM_GIFTBOX", 
 		"ITEM_PICK", "ITEM_HAIR", 
 		"ITEM_TOTEM", "ITEM_BLEND", 
-		"ITEM_COSTUME", "ITEM_DS",					//30°³
+		"ITEM_COSTUME", "ITEM_DS",					//30ê°œ
 	
-		"ITEM_SPECIAL_DS",	"ITEM_EXTRACT",			//32°³
+		"ITEM_SPECIAL_DS",	"ITEM_EXTRACT",			//32ê°œ
 		
-		"ITEM_SECONDARY_COIN",						//33°³
+		"ITEM_SECONDARY_COIN",						//33ê°œ
 		
-		"ITEM_RING", "ITEM_BELT"					//35°³ (EItemTypes °ªÀ¸·Î Ä¡¸é 34)
+		"ITEM_RING", "ITEM_BELT"					//35ê°œ (EItemTypes ê°’ìœ¼ë¡œ ì¹˜ë©´ 34)
 	};
 
 	
@@ -197,7 +197,7 @@ int get_Item_SubType_Value(int type_value, string inputString)
 	arNumberOfSubtype[34] = 0;
 	
 
-	//¾ÆÀÌÅÛ Å¸ÀÔÀÇ ¼­ºêÅ¸ÀÔ ¾î·¹ÀÌ°¡ Á¸ÀçÇÏ´ÂÁö ¾Ë¾Æº¸°í, ¾øÀ¸¸é 0 ¸®ÅÏ
+	//ì•„ì´í…œ íƒ€ì…ì˜ ì„œë¸Œíƒ€ì… ì–´ë ˆì´ê°€ ì¡´ì¬í•˜ëŠ”ì§€ ì•Œì•„ë³´ê³ , ì—†ìœ¼ë©´ 0 ë¦¬í„´
 	if (arSubType[type_value]==0) {
 		return 0;
 	}
@@ -233,13 +233,13 @@ int get_Item_AntiFlag_Value(string inputString)
 
 
 	int retValue = 0;
-	string* arInputString = StringSplit(inputString, "|");				//ÇÁ·ÎÅä Á¤º¸ ³»¿ëÀ» ´Ü¾îº°·Î ÂÉ°µ ¹è¿­.
+	string* arInputString = StringSplit(inputString, "|");				//í”„ë¡œí†  ì •ë³´ ë‚´ìš©ì„ ë‹¨ì–´ë³„ë¡œ ìª¼ê°  ë°°ì—´.
 	for(int i =0;i<sizeof(arAntiFlag)/sizeof(arAntiFlag[0]);i++) {
 		string tempString = arAntiFlag[i];
-		for (int j=0; j<30 ; j++)		//ÃÖ´ë 30°³ ´Ü¾î±îÁö. (ÇÏµåÄÚµù)
+		for (int j=0; j<30 ; j++)		//ìµœëŒ€ 30ê°œ ë‹¨ì–´ê¹Œì§€. (í•˜ë“œì½”ë”©)
 		{
 			string tempString2 = arInputString[j];
-			if (tempString2.compare(tempString)==0) {				//ÀÏÄ¡ÇÏ´ÂÁö È®ÀÎ.
+			if (tempString2.compare(tempString)==0) {				//ì¼ì¹˜í•˜ëŠ”ì§€ í™•ì¸.
 				retValue = retValue + pow((float)2,(float)i);
 			}
 			
@@ -262,13 +262,13 @@ int get_Item_Flag_Value(string inputString)
 
 
 	int retValue = 0;
-	string* arInputString = StringSplit(inputString, "|");				//ÇÁ·ÎÅä Á¤º¸ ³»¿ëÀ» ´Ü¾îº°·Î ÂÉ°µ ¹è¿­.
+	string* arInputString = StringSplit(inputString, "|");				//í”„ë¡œí†  ì •ë³´ ë‚´ìš©ì„ ë‹¨ì–´ë³„ë¡œ ìª¼ê°  ë°°ì—´.
 	for(int i =0;i<sizeof(arFlag)/sizeof(arFlag[0]);i++) {
 		string tempString = arFlag[i];
-		for (int j=0; j<30 ; j++)		//ÃÖ´ë 30°³ ´Ü¾î±îÁö. (ÇÏµåÄÚµù)
+		for (int j=0; j<30 ; j++)		//ìµœëŒ€ 30ê°œ ë‹¨ì–´ê¹Œì§€. (í•˜ë“œì½”ë”©)
 		{
 			string tempString2 = arInputString[j];
-			if (tempString2.compare(tempString)==0) {				//ÀÏÄ¡ÇÏ´ÂÁö È®ÀÎ.
+			if (tempString2.compare(tempString)==0) {				//ì¼ì¹˜í•˜ëŠ”ì§€ í™•ì¸.
 				retValue = retValue + pow((float)2,(float)i);
 			}
 			
@@ -290,13 +290,13 @@ int get_Item_WearFlag_Value(string inputString)
 
 
 	int retValue = 0;
-	string* arInputString = StringSplit(inputString, "|");				//ÇÁ·ÎÅä Á¤º¸ ³»¿ëÀ» ´Ü¾îº°·Î ÂÉ°µ ¹è¿­.
+	string* arInputString = StringSplit(inputString, "|");				//í”„ë¡œí†  ì •ë³´ ë‚´ìš©ì„ ë‹¨ì–´ë³„ë¡œ ìª¼ê°  ë°°ì—´.
 	for(int i =0;i<sizeof(arWearrFlag)/sizeof(arWearrFlag[0]);i++) {
 		string tempString = arWearrFlag[i];
-		for (int j=0; j<30 ; j++)		//ÃÖ´ë 30°³ ´Ü¾î±îÁö. (ÇÏµåÄÚµù)
+		for (int j=0; j<30 ; j++)		//ìµœëŒ€ 30ê°œ ë‹¨ì–´ê¹Œì§€. (í•˜ë“œì½”ë”©)
 		{
 			string tempString2 = arInputString[j];
-			if (tempString2.compare(tempString)==0) {				//ÀÏÄ¡ÇÏ´ÂÁö È®ÀÎ.
+			if (tempString2.compare(tempString)==0) {				//ì¼ì¹˜í•˜ëŠ”ì§€ í™•ì¸.
 				retValue = retValue + pow((float)2,(float)i);
 			}
 			
@@ -316,13 +316,13 @@ int get_Item_Immune_Value(string inputString)
 	string arImmune[] = {"PARA","CURSE","STUN","SLEEP","SLOW","POISON","TERROR"};
 
 	int retValue = 0;
-	string* arInputString = StringSplit(inputString, "|");				//ÇÁ·ÎÅä Á¤º¸ ³»¿ëÀ» ´Ü¾îº°·Î ÂÉ°µ ¹è¿­.
+	string* arInputString = StringSplit(inputString, "|");				//í”„ë¡œí†  ì •ë³´ ë‚´ìš©ì„ ë‹¨ì–´ë³„ë¡œ ìª¼ê°  ë°°ì—´.
 	for(int i =0;i<sizeof(arImmune)/sizeof(arImmune[0]);i++) {
 		string tempString = arImmune[i];
-		for (int j=0; j<30 ; j++)		//ÃÖ´ë 30°³ ´Ü¾î±îÁö. (ÇÏµåÄÚµù)
+		for (int j=0; j<30 ; j++)		//ìµœëŒ€ 30ê°œ ë‹¨ì–´ê¹Œì§€. (í•˜ë“œì½”ë”©)
 		{
 			string tempString2 = arInputString[j];
-			if (tempString2.compare(tempString)==0) {				//ÀÏÄ¡ÇÏ´ÂÁö È®ÀÎ.
+			if (tempString2.compare(tempString)==0) {				//ì¼ì¹˜í•˜ëŠ”ì§€ í™•ì¸.
 				retValue = retValue + pow((float)2,(float)i);
 			}
 			
@@ -401,7 +401,7 @@ int get_Item_ApplyType_Value(string inputString)
 }
 
 
-//¸ó½ºÅÍ ÇÁ·ÎÅäµµ ÀĞ´Â´Ù.
+//ëª¬ìŠ¤í„° í”„ë¡œí† ë„ ì½ëŠ”ë‹¤.
 
 
 int get_Mob_Rank_Value(string inputString) 
@@ -495,13 +495,13 @@ int get_Mob_AIFlag_Value(string inputString)
 
 
 	int retValue = 0;
-	string* arInputString = StringSplit(inputString, ",");				//ÇÁ·ÎÅä Á¤º¸ ³»¿ëÀ» ´Ü¾îº°·Î ÂÉ°µ ¹è¿­.
+	string* arInputString = StringSplit(inputString, ",");				//í”„ë¡œí†  ì •ë³´ ë‚´ìš©ì„ ë‹¨ì–´ë³„ë¡œ ìª¼ê°  ë°°ì—´.
 	for(int i =0;i<sizeof(arAIFlag)/sizeof(arAIFlag[0]);i++) {
 		string tempString = arAIFlag[i];
-		for (int j=0; j<30 ; j++)		//ÃÖ´ë 30°³ ´Ü¾î±îÁö. (ÇÏµåÄÚµù)
+		for (int j=0; j<30 ; j++)		//ìµœëŒ€ 30ê°œ ë‹¨ì–´ê¹Œì§€. (í•˜ë“œì½”ë”©)
 		{
 			string tempString2 = arInputString[j];
-			if (tempString2.compare(tempString)==0) {				//ÀÏÄ¡ÇÏ´ÂÁö È®ÀÎ.
+			if (tempString2.compare(tempString)==0) {				//ì¼ì¹˜í•˜ëŠ”ì§€ í™•ì¸.
 				retValue = retValue + pow((float)2,(float)i);
 			}
 			
@@ -520,13 +520,18 @@ int get_Mob_RaceFlag_Value(string inputString)
 		"ATT_ELEC","ATT_FIRE","ATT_ICE","ATT_WIND","ATT_EARTH","ATT_DARK"};
 
 	int retValue = 0;
-	string* arInputString = StringSplit(inputString, "|");				//ÇÁ·ÎÅä Á¤º¸ ³»¿ëÀ» ´Ü¾îº°·Î ÂÉ°µ ¹è¿­.
+	for (size_t k = 0; k < inputString.size(); ++k)
+	{
+		if (inputString[k] == '|')
+			inputString[k] = ',';
+	}
+	string* arInputString = StringSplit(inputString, ",");				//í”„ë¡œí†  ì •ë³´ ë‚´ìš©ì„ ë‹¨ì–´ë³„ë¡œ ìª¼ê°  ë°°ì—´.
 	for(int i =0;i<sizeof(arRaceFlag)/sizeof(arRaceFlag[0]);i++) {
 		string tempString = arRaceFlag[i];
-		for (int j=0; j<30 ; j++)		//ÃÖ´ë 30°³ ´Ü¾î±îÁö. (ÇÏµåÄÚµù)
+		for (int j=0; j<30 ; j++)		//ìµœëŒ€ 30ê°œ ë‹¨ì–´ê¹Œì§€. (í•˜ë“œì½”ë”©)
 		{
 			string tempString2 = arInputString[j];
-			if (tempString2.compare(tempString)==0) {				//ÀÏÄ¡ÇÏ´ÂÁö È®ÀÎ.
+			if (tempString2.compare(tempString)==0) {				//ì¼ì¹˜í•˜ëŠ”ì§€ í™•ì¸.
 				retValue = retValue + pow((float)2,(float)i);
 			}
 			
@@ -544,13 +549,13 @@ int get_Mob_ImmuneFlag_Value(string inputString)
 	string arImmuneFlag[] = {"STUN","SLOW","FALL","CURSE","POISON","TERROR"};
 
 	int retValue = 0;
-	string* arInputString = StringSplit(inputString, ",");				//ÇÁ·ÎÅä Á¤º¸ ³»¿ëÀ» ´Ü¾îº°·Î ÂÉ°µ ¹è¿­.
+	string* arInputString = StringSplit(inputString, ",");				//í”„ë¡œí†  ì •ë³´ ë‚´ìš©ì„ ë‹¨ì–´ë³„ë¡œ ìª¼ê°  ë°°ì—´.
 	for(int i =0;i<sizeof(arImmuneFlag)/sizeof(arImmuneFlag[0]);i++) {
 		string tempString = arImmuneFlag[i];
-		for (int j=0; j<30 ; j++)		//ÃÖ´ë 30°³ ´Ü¾î±îÁö. (ÇÏµåÄÚµù)
+		for (int j=0; j<30 ; j++)		//ìµœëŒ€ 30ê°œ ë‹¨ì–´ê¹Œì§€. (í•˜ë“œì½”ë”©)
 		{
 			string tempString2 = arInputString[j];
-			if (tempString2.compare(tempString)==0) {				//ÀÏÄ¡ÇÏ´ÂÁö È®ÀÎ.
+			if (tempString2.compare(tempString)==0) {				//ì¼ì¹˜í•˜ëŠ”ì§€ í™•ì¸.
 				retValue = retValue + pow((float)2,(float)i);
 			}
 			
