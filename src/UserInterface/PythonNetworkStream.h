@@ -518,6 +518,13 @@ class CPythonNetworkStream : public CNetworkStream, public CSingleton<CPythonNet
 	protected:
 #endif
 		bool RecvCubeRenewal();
+#ifdef ENABLE_NEW_BATTLE_PASS
+		bool RecvBattlePassPacket();
+	public:
+		bool SendBattlePassOpenPacket();
+		bool SendBattlePassEndPacket(uint8_t missionID);
+	protected:
+#endif
 #ifdef ENABLE_SHOW_CHEST_DROP
 		bool RecvChestDropInfo();
 	public:

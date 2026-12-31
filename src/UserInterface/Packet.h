@@ -143,6 +143,9 @@ namespace CG
     constexpr uint16_t CHEST_DROP_INFO    = 0x0A04;
     constexpr uint16_t CUBE_RENEWAL       = 0x0A05;
 #endif
+#ifdef ENABLE_NEW_BATTLE_PASS
+    constexpr uint16_t BATTLE_PASS        = 0x0A06;
+#endif
     constexpr uint16_t CHARACTER_POSITION = 0x0A60;
 
     // World
@@ -289,6 +292,9 @@ namespace GC
 #ifdef ENABLE_SHOW_CHEST_DROP
     constexpr uint16_t CHEST_DROP_INFO    = 0x0A15;
     constexpr uint16_t CUBE_RENEWAL       = 0x0A16;
+#endif
+#ifdef ENABLE_NEW_BATTLE_PASS
+    constexpr uint16_t BATTLE_PASS        = 0x0A17;
 #endif
     constexpr uint16_t AFFECT_ADD         = 0x0A20;
     constexpr uint16_t AFFECT_REMOVE      = 0x0A21;
@@ -1998,6 +2004,72 @@ struct TCubeRenewalRecipe
 static_assert(sizeof(TPacketCGCubeRenewal) == 10);
 static_assert(sizeof(TPacketGCCubeRenewal) == 8);
 static_assert(sizeof(TCubeRenewalRecipe) == 54);
+
+#ifdef ENABLE_NEW_BATTLE_PASS
+enum EBattlePassGCSubHeader : uint8_t
+{
+	BATTLE_PASS_SUBHEADER_GC_OPEN_UI = 0,
+	BATTLE_PASS_SUBHEADER_GC_LOAD_MISSION_INFOS,
+	BATTLE_PASS_SUBHEADER_GC_LOAD_PLAYER_INFOS,
+	BATTLE_PASS_SUBHEADER_GC_UPDATE_ITEM_REWARD,
+	BATTLE_PASS_SUBHEADER_GC_UPDATE_AFF_REWARD,
+};
+
+enum EBattlePassCGSubHeader : uint8_t
+{
+	BATTLE_PASS_SUBHEADER_CG_OPEN_UI = 0,
+	BATTLE_PASS_SUBHEADER_CG_END_MISSION,
+};
+
+struct TPacketGCBattlePass
+{
+	uint16_t header;
+	uint16_t length;
+	uint8_t  bSubHeader;
+};
+
+struct TPacketCGBattlePass
+{
+	uint16_t header;
+	uint16_t length;
+	uint8_t  bSubHeader;
+	uint8_t  uiMissionID;
+};
+
+struct TBattlePassGCLoadMissionInfos
+{
+	uint64_t ullMissionValue;
+	uint32_t uiTargetValue;
+	char     szMissionDesc[24];
+};
+
+struct TBattlePassGCLoadRewardItemInfos
+{
+	uint8_t  bMissionIdx;
+	uint32_t uiVnum;
+	uint32_t uiCount;
+};
+
+struct TBattlePassGCLoadRewardInfos
+{
+	uint8_t  bMissionIdx;
+	uint8_t  bAffType;
+	uint32_t dwAffValue;
+};
+
+struct TBattlePassGCPlayerValueUpdate
+{
+	uint8_t  bMissionIdx;
+	uint64_t ullValue;
+};
+
+static_assert(sizeof(TPacketGCBattlePass) == 5);
+static_assert(sizeof(TPacketCGBattlePass) == 6);
+static_assert(sizeof(TBattlePassGCLoadMissionInfos) == 36);
+static_assert(sizeof(TBattlePassGCLoadRewardItemInfos) == 9);
+static_assert(sizeof(TBattlePassGCLoadRewardInfos) == 6);
+static_assert(sizeof(TBattlePassGCPlayerValueUpdate) == 9);
+#endif
 
 #ifdef ENABLE_SHOW_CHEST_DROP
 typedef struct SPacketCGChestDropInfo

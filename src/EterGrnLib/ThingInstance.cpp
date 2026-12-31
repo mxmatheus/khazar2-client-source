@@ -512,7 +512,7 @@ void CGraphicThingInstance::RegisterModelThing(int iModelThing, CGraphicThing * 
 {
 	if (!CheckModelThingIndex(iModelThing))
 	{
-		TraceError("CGraphicThingInstance::RegisterModelThing(iModelThing=%d, pModelThing=%s)\n", iModelThing, pModelThing->GetFileName());
+		TraceError("CGraphicThingInstance::RegisterModelThing(iModelThing=%d, pModelThing=%s)\n", iModelThing, pModelThing ? pModelThing->GetFileName() : "NULL");
 		return;
 	}
 

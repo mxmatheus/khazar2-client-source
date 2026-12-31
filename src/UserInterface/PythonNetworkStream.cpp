@@ -897,6 +897,9 @@ void CPythonNetworkStream::RegisterGameHandlers()
 	h[GC::TARGET_INFO]            = { &CPythonNetworkStream::RecvTargetInfoPacket,         sizeof(TPacketGCTargetInfo),                 true  };
 #endif
 	h[GC::CUBE_RENEWAL] = { &CPythonNetworkStream::RecvCubeRenewal, sizeof(TPacketGCCubeRenewal), true };
+#ifdef ENABLE_NEW_BATTLE_PASS
+	h[GC::BATTLE_PASS]  = { &CPythonNetworkStream::RecvBattlePassPacket, sizeof(TPacketGCBattlePass), true };
+#endif
 #ifdef ENABLE_SHOW_CHEST_DROP
 	h[GC::CHEST_DROP_INFO]        = { &CPythonNetworkStream::RecvChestDropInfo,            sizeof(TPacketGCChestDropInfo),              true  };
 #endif

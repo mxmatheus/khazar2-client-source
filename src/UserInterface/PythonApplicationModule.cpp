@@ -1634,6 +1634,18 @@ void initapp()
 	PyModule_AddIntConstant(poModule, "ENABLE_CHEST_INFO_SYSTEM",	0);
 #endif
 
+#ifdef ENABLE_NEW_BATTLE_PASS
+	PyModule_AddIntConstant(poModule, "ENABLE_NEW_BATTLE_PASS",		1);
+#else
+	PyModule_AddIntConstant(poModule, "ENABLE_NEW_BATTLE_PASS",		0);
+#endif
+
+#ifdef ENABLE_REWARD_SYSTEM
+	PyModule_AddIntConstant(poModule, "ENABLE_REWARD_SYSTEM",		1);
+#else
+	PyModule_AddIntConstant(poModule, "ENABLE_REWARD_SYSTEM",		0);
+#endif
+
 #ifdef ENABLE_ENERGY_SYSTEM
 	PyModule_AddIntConstant(poModule, "ENABLE_ENERGY_SYSTEM",	1);
 #else

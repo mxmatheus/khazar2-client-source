@@ -2850,4 +2850,22 @@ void initPlayer()
 	PyModule_AddIntConstant(poModule, "DS_SUB_HEADER_DO_IMPROVEMENT",	DragonSoulSub::DO_IMPROVEMENT);
 	PyModule_AddIntConstant(poModule, "DS_SUB_HEADER_DO_REFINE",	DragonSoulSub::DO_REFINE);
 
+#ifdef ENABLE_REWARD_SYSTEM
+	PyModule_AddIntConstant(poModule, "REWARD_LVL_75",          1);
+	PyModule_AddIntConstant(poModule, "REWARD_LVL_90",          2);
+	PyModule_AddIntConstant(poModule, "REWARD_LVL_105",         3);
+	PyModule_AddIntConstant(poModule, "REWARD_LUCIFER",         4);
+	PyModule_AddIntConstant(poModule, "REWARD_BARONES",         5);
+	PyModule_AddIntConstant(poModule, "REWARD_AZRAEL",          6);
+	PyModule_AddIntConstant(poModule, "REWARD_BERAN",           7);
+	PyModule_AddIntConstant(poModule, "REWARD_RAZADOR",         8);
+	PyModule_AddIntConstant(poModule, "REWARD_NEMERE",          9);
+	PyModule_AddIntConstant(poModule, "REWARD_BATTLEPASS",      10);
+	PyModule_AddIntConstant(poModule, "REWARD_BIOLOGIST_94",    11);
+	PyModule_AddIntConstant(poModule, "REWARD_AVERAGE",         12);
+	PyModule_AddIntConstant(poModule, "REWARD_LEGENDARY_SKILL", 13);
+	PyModule_AddIntConstant(poModule, "REWARD_METIN_10K",       14);
+	PyModule_AddIntConstant(poModule, "REWARD_LEADER_SHIP",     15);
+#endif
+
 }

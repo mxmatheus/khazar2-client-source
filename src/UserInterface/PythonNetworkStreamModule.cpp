@@ -1689,6 +1689,24 @@ PyObject* netRegisterErrorLog(PyObject* poSelf, PyObject* poArgs)
 	return Py_BuildNone();
 }
 
+#ifdef ENABLE_NEW_BATTLE_PASS
+PyObject* netSendBattlePassOpenPacket(PyObject* poSelf, PyObject* poArgs)
+{
+	CPythonNetworkStream::Instance().SendBattlePassOpenPacket();
+	return Py_BuildNone();
+}
+
+PyObject* netSendBattlePassEndPacket(PyObject* poSelf, PyObject* poArgs)
+{
+	int idx = 0;
+	if (!PyTuple_GetInteger(poArgs, 0, &idx))
+		return Py_BuildException();
+
+	CPythonNetworkStream::Instance().SendBattlePassEndPacket(static_cast<uint8_t>(idx));
+	return Py_BuildNone();
+}
+#endif
+
 #ifdef ENABLE_SEND_TARGET_INFO
 PyObject* netRequestTargetInfo(PyObject* poSelf, PyObject* poArgs)
 {
@@ -1897,6 +1915,10 @@ void initnet()
 		{ "RegisterErrorLog",						netRegisterErrorLog,						METH_VARARGS },
 #ifdef ENABLE_SEND_TARGET_INFO
 		{ "RequestTargetInfo",						netRequestTargetInfo,						METH_VARARGS },
+#endif
+#ifdef ENABLE_NEW_BATTLE_PASS
+		{ "SendBattlePassOpenPacket",				netSendBattlePassOpenPacket,				METH_VARARGS },
+		{ "SendBattlePassEndPacket",				netSendBattlePassEndPacket,					METH_VARARGS },
 #endif
 #ifdef ENABLE_SHOW_CHEST_DROP
 		{ "SendChestDropInfo",						netSendChestDropInfo,						METH_VARARGS },

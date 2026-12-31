@@ -2603,6 +2603,112 @@ bool CPythonNetworkStream::RecvTargetInfoPacket()
 }
 #endif
 
+#ifdef ENABLE_NEW_BATTLE_PASS
+bool CPythonNetworkStream::RecvBattlePassPacket()
+{
+	TPacketGCBattlePass p{};
+	if (!Recv(sizeof(p), &p))
+	{
+		Tracenf("Recv TPacketGCBattlePass Packet Error");
+		return false;
+	}
+
+	if (p.length < sizeof(p))
+		return false;
+
+	unsigned int iPacketSize = p.length - sizeof(p);
+	switch (p.bSubHeader)
+	{
+	case BATTLE_PASS_SUBHEADER_GC_OPEN_UI:
+		PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "BINARY_LoadBattlePassUI", Py_BuildValue("()"));
+		break;
+
+	case BATTLE_PASS_SUBHEADER_GC_LOAD_MISSION_INFOS:
+		while (iPacketSize >= sizeof(TBattlePassGCLoadMissionInfos))
+		{
+			TBattlePassGCLoadMissionInfos info{};
+			if (!Recv(sizeof(info), &info))
+				return false;
+			iPacketSize -= sizeof(info);
+			info.szMissionDesc[sizeof(info.szMissionDesc) - 1] = '\0';
+			PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "BINARY_UpdateMissions",
+				Py_BuildValue("(Kks)", info.ullMissionValue, info.uiTargetValue, info.szMissionDesc));
+		}
+		break;
+
+	case BATTLE_PASS_SUBHEADER_GC_UPDATE_ITEM_REWARD:
+		while (iPacketSize >= sizeof(TBattlePassGCLoadRewardItemInfos))
+		{
+			TBattlePassGCLoadRewardItemInfos info{};
+			if (!Recv(sizeof(info), &info))
+				return false;
+			iPacketSize -= sizeof(info);
+			PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "BINARY_UpdateItemRewards",
+				Py_BuildValue("(bkk)", info.bMissionIdx, info.uiVnum, info.uiCount));
+		}
+		break;
+
+	case BATTLE_PASS_SUBHEADER_GC_UPDATE_AFF_REWARD:
+		while (iPacketSize >= sizeof(TBattlePassGCLoadRewardInfos))
+		{
+			TBattlePassGCLoadRewardInfos info{};
+			if (!Recv(sizeof(info), &info))
+				return false;
+			iPacketSize -= sizeof(info);
+			PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "BINARY_UpdateAffRewards",
+				Py_BuildValue("(bbk)", info.bMissionIdx, info.bAffType, info.dwAffValue));
+		}
+		break;
+
+	case BATTLE_PASS_SUBHEADER_GC_LOAD_PLAYER_INFOS:
+		while (iPacketSize >= sizeof(TBattlePassGCPlayerValueUpdate))
+		{
+			TBattlePassGCPlayerValueUpdate info{};
+			if (!Recv(sizeof(info), &info))
+				return false;
+			iPacketSize -= sizeof(info);
+			PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "BINARY_UpdatePlayerValue",
+				Py_BuildValue("(bK)", info.bMissionIdx, info.ullValue));
+		}
+		break;
+
+	default:
+		break;
+	}
+
+	if (iPacketSize > 0)
+	{
+		std::vector<char> dummy(iPacketSize);
+		if (!Recv(iPacketSize, dummy.data()))
+			return false;
+	}
+
+	return true;
+}
+
+bool CPythonNetworkStream::SendBattlePassOpenPacket()
+{
+	TPacketCGBattlePass p{};
+	p.header = CG::BATTLE_PASS;
+	p.length = sizeof(p);
+	p.bSubHeader = BATTLE_PASS_SUBHEADER_CG_OPEN_UI;
+	p.uiMissionID = 0;
+
+	return Send(sizeof(p), &p);
+}
+
+bool CPythonNetworkStream::SendBattlePassEndPacket(uint8_t missionID)
+{
+	TPacketCGBattlePass p{};
+	p.header = CG::BATTLE_PASS;
+	p.length = sizeof(p);
+	p.bSubHeader = BATTLE_PASS_SUBHEADER_CG_END_MISSION;
+	p.uiMissionID = missionID;
+
+	return Send(sizeof(p), &p);
+}
+#endif
+
 #ifdef ENABLE_SHOW_CHEST_DROP
 bool CPythonNetworkStream::SendChestDropInfo(DWORD dwChestVnum, TItemPos pos)
 {
