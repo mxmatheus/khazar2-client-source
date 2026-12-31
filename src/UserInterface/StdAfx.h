@@ -46,6 +46,7 @@ void initChat();
 void initTextTail();
 void initime();
 void initItem();
+void initCubeRenewal();
 void initNonPlayer();
 void initnet();
 void initPlayer();

@@ -141,6 +141,7 @@ namespace CG
 #endif
 #ifdef ENABLE_SHOW_CHEST_DROP
     constexpr uint16_t CHEST_DROP_INFO    = 0x0A04;
+    constexpr uint16_t CUBE_RENEWAL       = 0x0A05;
 #endif
     constexpr uint16_t CHARACTER_POSITION = 0x0A60;
 
@@ -287,6 +288,7 @@ namespace GC
 #endif
 #ifdef ENABLE_SHOW_CHEST_DROP
     constexpr uint16_t CHEST_DROP_INFO    = 0x0A15;
+    constexpr uint16_t CUBE_RENEWAL       = 0x0A16;
 #endif
     constexpr uint16_t AFFECT_ADD         = 0x0A20;
     constexpr uint16_t AFFECT_REMOVE      = 0x0A21;
@@ -1965,6 +1967,37 @@ typedef struct SPacketCGTargetInfo
     uint32_t       dwVID;
 } TPacketCGTargetInfo;
 #endif
+
+// Official-Cube-Renewal uses fixed-width fields on both sides of the wire.
+struct TPacketCGCubeRenewal
+{
+	uint16_t header;
+	uint16_t length;
+	uint32_t index;
+	uint16_t count; // Zero closes the window.
+};
+
+struct TPacketGCCubeRenewal
+{
+	uint16_t header;
+	uint16_t length;
+	uint32_t npc;
+};
+
+struct TCubeRenewalRecipe
+{
+	uint32_t reward;
+	uint32_t rewardCount;
+	uint32_t materials[5];
+	uint32_t counts[5];
+	uint32_t gold;
+	uint8_t percent;
+	uint8_t stackable;
+};
+
+static_assert(sizeof(TPacketCGCubeRenewal) == 10);
+static_assert(sizeof(TPacketGCCubeRenewal) == 8);
+static_assert(sizeof(TCubeRenewalRecipe) == 54);
 
 #ifdef ENABLE_SHOW_CHEST_DROP
 typedef struct SPacketCGChestDropInfo

@@ -155,6 +155,7 @@ class CPythonNetworkStream : public CNetworkStream, public CSingleton<CPythonNet
 		bool SendCharacterStatePacket(const TPixelPosition& c_rkPPosDst, float fDstRot, UINT eFunc, UINT uArg);
 		bool SendUseSkillPacket(DWORD dwSkillIndex, DWORD dwTargetVID=0);
 		bool SendTargetPacket(DWORD dwVID);
+		bool SendCubeRenewal(uint32_t index, uint16_t count);
 
 		// OLDCODE:
 		bool SendCharacterStartWalkingPacket(float fRotation, long lx, long ly);
@@ -516,6 +517,7 @@ class CPythonNetworkStream : public CNetworkStream, public CSingleton<CPythonNet
 		bool SendTargetInfoPacket(DWORD dwVID);
 	protected:
 #endif
+		bool RecvCubeRenewal();
 #ifdef ENABLE_SHOW_CHEST_DROP
 		bool RecvChestDropInfo();
 	public:

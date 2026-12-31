@@ -183,6 +183,7 @@ bool RunMainScript(CPythonLauncher& pyLauncher, const char* lpCmdLine)
 	initchrmgr();
 	initPlayer();
 	initItem();
+	initCubeRenewal();
 #if defined(__BL_RENDER_TARGET__)
 	initRenderTarget();
 #endif
