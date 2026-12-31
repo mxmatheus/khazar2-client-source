@@ -1,5 +1,6 @@
 #include "StdAfx.h"
 #include "PostProcessManager.h"
+#include "StateManager.h"
 
 #include <d3dx9shader.h>
 #include <algorithm>
@@ -438,16 +439,18 @@ float4 main(float3 worldPos : TEXCOORD0, float4 diff : COLOR0) : COLOR0
     float specSoft  = pow(NdotH, 64.0)    * ((mode > 1.5 && mode < 2.5) ? 0.22 : 0.16);
     float crestFoam = smoothstep(0.64, 0.84, waveCrest) * 0.10;
 
-    // Animated white shoreline foam where vertex alpha is low
-    float edgeAlpha = (diff.a > 0.01) ? diff.a : 0.82;
-    float shoreMask = (1.0 - smoothstep(0.18, 0.68, edgeAlpha));
-    float foamWave  = smoothstep(0.32, 0.72, waveNoise(wp * 0.012 + float2(t * 0.45, -t * 0.30)));
-    float shoreFoam = shoreMask * foamWave * 0.58;
-    float3 foamTint = (mode > 2.5) ? float3(0.55, 0.66, 0.82) : ((mode > 1.5) ? float3(0.96, 0.84, 0.74) : float3(0.92, 0.97, 1.00));
+    // Fine wispy shoreline foam ribbon (high-freq noise hugging the shore edge, zero blobby spots)
+    float edgeAlpha = (diff.a > 0.01) ? diff.a : 0.84;
+    float shoreBand = (1.0 - smoothstep(0.08, 0.44, edgeAlpha));
+    float f1 = waveNoise(wp * 0.048 + float2(t * 0.55, -t * 0.32));
+    float f2 = waveNoise(wp * 0.110 - float2(t * 0.42,  t * 0.28));
+    float foamLace = smoothstep(0.46, 0.78, f1 * 0.60 + f2 * 0.40);
+    float shoreFoam = shoreBand * foamLace * 0.36;
+    float3 foamTint = (mode > 2.5) ? float3(0.50, 0.62, 0.78) : ((mode > 1.5) ? float3(0.92, 0.80, 0.68) : float3(0.88, 0.94, 0.99));
 
-    waterCol += specCol * (specSharp + specSoft) + foamTint * (crestFoam + shoreFoam);
+    waterCol += specCol * (specSharp + specSoft) + foamTint * (crestFoam * 0.6 + shoreFoam);
 
-    float alpha = saturate(lerp(0.62, 0.88, fresnel * 0.65 + 0.35) * lerp(0.75, 1.0, edgeAlpha) + shoreFoam * 0.35);
+    float alpha = saturate(lerp(0.62, 0.88, fresnel * 0.65 + 0.35) * lerp(0.75, 1.0, edgeAlpha) + shoreFoam * 0.20);
 
     return float4(saturate(waterCol), alpha);
 }
@@ -697,9 +700,10 @@ VS_OUT main(VS_IN input)
 
 	static const char* s_szPSWeatherTerrain = R"(
 sampler2D sReflect : register(s0);
-float4 cParams : register(c0); // x=time, y=mode(0=cloudShadows,1=rainPuddles), z=skyMode(0/1/2/3), w=rainIntensity(0..1)
-float4 cSunDir : register(c1); // xyz=sunDir (Z-up)
-float4 cCamPos : register(c2); // xyz=camera pos (Z-up)
+float4 cParams      : register(c0); // x=time, y=mode(0=cloudShadows,1=rainPuddles), z=skyMode(0/1/2/3), w=wetness(0..1)
+float4 cSunDir      : register(c1); // xyz=sunDir (Z-up)
+float4 cCamPos      : register(c2); // xyz=camera pos (Z-up)
+float4x4 cViewProj  : register(c3); // transposed ViewProj for true 3D reflection projection
 
 float wHash21(float2 p)
 {
@@ -770,12 +774,12 @@ float4 main(float3 worldPos : TEXCOORD0, float3 worldNrm : TEXCOORD1, float edge
         return float4(0.04, 0.06, 0.12, shadow);
     }
 
-    // RAIN PUDDLES: Gradual saturation via wetness (covers ~70-85% of flat ground when soaked) + SSR + micro-ripples
-    float flatMask = smoothstep(0.84, 0.95, N.z);
+    // RAIN PUDDLES: Organic irregular pools (never a flat solid square) + SSR + micro-ripples
+    float flatMask = smoothstep(0.86, 0.96, N.z);
     float pNoise   = wFbm(wp * 0.00145);
-    float threshLo = lerp(0.74, 0.22, rainInt);
-    float threshHi = lerp(0.86, 0.42, rainInt);
-    float puddle   = smoothstep(threshLo, threshHi, pNoise) * flatMask * edgeFade * saturate(rainInt * 1.25);
+    const float threshLo = lerp(0.76, 0.42, rainInt);
+    const float threshHi = lerp(0.88, 0.62, rainInt);
+    const float puddle   = smoothstep(threshLo, threshHi, pNoise) * flatMask * edgeFade * saturate(rainInt);
     if (puddle < 0.01)
         return float4(0.0, 0.0, 0.0, 0.0);
 
@@ -787,13 +791,40 @@ float4 main(float3 worldPos : TEXCOORD0, float3 worldNrm : TEXCOORD1, float edge
     float2 screenUV = float2(
         clipPos.x / max(clipPos.w, 0.001) * 0.5 + 0.5,
         -clipPos.y / max(clipPos.w, 0.001) * 0.5 + 0.5);
-    // Vertical Screen-Space Reflection (SSR) of nearby trees, buildings, characters & sky
-    float2 reflUV = saturate(float2(screenUV.x, 1.0 - screenUV.y) + ripDistort);
-    float3 ssrCol = tex2D(sReflect, reflUV).rgb;
 
     float3 pN = normalize(float3(N.x + (r1 - r2) * 0.18, N.y + (r2 - r1) * 0.18, N.z));
     float NdotV = saturate(dot(pN, V));
     float fresnel = 0.28 + 0.62 * pow(1.0 - NdotV, 2.6);
+
+    // True 3D reflection ray projection (dual distance picks up nearby NPCs/props AND far sky/buildings)
+    float3 R = reflect(-V, pN);
+    float4 refClipNear = mul(float4(worldPos + R * 320.0, 1.0), cViewProj);
+    float4 refClipFar  = mul(float4(worldPos + R * 920.0, 1.0), cViewProj);
+
+    float ssrWeight = 0.0;
+    float3 ssrCol = float3(0.0, 0.0, 0.0);
+    float wSum = 0.0;
+    if (refClipNear.w > 0.001)
+    {
+        float2 uvN = float2(refClipNear.x / refClipNear.w * 0.5 + 0.5, -refClipNear.y / refClipNear.w * 0.5 + 0.5) + ripDistort;
+        float aN = smoothstep(screenUV.y, screenUV.y - 0.04, uvN.y);
+        float eN = smoothstep(0.0, 0.06, uvN.x) * smoothstep(1.0, 0.94, uvN.x) * smoothstep(0.0, 0.06, uvN.y) * smoothstep(1.0, 0.94, uvN.y);
+        float wN = aN * eN * 0.65;
+        if (wN > 0.005) { ssrCol += tex2D(sReflect, saturate(uvN)).rgb * wN; wSum += wN; }
+    }
+    if (refClipFar.w > 0.001)
+    {
+        float2 uvF = float2(refClipFar.x / refClipFar.w * 0.5 + 0.5, -refClipFar.y / refClipFar.w * 0.5 + 0.5) + ripDistort;
+        float aF = smoothstep(screenUV.y, screenUV.y - 0.06, uvF.y);
+        float eF = smoothstep(0.0, 0.07, uvF.x) * smoothstep(1.0, 0.93, uvF.x) * smoothstep(0.0, 0.07, uvF.y) * smoothstep(1.0, 0.93, uvF.y);
+        float wF = aF * eF * 0.35;
+        if (wF > 0.005) { ssrCol += tex2D(sReflect, saturate(uvF)).rgb * wF; wSum += wF; }
+    }
+    if (wSum > 0.005)
+    {
+        ssrCol /= wSum;
+        ssrWeight = saturate(wSum) * 0.85;
+    }
 
     float3 skyFallback, darkBed, glintCol;
     if (skyMode > 2.5)
@@ -815,11 +846,11 @@ float4 main(float3 worldPos : TEXCOORD0, float3 worldNrm : TEXCOORD1, float edge
         glintCol    = float3(0.90, 0.96, 1.00);
     }
 
-    float3 refl = lerp(skyFallback, ssrCol, 0.72);
+    float3 refl = lerp(skyFallback, ssrCol, ssrWeight);
     float3 H = normalize(L + V);
     float spec = pow(saturate(dot(pN, H)), 140.0) * 0.48;
     float3 col = lerp(darkBed, refl, fresnel) + glintCol * (spec + ripple * 0.16);
-    float alpha = puddle * lerp(0.42, 0.74, fresnel);
+    float alpha = puddle * lerp(0.24, 0.50, fresnel);
     return float4(saturate(col), alpha);
 }
 )";
@@ -1595,13 +1626,14 @@ void CPostProcessManager::RenderWeatherTerrain(LPDIRECT3DDEVICE9EX pDevice, cons
 			float dx = (wx - vFocusPos.x) / halfSpan;
 			float dy = (wy - vFocusPos.y) / halfSpan;
 			float dist = sqrtf(dx * dx + dy * dy);
-			float edge = std::max(0.0f, std::min(1.0f, 1.0f - (dist - 0.58f) / 0.40f));
+			float edge = std::max(0.0f, std::min(1.0f, 1.0f - (dist - 0.25f) / 0.55f));
 
 			s_grid[y * (N + 1) + x] = { wx, wy, hC + 2.5f, n.x, n.y, n.z, edge };
 		}
 	}
 
-	DWORD dwZEn = TRUE, dwZWr = TRUE, dwAB = FALSE, dwSrc = D3DBLEND_SRCALPHA, dwDst = D3DBLEND_INVSRCALPHA;
+	DWORD dwZEn = TRUE, dwZWr = TRUE, dwAB = FALSE, dwAT = FALSE, dwFog = FALSE, dwLit = TRUE;
+	DWORD dwSrc = D3DBLEND_SRCALPHA, dwDst = D3DBLEND_INVSRCALPHA;
 	DWORD dwCull = D3DCULL_CCW, dwDepthBias = 0, dwSlopeBias = 0;
 	IDirect3DPixelShader9* pOldPS = nullptr;
 	IDirect3DVertexShader9* pOldVS = nullptr;
@@ -1610,6 +1642,9 @@ void CPostProcessManager::RenderWeatherTerrain(LPDIRECT3DDEVICE9EX pDevice, cons
 	pDevice->GetRenderState(D3DRS_ZENABLE, &dwZEn);
 	pDevice->GetRenderState(D3DRS_ZWRITEENABLE, &dwZWr);
 	pDevice->GetRenderState(D3DRS_ALPHABLENDENABLE, &dwAB);
+	pDevice->GetRenderState(D3DRS_ALPHATESTENABLE, &dwAT);
+	pDevice->GetRenderState(D3DRS_FOGENABLE, &dwFog);
+	pDevice->GetRenderState(D3DRS_LIGHTING, &dwLit);
 	pDevice->GetRenderState(D3DRS_SRCBLEND, &dwSrc);
 	pDevice->GetRenderState(D3DRS_DESTBLEND, &dwDst);
 	pDevice->GetRenderState(D3DRS_CULLMODE, &dwCull);
@@ -1634,6 +1669,9 @@ void CPostProcessManager::RenderWeatherTerrain(LPDIRECT3DDEVICE9EX pDevice, cons
 	pDevice->SetRenderState(D3DRS_ZENABLE, TRUE);
 	pDevice->SetRenderState(D3DRS_ZWRITEENABLE, FALSE);
 	pDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
+	pDevice->SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
+	pDevice->SetRenderState(D3DRS_FOGENABLE, FALSE);
+	pDevice->SetRenderState(D3DRS_LIGHTING, FALSE);
 	pDevice->SetRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
 	pDevice->SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
 	pDevice->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
@@ -1649,6 +1687,7 @@ void CPostProcessManager::RenderWeatherTerrain(LPDIRECT3DDEVICE9EX pDevice, cons
 	const float cCam[4]    = { vCamPos.x, vCamPos.y, vCamPos.z, 0.0f };
 	pDevice->SetPixelShaderConstantF(1, cSun, 1);
 	pDevice->SetPixelShaderConstantF(2, cCam, 1);
+	pDevice->SetPixelShaderConstantF(3, reinterpret_cast<const float*>(&matVPT), 4);
 
 	IDirect3DBaseTexture9* pOldTex0 = nullptr;
 	pDevice->GetTexture(0, &pOldTex0);
@@ -1671,6 +1710,8 @@ void CPostProcessManager::RenderWeatherTerrain(LPDIRECT3DDEVICE9EX pDevice, cons
 		pDevice->SetSamplerState(0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR);
 		pDevice->SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
 		pDevice->DrawIndexedPrimitiveUP(D3DPT_TRIANGLELIST, 0, (N + 1) * (N + 1), N * N * 2, s_idx, D3DFMT_INDEX16, s_grid, sizeof(SWTVtx));
+		pDevice->SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_WRAP);
+		pDevice->SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_WRAP);
 	}
 
 	pDevice->SetTexture(0, pOldTex0);
@@ -1686,11 +1727,15 @@ void CPostProcessManager::RenderWeatherTerrain(LPDIRECT3DDEVICE9EX pDevice, cons
 	pDevice->SetRenderState(D3DRS_ZENABLE, dwZEn);
 	pDevice->SetRenderState(D3DRS_ZWRITEENABLE, dwZWr);
 	pDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, dwAB);
+	pDevice->SetRenderState(D3DRS_ALPHATESTENABLE, dwAT);
+	pDevice->SetRenderState(D3DRS_FOGENABLE, dwFog);
+	pDevice->SetRenderState(D3DRS_LIGHTING, dwLit);
 	pDevice->SetRenderState(D3DRS_SRCBLEND, dwSrc);
 	pDevice->SetRenderState(D3DRS_DESTBLEND, dwDst);
 	pDevice->SetRenderState(D3DRS_CULLMODE, dwCull);
 	pDevice->SetRenderState(D3DRS_DEPTHBIAS, dwDepthBias);
 	pDevice->SetRenderState(D3DRS_SLOPESCALEDEPTHBIAS, dwSlopeBias);
+
 }
 
 void CPostProcessManager::RenderHeightFog(LPDIRECT3DDEVICE9EX pDevice, const D3DXVECTOR3& vAnchorXY, const D3DXVECTOR3& vSunDir, float fFixedWorldZ, int iSkyMode, float fTime)
@@ -1952,6 +1997,19 @@ void CPostProcessManager::EndScene3D(LPDIRECT3DDEVICE9EX pDevice)
 		DrawFullscreenQuad(pDevice, m_uWidth, m_uHeight);
 	}
 
+	pDevice->SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_WRAP);
+	pDevice->SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_WRAP);
+	pDevice->SetSamplerState(1, D3DSAMP_ADDRESSU, D3DTADDRESS_WRAP);
+	pDevice->SetSamplerState(1, D3DSAMP_ADDRESSV, D3DTADDRESS_WRAP);
+	pDevice->SetSamplerState(2, D3DSAMP_ADDRESSU, D3DTADDRESS_WRAP);
+	pDevice->SetSamplerState(2, D3DSAMP_ADDRESSV, D3DTADDRESS_WRAP);
+	STATEMANAGER.SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_WRAP);
+	STATEMANAGER.SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_WRAP);
+	STATEMANAGER.SetSamplerState(1, D3DSAMP_ADDRESSU, D3DTADDRESS_WRAP);
+	STATEMANAGER.SetSamplerState(1, D3DSAMP_ADDRESSV, D3DTADDRESS_WRAP);
+	STATEMANAGER.SetSamplerState(2, D3DSAMP_ADDRESSU, D3DTADDRESS_WRAP);
+	STATEMANAGER.SetSamplerState(2, D3DSAMP_ADDRESSV, D3DTADDRESS_WRAP);
+
 	pDevice->SetTexture(0, nullptr);
 	pDevice->SetTexture(1, nullptr);
 	pDevice->SetTexture(2, nullptr);
@@ -1967,6 +2025,7 @@ void CPostProcessManager::EndScene3D(LPDIRECT3DDEVICE9EX pDevice)
 	pDevice->SetRenderState(D3DRS_FOGENABLE, dwOldFog);
 	pDevice->SetRenderState(D3DRS_CULLMODE, dwOldCull);
 	pDevice->SetRenderState(D3DRS_LIGHTING, dwOldLighting);
+
 
 	SafeRelease(m_pSavedBackBuffer);
 }

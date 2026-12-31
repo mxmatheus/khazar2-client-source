@@ -638,8 +638,16 @@ void CPythonPlayer::SetItemData(TItemPos Cell, const TItemData & c_rkItemInst)
 			if (c_rkItemInst.vnum && CItemManager::Instance().GetItemDataPointer(c_rkItemInst.vnum, &weapon)
 				&& weapon->GetType() == CItemData::ITEM_TYPE_WEAPON)
 			{
+#ifdef SILAH_EVRIM_SISTEMI
+				static const DWORD s_dwEvoAtkPlus[6] = { 0, 10, 30, 50, 70, 100 };
+				const DWORD dwEvo = (c_rkItemInst.evolution <= 5) ? c_rkItemInst.evolution : 5;
+				const DWORD dwEvoBonus = s_dwEvoAtkPlus[dwEvo];
+				SetWeaponPower(weapon->GetValue(3) + dwEvoBonus, weapon->GetValue(4) + dwEvoBonus, weapon->GetValue(1),
+					weapon->GetValue(2), weapon->GetValue(5));
+#else
 				SetWeaponPower(weapon->GetValue(3), weapon->GetValue(4), weapon->GetValue(1),
 					weapon->GetValue(2), weapon->GetValue(5));
+#endif
 			}
 			else
 				SetWeaponPower(0, 0, 0, 0, 0);

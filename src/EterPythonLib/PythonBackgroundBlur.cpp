@@ -207,6 +207,10 @@ void CPythonBackgroundBlur::Draw(const RECT& rcWindow)
 	pDevice->SetPixelShaderConstantF(0, afTexel, 1);
 	STATEMANAGER.DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, aVertex, sizeof(SBlurVertex));
 
+	// Always explicitly clear shaders on raw device so cache never desyncs with PostProcessManager
+	pDevice->SetPixelShader(nullptr);
+	pDevice->SetVertexShader(nullptr);
+
 	STATEMANAGER.RestoreFVF();
 	STATEMANAGER.RestorePixelShader();
 	STATEMANAGER.RestoreVertexShader();
