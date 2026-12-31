@@ -7,6 +7,9 @@
 
 #include "resource.h"
 #include "PythonApplication.h"
+#ifdef ENABLE_NEXTGEN_GRAPHICS
+#include "EterLib/PostProcessManager.h"
+#endif
 #include "PythonCharacterManager.h"
 
 #include "ProcessScanner.h"
@@ -170,7 +173,26 @@ void CPythonApplication::RenderGame()
 	CPythonItemPreviewManager::Instance().RenderBackground();
 #endif
 	float fAspect = m_kWndMgr.GetAspect();
+#ifdef ENABLE_NEXTGEN_GRAPHICS
 	float fFarClip = m_pyBackground.GetFarClip();
+	{
+		const int iViewDist = CPythonSystem::Instance().GetGfxViewDistance();
+		if (iViewDist == 0) fFarClip = 18000.0f;
+		else if (iViewDist == 1) fFarClip = 26000.0f;
+		else fFarClip = 45000.0f;
+
+		const int iShadowQ = CPythonSystem::Instance().GetGfxShadowQuality();
+		static int s_iLastShadowQ = -1;
+		if (iShadowQ != s_iLastShadowQ)
+		{
+			s_iLastShadowQ = iShadowQ;
+			const int eMapped = (iShadowQ >= 3) ? CPythonBackground::SHADOW_ALL_MAX : iShadowQ;
+			m_pyBackground.SetShadowLevel(eMapped);
+		}
+	}
+#else
+	float fFarClip = m_pyBackground.GetFarClip();
+#endif
 
 #ifdef ENABLE_FOV_OPTION
 	m_pyGraphic.SetPerspective(CPythonSystem::Instance().GetFOV(), fAspect, 100.0, fFarClip);
@@ -199,6 +221,177 @@ void CPythonApplication::RenderGame()
 		m_pyGraphic.SetCursorPosition(lx, ly);
 	}
 
+#ifdef ENABLE_NEXTGEN_GRAPHICS
+	{
+		auto& sys = CPythonSystem::Instance();
+		LPDIRECT3DDEVICE9EX pDev = CGraphicBase::GetD3DDevice();
+		const int iSkyMode = sys.GetGfxSky();
+		const float fTime = static_cast<float>(CTimer::Instance().GetCurrentSecond());
+
+		// 3D sun/moon direction per sky mode
+		D3DXVECTOR3 vSunDir(0.35f, 0.65f, 0.62f);
+		if (iSkyMode == 2) vSunDir = D3DXVECTOR3(0.45f, 0.85f, 0.24f);      // sunset low
+		else if (iSkyMode == 3) vSunDir = D3DXVECTOR3(-0.35f, 0.72f, 0.58f); // moon high
+		D3DXVec3Normalize(&vSunDir, &vSunDir);
+
+		// World-to-screen sun projection for volumetric Godrays
+		CCamera* pCam = CCameraManager::Instance().GetCurrentCamera();
+		D3DXVECTOR3 vCamPos = pCam ? pCam->GetEye() : D3DXVECTOR3(0, 0, 0);
+		float fSunX = 0.5f, fSunY = 0.2f, fSunVis = 0.0f;
+		if (pDev && pCam)
+		{
+			D3DXMATRIX matView, matProj, matVP;
+			pDev->GetTransform(D3DTS_VIEW, &matView);
+			pDev->GetTransform(D3DTS_PROJECTION, &matProj);
+			D3DXMatrixMultiply(&matVP, &matView, &matProj);
+			D3DXVECTOR3 vSunWorld = vCamPos + vSunDir * 40000.0f;
+			D3DXVECTOR4 vClip;
+			D3DXVec3Transform(&vClip, &vSunWorld, &matVP);
+			if (vClip.w > 0.001f)
+			{
+				const float ndcX = vClip.x / vClip.w;
+				const float ndcY = vClip.y / vClip.w;
+				fSunX = ndcX * 0.5f + 0.5f;
+				fSunY = -ndcY * 0.5f + 0.5f;
+				const float off = std::max(fabsf(fSunX - 0.5f), fabsf(fSunY - 0.5f));
+				fSunVis = (off < 1.15f) ? std::max(0.0f, 1.0f - std::max(0.0f, off - 0.45f) / 0.70f) : 0.0f;
+			}
+		}
+
+		// Smooth rain intensity ramp (0->1 over ~7s)
+		CPostProcessManager::Instance().UpdateRainIntensity(sys.GetGfxWeather(), fTime);
+
+		CPostProcessManager::Settings pp{};
+		pp.iGodrays      = sys.GetGfxGodrays();
+		pp.iBloom        = sys.GetGfxBloom();
+		pp.iColorGrading = sys.GetGfxColorGrading();
+		pp.iSharpen      = sys.GetGfxSharpen();
+		pp.iDoF          = sys.GetGfxDoF();
+		pp.iSkyMode      = iSkyMode;
+		pp.iAniso        = sys.GetGfxAniso();
+		pp.iWater        = sys.GetGfxWater();
+		pp.bRimLight     = sys.IsGfxRimLight();
+		pp.bWind         = sys.IsGfxWind();
+		pp.iWeather      = sys.GetGfxWeather();
+		pp.bHeightFog    = sys.IsGfxHeightFog();
+		pp.bFXAA         = sys.IsGfxFXAA();
+		pp.bSSAO         = sys.IsGfxSSAO();
+		pp.bPointLights  = sys.IsGfxPointLights();
+		pp.fSunScreenX   = fSunX;
+		pp.fSunScreenY   = fSunY;
+		pp.fSunVisible   = fSunVis;
+		pp.fTime         = fTime;
+		CPostProcessManager::Instance().SetSettings(pp);
+		CPostProcessManager::Instance().BeginScene3D(pDev);
+		CPostProcessManager::Instance().ApplyAnisotropicFiltering(pDev, pp.iAniso);
+
+		if (iSkyMode > 0)
+		{
+			CPostProcessManager::Instance().RenderSkydome(pDev, vCamPos, vSunDir, iSkyMode, fTime, CPostProcessManager::Instance().GetRainIntensity());
+		}
+		else
+		{
+			m_pyBackground.RenderSky();
+			if (sys.GetGfxGodrays() == 0 && sys.GetGfxProfile() != CPythonSystem::GFX_PROFILE_NEXTGEN)
+				m_pyBackground.RenderBeforeLensFlare();
+			m_pyBackground.RenderCloud();
+		}
+
+		// Set hard StateManager fog override BEFORE BeginEnvironment() so nothing can revert it!
+		{
+			const int iViewDist = sys.GetGfxViewDistance();
+			float fFogStart = (iViewDist == 0) ? 5000.0f : (iViewDist == 1 ? 9000.0f : 15000.0f);
+			float fFogEnd   = (iViewDist == 0) ? 13500.0f : (iViewDist == 1 ? 22000.0f : 34000.0f);
+			const float fRInt = CPostProcessManager::Instance().GetRainIntensity();
+			int fr = 178, fg = 217, fb = 250;
+			if (iSkyMode == 2) { fr = 217; fg = 112; fb = 68; }
+			else if (iSkyMode == 3) { fr = 15; fg = 28; fb = 60; }
+			if (fRInt > 0.005f)
+			{
+				const int sr = (iSkyMode == 3) ? 16 : 68;
+				const int sg = (iSkyMode == 3) ? 22 : 78;
+				const int sb = (iSkyMode == 3) ? 38 : 96;
+				fr = static_cast<int>(fr + (sr - fr) * fRInt * 0.80f);
+				fg = static_cast<int>(fg + (sg - fg) * fRInt * 0.80f);
+				fb = static_cast<int>(fb + (sb - fb) * fRInt * 0.80f);
+			}
+			DWORD dwFogCol = D3DCOLOR_XRGB(fr, fg, fb);
+
+			CPostProcessManager::Instance().SetFogOverride(
+				sys.IsGfxSkyFog() && iSkyMode > 0,
+				dwFogCol,
+				true,
+				fFogStart,
+				fFogEnd);
+		}
+
+		m_pyBackground.BeginEnvironment();
+
+		// Sky-synced directional & ambient light
+		if (pDev && (iSkyMode > 0 || sys.IsGfxSkyFog()))
+		{
+			D3DLIGHT9 light{};
+			light.Type = D3DLIGHT_DIRECTIONAL;
+			light.Direction = D3DXVECTOR3(-vSunDir.x, -vSunDir.y, -vSunDir.z);
+			DWORD dwAmbient = D3DCOLOR_XRGB(98, 108, 124);
+
+			if (iSkyMode == 2) // Sunset
+			{
+				light.Diffuse = D3DXCOLOR(1.18f, 0.62f, 0.34f, 1.0f);
+				light.Specular = D3DXCOLOR(1.0f, 0.68f, 0.38f, 1.0f);
+				dwAmbient = D3DCOLOR_XRGB(88, 62, 72);
+			}
+			else if (iSkyMode == 3) // Night
+			{
+				light.Diffuse = D3DXCOLOR(0.32f, 0.42f, 0.68f, 1.0f);
+				light.Specular = D3DXCOLOR(0.45f, 0.60f, 0.90f, 1.0f);
+				dwAmbient = D3DCOLOR_XRGB(32, 42, 68);
+			}
+			else // Day
+			{
+				light.Diffuse = D3DXCOLOR(1.05f, 1.00f, 0.92f, 1.0f);
+				light.Specular = D3DXCOLOR(0.95f, 0.92f, 0.85f, 1.0f);
+				dwAmbient = D3DCOLOR_XRGB(98, 108, 124);
+			}
+			if (iSkyMode > 0)
+			{
+				pDev->SetLight(0, &light);
+				pDev->LightEnable(0, TRUE);
+				pDev->SetRenderState(D3DRS_AMBIENT, dwAmbient);
+			}
+		}
+
+		if (pDev && sys.IsGfxRimLight())
+			pDev->SetRenderState(D3DRS_SPECULARENABLE, TRUE);
+
+		// Faz 4B: Dynamic Point Lights (warm torch/ambient accent, strongest at Night)
+		if (pDev)
+		{
+			if (sys.IsGfxPointLights())
+			{
+				CCamera* pCamPL = CCameraManager::Instance().GetCurrentCamera();
+				D3DXVECTOR3 vFocusPL = pCamPL ? pCamPL->GetTarget() : D3DXVECTOR3(0, 0, 0);
+				float fFlicker = 0.92f + 0.08f * sinf(fTime * 7.5f) + 0.04f * sinf(fTime * 15.3f);
+				D3DLIGHT9 pl{};
+				pl.Type = D3DLIGHT_POINT;
+				pl.Position = D3DXVECTOR3(vFocusPL.x + sinf(fTime * 0.35f) * 90.0f, vFocusPL.y + cosf(fTime * 0.28f) * 90.0f, vFocusPL.z + 180.0f);
+				pl.Range = (iSkyMode == 3) ? 1450.0f : 900.0f;
+				float pStr = (iSkyMode == 3) ? (0.95f * fFlicker) : (0.32f * fFlicker);
+				pl.Diffuse = D3DXCOLOR(1.0f * pStr, 0.68f * pStr, 0.34f * pStr, 1.0f);
+				pl.Specular = D3DXCOLOR(0.8f * pStr, 0.56f * pStr, 0.28f * pStr, 1.0f);
+				pl.Attenuation0 = 0.25f;
+				pl.Attenuation1 = 0.0012f;
+				pl.Attenuation2 = 0.0000025f;
+				pDev->SetLight(1, &pl);
+				pDev->LightEnable(1, TRUE);
+			}
+			else
+			{
+				pDev->LightEnable(1, FALSE);
+			}
+		}
+	}
+#else
 	m_pyBackground.RenderSky();
 
 	m_pyBackground.RenderBeforeLensFlare();
@@ -206,9 +399,35 @@ void CPythonApplication::RenderGame()
 	m_pyBackground.RenderCloud();
 
 	m_pyBackground.BeginEnvironment();
+#endif
 	m_pyBackground.Render();
 
 	m_pyBackground.SetCharacterDirLight();
+#ifdef ENABLE_NEXTGEN_GRAPHICS
+	if (LPDIRECT3DDEVICE9EX pDev = CGraphicBase::GetD3DDevice())
+	{
+		const int sm = CPythonSystem::Instance().GetGfxSky();
+		if (sm > 0 || CPythonSystem::Instance().IsGfxRimLight())
+		{
+			if (sm > 0)
+			{
+				DWORD dwAmb = (sm == 3) ? D3DCOLOR_XRGB(34, 46, 74) : (sm == 2 ? D3DCOLOR_XRGB(92, 64, 72) : D3DCOLOR_XRGB(102, 112, 128));
+				pDev->SetRenderState(D3DRS_AMBIENT, dwAmb);
+				// Sky-synced armor/weapon specular tint
+				D3DLIGHT9 cLight{};
+				if (SUCCEEDED(pDev->GetLight(0, &cLight)))
+				{
+					if (sm == 3) cLight.Specular = D3DXCOLOR(0.62f, 0.78f, 1.00f, 1.0f);
+					else if (sm == 2) cLight.Specular = D3DXCOLOR(1.00f, 0.66f, 0.32f, 1.0f);
+					else cLight.Specular = D3DXCOLOR(0.88f, 0.94f, 1.00f, 1.0f);
+					pDev->SetLight(0, &cLight);
+				}
+			}
+			if (CPythonSystem::Instance().IsGfxRimLight())
+				pDev->SetRenderState(D3DRS_SPECULARENABLE, TRUE);
+		}
+	}
+#endif
 #if defined(__BL_RENDER_TARGET__)
 	CPythonIllustratedManager::Instance().RenderModel();
 	CPythonMyShopDecoManager::Instance().RenderModel();
@@ -218,7 +437,49 @@ void CPythonApplication::RenderGame()
 	m_kChrMgr.Render();
 
 	m_pyBackground.SetBackgroundDirLight();
+#ifdef ENABLE_NEXTGEN_GRAPHICS
+	if (LPDIRECT3DDEVICE9EX pDev = CGraphicBase::GetD3DDevice())
+	{
+		auto& sys = CPythonSystem::Instance();
+		const int sm = sys.GetGfxSky();
+		if (sm > 0)
+		{
+			DWORD dwAmb = (sm == 3) ? D3DCOLOR_XRGB(30, 40, 66) : (sm == 2 ? D3DCOLOR_XRGB(88, 60, 68) : D3DCOLOR_XRGB(96, 108, 124));
+			pDev->SetRenderState(D3DRS_AMBIENT, dwAmb);
+		}
+		if (sys.GetGfxWater() == 1)
+		{
+			D3DXVECTOR3 vSunW(0.35f, 0.65f, 0.62f);
+			if (sm == 2) vSunW = D3DXVECTOR3(0.45f, 0.85f, 0.24f);
+			else if (sm == 3) vSunW = D3DXVECTOR3(-0.35f, 0.72f, 0.58f);
+			D3DXVec3Normalize(&vSunW, &vSunW);
+			const float fWt = static_cast<float>(CTimer::Instance().GetCurrentSecond());
+			struct CWaterPassGuard
+			{
+				LPDIRECT3DDEVICE9EX dev;
+				CWaterPassGuard(LPDIRECT3DDEVICE9EX d, const D3DXVECTOR3& s, int m, float t) : dev(d)
+				{
+					CPostProcessManager::Instance().BeginWaterPass(dev, s, m, t);
+				}
+				~CWaterPassGuard()
+				{
+					CPostProcessManager::Instance().EndWaterPass(dev);
+				}
+			} waterGuard(pDev, vSunW, sm, fWt);
+			m_pyBackground.RenderWater();
+		}
+		else
+		{
+			m_pyBackground.RenderWater();
+		}
+	}
+	else
+	{
+		m_pyBackground.RenderWater();
+	}
+#else
 	m_pyBackground.RenderWater();
+#endif
 	m_pyBackground.RenderSnow();
 	m_pyBackground.RenderEffect();
 
@@ -235,7 +496,56 @@ void CPythonApplication::RenderGame()
 	m_pyBackground.RenderPCBlocker();
 	m_pyBackground.EndEnvironment();
 
+#ifdef ENABLE_NEXTGEN_GRAPHICS
+	if (LPDIRECT3DDEVICE9EX pDev = CGraphicBase::GetD3DDevice())
+	{
+		auto& sys = CPythonSystem::Instance();
+		CCamera* pCamFx = CCameraManager::Instance().GetCurrentCamera();
+		D3DXVECTOR3 vFocusFx = pCamFx ? pCamFx->GetTarget() : D3DXVECTOR3(0, 0, 0);
+		const float fFxTime = static_cast<float>(CTimer::Instance().GetCurrentSecond());
+		const int iSkyFx = sys.GetGfxSky();
+		const int iWeatherFx = sys.GetGfxWeather();
+		const float fRainInt = CPostProcessManager::Instance().GetRainIntensity();
+		const float fWetness = CPostProcessManager::Instance().GetWetness();
+
+		D3DXVECTOR3 vSunW(0.35f, 0.65f, 0.62f);
+		if (iSkyFx == 2) vSunW = D3DXVECTOR3(0.45f, 0.85f, 0.24f);
+		else if (iSkyFx == 3) vSunW = D3DXVECTOR3(-0.35f, 0.72f, 0.58f);
+		D3DXVec3Normalize(&vSunW, &vSunW);
+
+		if (fWetness > 0.01f || fRainInt > 0.01f)
+			CPostProcessManager::Instance().CaptureSceneForSSR(pDev);
+
+		if (fWetness > 0.01f || fRainInt > 0.01f || iSkyFx == 1 || iSkyFx == 2)
+		{
+			auto fnH = [](float x, float y, void* pUser) -> float {
+				return static_cast<CPythonBackground*>(pUser)->GetHeight(x, y);
+			};
+			CPostProcessManager::Instance().RenderWeatherTerrain(pDev, vFocusFx, vSunW, iWeatherFx, iSkyFx, fFxTime, fnH, &m_pyBackground);
+		}
+		if (fRainInt > 0.01f)
+			CPostProcessManager::Instance().RenderWeather(pDev, vFocusFx, iWeatherFx, iSkyFx, fFxTime);
+		if (sys.IsGfxHeightFog())
+		{
+			// Fixed world-space valley Z (sampled from terrain below player, NEVER camera pitch!)
+			float fMinZ = m_pyBackground.GetHeight(vFocusFx.x, vFocusFx.y);
+			for (int dy = -1; dy <= 1; ++dy)
+			{
+				for (int dx = -1; dx <= 1; ++dx)
+				{
+					float hz = m_pyBackground.GetHeight(vFocusFx.x + dx * 2200.0f, vFocusFx.y + dy * 2200.0f);
+					if (hz < fMinZ) fMinZ = hz;
+				}
+			}
+			CPostProcessManager::Instance().RenderHeightFog(pDev, vFocusFx, vSunW, fMinZ, iSkyFx, fFxTime);
+		}
+	}
+	if (CPythonSystem::Instance().GetGfxGodrays() == 0 && CPythonSystem::Instance().GetGfxProfile() != CPythonSystem::GFX_PROFILE_NEXTGEN)
+		m_pyBackground.RenderAfterLensFlare();
+	CPostProcessManager::Instance().EndScene3D(CGraphicBase::GetD3DDevice());
+#else
 	m_pyBackground.RenderAfterLensFlare();
+#endif
 }
 
 void CPythonApplication::UpdateGame()

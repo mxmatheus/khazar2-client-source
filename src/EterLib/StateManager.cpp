@@ -1,5 +1,6 @@
 #include "StdAfx.h"
 #include "StateManager.h"
+#include "PostProcessManager.h"
 #include "GrpLightManager.h"
 
 //#define StateManager_Assert(a) if (!(a)) puts("assert"#a)
@@ -481,6 +482,7 @@ void CStateManager::RestoreRenderState(D3DRENDERSTATETYPE Type)
 
 void CStateManager::SetRenderState(D3DRENDERSTATETYPE Type, DWORD Value)
 {
+	CPostProcessManager::Instance().FilterRenderState(Type, Value);
 	if (m_CurrentState.m_RenderStates[Type] == Value)
 		return;
 

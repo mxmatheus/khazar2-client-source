@@ -513,6 +513,39 @@ PyObject * systemSetFogLevel(PyObject * poSelf, PyObject * poArgs)
 }
 // MR-14: -- END OF -- Fog update by Alaric
 
+#ifdef ENABLE_NEXTGEN_GRAPHICS
+#define DEF_GFX_INT_API(name) \
+	static PyObject* systemGet##name(PyObject*, PyObject*) { return Py_BuildValue("i", CPythonSystem::Instance().Get##name()); } \
+	static PyObject* systemSet##name(PyObject*, PyObject* poArgs) { int v; if (!PyTuple_GetInteger(poArgs, 0, &v)) return Py_BuildException(); CPythonSystem::Instance().Set##name(v); return Py_BuildNone(); }
+#define DEF_GFX_BOOL_API(name) \
+	static PyObject* systemIs##name(PyObject*, PyObject*) { return Py_BuildValue("i", CPythonSystem::Instance().Is##name() ? 1 : 0); } \
+	static PyObject* systemSet##name(PyObject*, PyObject* poArgs) { int v; if (!PyTuple_GetInteger(poArgs, 0, &v)) return Py_BuildException(); CPythonSystem::Instance().Set##name(v); return Py_BuildNone(); }
+
+DEF_GFX_INT_API(GfxProfile)
+DEF_GFX_INT_API(GfxSky)
+DEF_GFX_BOOL_API(GfxSkyFog)
+DEF_GFX_INT_API(GfxViewDistance)
+DEF_GFX_INT_API(GfxGodrays)
+DEF_GFX_INT_API(GfxBloom)
+DEF_GFX_INT_API(GfxColorGrading)
+DEF_GFX_INT_API(GfxShadowQuality)
+DEF_GFX_BOOL_API(GfxRimLight)
+DEF_GFX_INT_API(GfxDoF)
+DEF_GFX_INT_API(GfxAniso)
+DEF_GFX_INT_API(GfxSharpen)
+DEF_GFX_INT_API(GfxWater)
+DEF_GFX_BOOL_API(GfxWind)
+DEF_GFX_INT_API(GfxMSAA)
+DEF_GFX_INT_API(GfxWeather)
+DEF_GFX_BOOL_API(GfxHeightFog)
+DEF_GFX_BOOL_API(GfxFXAA)
+DEF_GFX_BOOL_API(GfxSSAO)
+DEF_GFX_BOOL_API(GfxPointLights)
+
+#undef DEF_GFX_INT_API
+#undef DEF_GFX_BOOL_API
+#endif
+
 void initsystem()
 {
 	static PyMethodDef s_methods[] =
@@ -592,6 +625,48 @@ void initsystem()
 		{ "SetShowMobAIFlag",			systemSetShowMobAIFlag,			METH_VARARGS },
 		{ "IsShowMobLevel",				systemIsShowMobLevel,			METH_VARARGS },
 		{ "SetShowMobLevel",			systemSetShowMobLevel,			METH_VARARGS },
+#endif
+#ifdef ENABLE_NEXTGEN_GRAPHICS
+		{ "GetGfxProfile",				systemGetGfxProfile,			METH_VARARGS },
+		{ "SetGfxProfile",				systemSetGfxProfile,			METH_VARARGS },
+		{ "GetGfxSky",					systemGetGfxSky,				METH_VARARGS },
+		{ "SetGfxSky",					systemSetGfxSky,				METH_VARARGS },
+		{ "IsGfxSkyFog",				systemIsGfxSkyFog,				METH_VARARGS },
+		{ "SetGfxSkyFog",				systemSetGfxSkyFog,				METH_VARARGS },
+		{ "GetGfxViewDistance",			systemGetGfxViewDistance,		METH_VARARGS },
+		{ "SetGfxViewDistance",			systemSetGfxViewDistance,		METH_VARARGS },
+		{ "GetGfxGodrays",				systemGetGfxGodrays,			METH_VARARGS },
+		{ "SetGfxGodrays",				systemSetGfxGodrays,			METH_VARARGS },
+		{ "GetGfxBloom",				systemGetGfxBloom,				METH_VARARGS },
+		{ "SetGfxBloom",				systemSetGfxBloom,				METH_VARARGS },
+		{ "GetGfxColorGrading",			systemGetGfxColorGrading,		METH_VARARGS },
+		{ "SetGfxColorGrading",			systemSetGfxColorGrading,		METH_VARARGS },
+		{ "GetGfxShadowQuality",		systemGetGfxShadowQuality,		METH_VARARGS },
+		{ "SetGfxShadowQuality",		systemSetGfxShadowQuality,		METH_VARARGS },
+		{ "IsGfxRimLight",				systemIsGfxRimLight,			METH_VARARGS },
+		{ "SetGfxRimLight",				systemSetGfxRimLight,			METH_VARARGS },
+		{ "GetGfxDoF",					systemGetGfxDoF,				METH_VARARGS },
+		{ "SetGfxDoF",					systemSetGfxDoF,				METH_VARARGS },
+		{ "GetGfxAniso",				systemGetGfxAniso,				METH_VARARGS },
+		{ "SetGfxAniso",				systemSetGfxAniso,				METH_VARARGS },
+		{ "GetGfxSharpen",				systemGetGfxSharpen,			METH_VARARGS },
+		{ "SetGfxSharpen",				systemSetGfxSharpen,			METH_VARARGS },
+		{ "GetGfxWater",				systemGetGfxWater,				METH_VARARGS },
+		{ "SetGfxWater",				systemSetGfxWater,				METH_VARARGS },
+		{ "IsGfxWind",					systemIsGfxWind,				METH_VARARGS },
+		{ "SetGfxWind",					systemSetGfxWind,				METH_VARARGS },
+		{ "GetGfxMSAA",					systemGetGfxMSAA,				METH_VARARGS },
+		{ "SetGfxMSAA",					systemSetGfxMSAA,				METH_VARARGS },
+		{ "GetGfxWeather",				systemGetGfxWeather,			METH_VARARGS },
+		{ "SetGfxWeather",				systemSetGfxWeather,			METH_VARARGS },
+		{ "IsGfxHeightFog",				systemIsGfxHeightFog,			METH_VARARGS },
+		{ "SetGfxHeightFog",			systemSetGfxHeightFog,			METH_VARARGS },
+		{ "IsGfxFXAA",					systemIsGfxFXAA,				METH_VARARGS },
+		{ "SetGfxFXAA",					systemSetGfxFXAA,				METH_VARARGS },
+		{ "IsGfxSSAO",					systemIsGfxSSAO,				METH_VARARGS },
+		{ "SetGfxSSAO",					systemSetGfxSSAO,				METH_VARARGS },
+		{ "IsGfxPointLights",			systemIsGfxPointLights,			METH_VARARGS },
+		{ "SetGfxPointLights",			systemSetGfxPointLights,		METH_VARARGS },
 #endif
 
 		{ NULL,							NULL,							NULL }

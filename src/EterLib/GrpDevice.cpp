@@ -1,5 +1,6 @@
 #include "StdAfx.h"
 #include "GrpDevice.h"
+#include "PostProcessManager.h"
 #include "EterBase/Stl.h"
 #include "EterBase/Debug.h"
 
@@ -263,8 +264,12 @@ bool CGraphicDevice::Reset()
 {
 	HRESULT hr;
 
+	CPostProcessManager::Instance().OnLostDevice();
+
 	if (FAILED(hr = ms_lpd3dDevice->Reset(&ms_d3dPresentParameter)))
 		return false;
+
+	CPostProcessManager::Instance().OnResetDevice(ms_lpd3dDevice, ms_d3dPresentParameter.BackBufferWidth, ms_d3dPresentParameter.BackBufferHeight);
 
 	return true;
 }
@@ -725,6 +730,7 @@ void CGraphicDevice::InitBackBufferCount(UINT uBackBufferCount)
 
 void CGraphicDevice::Destroy()
 {
+	CPostProcessManager::Instance().Destroy();
 	__DestroyPDTVertexBufferList();
 	__DestroyDefaultIndexBufferList();
 

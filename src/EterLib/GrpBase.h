@@ -250,6 +250,9 @@ class CGraphicBase
 		static HDC						ms_hDC;
 		static LPDIRECT3D9EX			ms_lpd3d;
 		static LPDIRECT3DDEVICE9EX		ms_lpd3dDevice;
+	public:
+		static LPDIRECT3DDEVICE9EX		GetD3DDevice() { return ms_lpd3dDevice; }
+	protected:
 		static ID3DXMatrixStack*		ms_lpd3dMatStack;
 		static D3DVIEWPORT9				ms_Viewport;
 

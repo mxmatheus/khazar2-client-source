@@ -339,6 +339,28 @@ void CPythonSystem::SetDefaultConfig()
 #ifdef ENABLE_FOV_OPTION
 	m_Config.fFOV				= 30.0f;
 #endif
+#ifdef ENABLE_NEXTGEN_GRAPHICS
+	m_Config.iGfxProfile        = GFX_PROFILE_CLASSIC;
+	m_Config.iGfxSky            = 0;
+	m_Config.bGfxSkyFog         = false;
+	m_Config.iGfxViewDistance   = 1;
+	m_Config.iGfxGodrays        = 0;
+	m_Config.iGfxBloom          = 0;
+	m_Config.iGfxColorGrading   = 0;
+	m_Config.iGfxShadowQuality  = 3;
+	m_Config.bGfxRimLight       = false;
+	m_Config.iGfxDoF            = 0;
+	m_Config.iGfxAniso          = 0;
+	m_Config.iGfxSharpen        = 0;
+	m_Config.iGfxWater          = 0;
+	m_Config.bGfxWind           = false;
+	m_Config.iGfxMSAA           = 0;
+	m_Config.iGfxWeather        = 0;
+	m_Config.bGfxHeightFog      = false;
+	m_Config.bGfxFXAA           = false;
+	m_Config.bGfxSSAO           = false;
+	m_Config.bGfxPointLights    = false;
+#endif
 }
 
 bool CPythonSystem::IsWindowed()
@@ -380,6 +402,77 @@ bool CPythonSystem::IsShowSalesText()
 {
 	return m_Config.bShowSalesText;
 }
+
+#ifdef ENABLE_NEXTGEN_GRAPHICS
+void CPythonSystem::ApplyGraphicsProfile(int iProfile)
+{
+	iProfile = MINMAX(0, iProfile, 2);
+	m_Config.iGfxProfile = iProfile;
+
+	if (iProfile == GFX_PROFILE_CLASSIC)
+	{
+		m_Config.iGfxSky           = 0;
+		m_Config.bGfxSkyFog        = false;
+		m_Config.iGfxViewDistance  = 1;
+		m_Config.iGfxGodrays       = 0;
+		m_Config.iGfxBloom         = 0;
+		m_Config.iGfxColorGrading  = 0;
+		m_Config.iGfxShadowQuality = m_Config.iShadowLevel;
+		m_Config.bGfxRimLight      = false;
+		m_Config.iGfxDoF           = 0;
+		m_Config.iGfxAniso         = 0;
+		m_Config.iGfxSharpen       = 0;
+		m_Config.iGfxWater         = 0;
+		m_Config.bGfxWind          = false;
+		m_Config.iGfxWeather       = 0;
+		m_Config.bGfxHeightFog     = false;
+		m_Config.bGfxFXAA          = false;
+		m_Config.bGfxSSAO          = false;
+		m_Config.bGfxPointLights   = false;
+	}
+	else if (iProfile == GFX_PROFILE_NEXTGEN)
+	{
+		m_Config.iGfxSky           = 1;
+		m_Config.bGfxSkyFog        = true;
+		m_Config.iGfxViewDistance  = 2;
+		m_Config.iGfxGodrays       = 2;
+		m_Config.iGfxBloom         = 1;
+		m_Config.iGfxColorGrading  = 1;
+		m_Config.iGfxShadowQuality = 3;
+		m_Config.iShadowLevel      = 3;
+		m_Config.bGfxRimLight      = true;
+		m_Config.iGfxDoF           = 0;
+		m_Config.iGfxAniso         = 3;
+		m_Config.iGfxSharpen       = 1;
+		m_Config.iGfxWater         = 1;
+		m_Config.bGfxWind          = true;
+		m_Config.bGfxHeightFog     = true;
+		m_Config.bGfxFXAA          = true;
+		m_Config.bGfxSSAO          = true;
+		m_Config.bGfxPointLights   = true;
+	}
+}
+
+void CPythonSystem::SetGfxSky(int v)           { v = MINMAX(0, v, 3); if (m_Config.iGfxSky != v) { m_Config.iGfxSky = v; m_Config.iGfxProfile = GFX_PROFILE_CUSTOM; } }
+void CPythonSystem::SetGfxSkyFog(int v)        { bool b = (v != 0); if (m_Config.bGfxSkyFog != b) { m_Config.bGfxSkyFog = b; m_Config.iGfxProfile = GFX_PROFILE_CUSTOM; } }
+void CPythonSystem::SetGfxViewDistance(int v)  { v = MINMAX(0, v, 2); if (m_Config.iGfxViewDistance != v) { m_Config.iGfxViewDistance = v; m_Config.iGfxProfile = GFX_PROFILE_CUSTOM; } }
+void CPythonSystem::SetGfxGodrays(int v)       { v = MINMAX(0, v, 2); if (m_Config.iGfxGodrays != v) { m_Config.iGfxGodrays = v; m_Config.iGfxProfile = GFX_PROFILE_CUSTOM; } }
+void CPythonSystem::SetGfxBloom(int v)         { v = MINMAX(0, v, 2); if (m_Config.iGfxBloom != v) { m_Config.iGfxBloom = v; m_Config.iGfxProfile = GFX_PROFILE_CUSTOM; } }
+void CPythonSystem::SetGfxColorGrading(int v)  { v = MINMAX(0, v, 2); if (m_Config.iGfxColorGrading != v) { m_Config.iGfxColorGrading = v; m_Config.iGfxProfile = GFX_PROFILE_CUSTOM; } }
+void CPythonSystem::SetGfxShadowQuality(int v) { v = MINMAX(0, v, 3); if (m_Config.iGfxShadowQuality != v) { m_Config.iGfxShadowQuality = v; m_Config.iShadowLevel = v; m_Config.iGfxProfile = GFX_PROFILE_CUSTOM; } }
+void CPythonSystem::SetGfxRimLight(int v)      { bool b = (v != 0); if (m_Config.bGfxRimLight != b) { m_Config.bGfxRimLight = b; m_Config.iGfxProfile = GFX_PROFILE_CUSTOM; } }
+void CPythonSystem::SetGfxDoF(int v)           { v = MINMAX(0, v, 1); if (m_Config.iGfxDoF != v) { m_Config.iGfxDoF = v; m_Config.iGfxProfile = GFX_PROFILE_CUSTOM; } }
+void CPythonSystem::SetGfxAniso(int v)         { v = MINMAX(0, v, 3); if (m_Config.iGfxAniso != v) { m_Config.iGfxAniso = v; m_Config.iGfxProfile = GFX_PROFILE_CUSTOM; } }
+void CPythonSystem::SetGfxSharpen(int v)       { v = MINMAX(0, v, 2); if (m_Config.iGfxSharpen != v) { m_Config.iGfxSharpen = v; m_Config.iGfxProfile = GFX_PROFILE_CUSTOM; } }
+void CPythonSystem::SetGfxWater(int v)         { v = MINMAX(0, v, 1); if (m_Config.iGfxWater != v) { m_Config.iGfxWater = v; m_Config.iGfxProfile = GFX_PROFILE_CUSTOM; } }
+void CPythonSystem::SetGfxWind(int v)          { bool b = (v != 0); if (m_Config.bGfxWind != b) { m_Config.bGfxWind = b; m_Config.iGfxProfile = GFX_PROFILE_CUSTOM; } }
+void CPythonSystem::SetGfxMSAA(int v)          { v = MINMAX(0, v, 2); if (m_Config.iGfxMSAA != v) { m_Config.iGfxMSAA = v; m_Config.iGfxProfile = GFX_PROFILE_CUSTOM; } }
+void CPythonSystem::SetGfxWeather(int v)       { v = MINMAX(0, v, 1); if (m_Config.iGfxWeather != v) { m_Config.iGfxWeather = v; m_Config.iGfxProfile = GFX_PROFILE_CUSTOM; } }
+void CPythonSystem::SetGfxHeightFog(int v)     { bool b = (v != 0); if (m_Config.bGfxHeightFog != b) { m_Config.bGfxHeightFog = b; m_Config.iGfxProfile = GFX_PROFILE_CUSTOM; } }
+void CPythonSystem::SetGfxFXAA(int v)          { bool b = (v != 0); if (m_Config.bGfxFXAA != b) { m_Config.bGfxFXAA = b; m_Config.iGfxProfile = GFX_PROFILE_CUSTOM; } }
+void CPythonSystem::SetGfxSSAO(int v)          { bool b = (v != 0); if (m_Config.bGfxSSAO != b) { m_Config.bGfxSSAO = b; m_Config.iGfxProfile = GFX_PROFILE_CUSTOM; } }
+void CPythonSystem::SetGfxPointLights(int v)   { bool b = (v != 0); if (m_Config.bGfxPointLights != b) { m_Config.bGfxPointLights = b; m_Config.iGfxProfile = GFX_PROFILE_CUSTOM; } }
+#endif
 
 void CPythonSystem::SetShowSalesTextFlag(int iFlag)
 {
@@ -569,6 +662,48 @@ bool CPythonSystem::LoadConfig()
 		else if (!stricmp(command, "SHOW_MOBLEVEL"))
 			m_Config.bShowMobLevel = atoi(value) == 1 ? true : false;
 #endif
+#ifdef ENABLE_NEXTGEN_GRAPHICS
+		else if (!stricmp(command, "GFX_PROFILE"))
+			m_Config.iGfxProfile = MINMAX(0, atoi(value), 2);
+		else if (!stricmp(command, "GFX_SKY"))
+			m_Config.iGfxSky = MINMAX(0, atoi(value), 3);
+		else if (!stricmp(command, "GFX_SKYFOG"))
+			m_Config.bGfxSkyFog = (atoi(value) == 1);
+		else if (!stricmp(command, "GFX_VIEWDIST"))
+			m_Config.iGfxViewDistance = MINMAX(0, atoi(value), 2);
+		else if (!stricmp(command, "GFX_GODRAYS"))
+			m_Config.iGfxGodrays = MINMAX(0, atoi(value), 2);
+		else if (!stricmp(command, "GFX_BLOOM"))
+			m_Config.iGfxBloom = MINMAX(0, atoi(value), 2);
+		else if (!stricmp(command, "GFX_COLORGRADING"))
+			m_Config.iGfxColorGrading = MINMAX(0, atoi(value), 2);
+		else if (!stricmp(command, "GFX_SHADOW"))
+			m_Config.iGfxShadowQuality = MINMAX(0, atoi(value), 3);
+		else if (!stricmp(command, "GFX_RIMLIGHT"))
+			m_Config.bGfxRimLight = (atoi(value) == 1);
+		else if (!stricmp(command, "GFX_DOF"))
+			m_Config.iGfxDoF = MINMAX(0, atoi(value), 1);
+		else if (!stricmp(command, "GFX_ANISO"))
+			m_Config.iGfxAniso = MINMAX(0, atoi(value), 3);
+		else if (!stricmp(command, "GFX_SHARPEN"))
+			m_Config.iGfxSharpen = MINMAX(0, atoi(value), 2);
+		else if (!stricmp(command, "GFX_WATER"))
+			m_Config.iGfxWater = MINMAX(0, atoi(value), 1);
+		else if (!stricmp(command, "GFX_WIND"))
+			m_Config.bGfxWind = (atoi(value) == 1);
+		else if (!stricmp(command, "GFX_MSAA"))
+			m_Config.iGfxMSAA = MINMAX(0, atoi(value), 2);
+		else if (!stricmp(command, "GFX_WEATHER"))
+			m_Config.iGfxWeather = MINMAX(0, atoi(value), 1);
+		else if (!stricmp(command, "GFX_HEIGHTFOG"))
+			m_Config.bGfxHeightFog = (atoi(value) == 1);
+		else if (!stricmp(command, "GFX_FXAA"))
+			m_Config.bGfxFXAA = (atoi(value) == 1);
+		else if (!stricmp(command, "GFX_SSAO"))
+			m_Config.bGfxSSAO = (atoi(value) == 1);
+		else if (!stricmp(command, "GFX_POINTLIGHTS"))
+			m_Config.bGfxPointLights = (atoi(value) == 1);
+#endif
 #if defined(__BL_HIDE_EFFECT__)
 		else if (!stricmp(command, "BUFF_EFFECT"))
 			SetBLEffectOption(0, (atoi(value) == 1));
@@ -692,6 +827,28 @@ bool CPythonSystem::SaveConfig()
 #endif
 #ifdef ENABLE_FOV_OPTION
 	fprintf(fp, "FOV_LEVEL		%.2f\n", m_Config.fFOV);
+#endif
+#ifdef ENABLE_NEXTGEN_GRAPHICS
+	fprintf(fp, "GFX_PROFILE			%d\n", m_Config.iGfxProfile);
+	fprintf(fp, "GFX_SKY				%d\n", m_Config.iGfxSky);
+	fprintf(fp, "GFX_SKYFOG			%d\n", m_Config.bGfxSkyFog ? 1 : 0);
+	fprintf(fp, "GFX_VIEWDIST		%d\n", m_Config.iGfxViewDistance);
+	fprintf(fp, "GFX_GODRAYS			%d\n", m_Config.iGfxGodrays);
+	fprintf(fp, "GFX_BLOOM			%d\n", m_Config.iGfxBloom);
+	fprintf(fp, "GFX_COLORGRADING	%d\n", m_Config.iGfxColorGrading);
+	fprintf(fp, "GFX_SHADOW			%d\n", m_Config.iGfxShadowQuality);
+	fprintf(fp, "GFX_RIMLIGHT		%d\n", m_Config.bGfxRimLight ? 1 : 0);
+	fprintf(fp, "GFX_DOF				%d\n", m_Config.iGfxDoF);
+	fprintf(fp, "GFX_ANISO			%d\n", m_Config.iGfxAniso);
+	fprintf(fp, "GFX_SHARPEN			%d\n", m_Config.iGfxSharpen);
+	fprintf(fp, "GFX_WATER			%d\n", m_Config.iGfxWater);
+	fprintf(fp, "GFX_WIND			%d\n", m_Config.bGfxWind ? 1 : 0);
+	fprintf(fp, "GFX_MSAA			%d\n", m_Config.iGfxMSAA);
+	fprintf(fp, "GFX_WEATHER			%d\n", m_Config.iGfxWeather);
+	fprintf(fp, "GFX_HEIGHTFOG		%d\n", m_Config.bGfxHeightFog ? 1 : 0);
+	fprintf(fp, "GFX_FXAA			%d\n", m_Config.bGfxFXAA ? 1 : 0);
+	fprintf(fp, "GFX_SSAO			%d\n", m_Config.bGfxSSAO ? 1 : 0);
+	fprintf(fp, "GFX_POINTLIGHTS		%d\n", m_Config.bGfxPointLights ? 1 : 0);
 #endif
 
 	fprintf(fp, "USE_DEFAULT_IME		%d\n", m_Config.bUseDefaultIME);

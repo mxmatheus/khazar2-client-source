@@ -1601,6 +1601,11 @@ void initapp()
 #else
 	PyModule_AddIntConstant(poModule, "SILAH_EVRIM_SISTEMI", 0);
 #endif
+#ifdef ENABLE_NEXTGEN_GRAPHICS
+	PyModule_AddIntConstant(poModule, "ENABLE_NEXTGEN_GRAPHICS", 1);
+#else
+	PyModule_AddIntConstant(poModule, "ENABLE_NEXTGEN_GRAPHICS", 0);
+#endif
 #ifdef ENABLE_WEAPON_COSTUME_SYSTEM
 	PyModule_AddIntConstant(poModule, "ENABLE_WEAPON_COSTUME_SYSTEM",	1);
 #else

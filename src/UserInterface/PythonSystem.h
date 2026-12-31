@@ -96,6 +96,28 @@ class CPythonSystem : public CSingleton<CPythonSystem>
 #ifdef ENABLE_FOV_OPTION
 			float			fFOV;
 #endif
+#ifdef ENABLE_NEXTGEN_GRAPHICS
+			int				iGfxProfile;        // 0: Klasik, 1: Yeni Nesil, 2: Ozel
+			int				iGfxSky;            // 0: Klasik, 1: Gercekci Gunduz, 2: Gun Batimi, 3: Gece
+			bool			bGfxSkyFog;         // 0/1
+			int				iGfxViewDistance;   // 0: Yakin, 1: Orta, 2: Uzak
+			int				iGfxGodrays;        // 0: Kapali, 1: Dusuk, 2: Yuksek
+			int				iGfxBloom;          // 0: Kapali, 1: Yumusak, 2: Guclu
+			int				iGfxColorGrading;   // 0: Kapali, 1: Canli, 2: Sinematik
+			int				iGfxShadowQuality;  // 0: Kapali, 1: Dusuk, 2: Orta, 3: Yuksek
+			bool			bGfxRimLight;       // 0/1
+			int				iGfxDoF;            // 0: Kapali, 1: Hafif
+			int				iGfxAniso;          // 0: Kapali, 1: 4x, 2: 8x, 3: 16x
+			int				iGfxSharpen;        // 0: Kapali, 1: Dusuk, 2: Orta
+			int				iGfxWater;          // 0: Klasik, 1: Yeni Nesil
+			bool			bGfxWind;           // 0/1
+			int				iGfxMSAA;           // 0: Kapali, 1: 2x, 2: 4x
+			int				iGfxWeather;        // 0: Acik, 1: Yagmur
+			bool			bGfxHeightFog;      // 0/1 (Yukseklik Sisi)
+			bool			bGfxFXAA;           // 0/1 (Anlik FXAA)
+			bool			bGfxSSAO;           // 0/1 (Faz 4B)
+			bool			bGfxPointLights;    // 0/1 (Faz 4B)
+#endif
 		} TConfig;
 
 	public:
@@ -163,6 +185,57 @@ class CPythonSystem : public CSingleton<CPythonSystem>
 		void							SetFOV(float fFOV);
 		bool							IsExtendedFOV();
 		void							SetExtendedFOV(int iFlag);
+#endif
+#ifdef ENABLE_NEXTGEN_GRAPHICS
+		enum EGfxProfile
+		{
+			GFX_PROFILE_CLASSIC = 0,
+			GFX_PROFILE_NEXTGEN = 1,
+			GFX_PROFILE_CUSTOM  = 2,
+		};
+
+		void							ApplyGraphicsProfile(int iProfile);
+		int								GetGfxProfile() const { return m_Config.iGfxProfile; }
+		void							SetGfxProfile(int v) { ApplyGraphicsProfile(v); }
+
+		int								GetGfxSky() const { return m_Config.iGfxSky; }
+		void							SetGfxSky(int v);
+		bool							IsGfxSkyFog() const { return m_Config.bGfxSkyFog; }
+		void							SetGfxSkyFog(int v);
+		int								GetGfxViewDistance() const { return m_Config.iGfxViewDistance; }
+		void							SetGfxViewDistance(int v);
+		int								GetGfxGodrays() const { return m_Config.iGfxGodrays; }
+		void							SetGfxGodrays(int v);
+		int								GetGfxBloom() const { return m_Config.iGfxBloom; }
+		void							SetGfxBloom(int v);
+		int								GetGfxColorGrading() const { return m_Config.iGfxColorGrading; }
+		void							SetGfxColorGrading(int v);
+		int								GetGfxShadowQuality() const { return m_Config.iGfxShadowQuality; }
+		void							SetGfxShadowQuality(int v);
+		bool							IsGfxRimLight() const { return m_Config.bGfxRimLight; }
+		void							SetGfxRimLight(int v);
+		int								GetGfxDoF() const { return m_Config.iGfxDoF; }
+		void							SetGfxDoF(int v);
+		int								GetGfxAniso() const { return m_Config.iGfxAniso; }
+		void							SetGfxAniso(int v);
+		int								GetGfxSharpen() const { return m_Config.iGfxSharpen; }
+		void							SetGfxSharpen(int v);
+		int								GetGfxWater() const { return m_Config.iGfxWater; }
+		void							SetGfxWater(int v);
+		bool							IsGfxWind() const { return m_Config.bGfxWind; }
+		void							SetGfxWind(int v);
+		int								GetGfxMSAA() const { return m_Config.iGfxMSAA; }
+		void							SetGfxMSAA(int v);
+		int								GetGfxWeather() const { return m_Config.iGfxWeather; }
+		void							SetGfxWeather(int v);
+		bool							IsGfxHeightFog() const { return m_Config.bGfxHeightFog; }
+		void							SetGfxHeightFog(int v);
+		bool							IsGfxFXAA() const { return m_Config.bGfxFXAA; }
+		void							SetGfxFXAA(int v);
+		bool							IsGfxSSAO() const { return m_Config.bGfxSSAO; }
+		void							SetGfxSSAO(int v);
+		bool							IsGfxPointLights() const { return m_Config.bGfxPointLights; }
+		void							SetGfxPointLights(int v);
 #endif
 
 		// Window
