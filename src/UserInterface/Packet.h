@@ -146,6 +146,13 @@ namespace CG
 #ifdef ENABLE_NEW_BATTLE_PASS
     constexpr uint16_t BATTLE_PASS        = 0x0A06;
 #endif
+#if defined(__BL_67_ATTR__)
+    constexpr uint16_t ATTR67_ADD         = 0x0A07;
+    constexpr uint16_t ATTR67_CLOSE       = 0x0A08;
+#endif
+#if defined(ENABLE_TREASURE_HUNT)
+    constexpr uint16_t TREASURE_HUNT      = 0x0A09;
+#endif
     constexpr uint16_t CHARACTER_POSITION = 0x0A60;
 
     // World
@@ -296,6 +303,15 @@ namespace GC
 #ifdef ENABLE_NEW_BATTLE_PASS
     constexpr uint16_t BATTLE_PASS        = 0x0A17;
 #endif
+#if defined(__BL_67_ATTR__)
+    constexpr uint16_t ATTR67_OPEN        = 0x0A18;
+#endif
+#if defined(ENABLE_TREASURE_HUNT)
+    constexpr uint16_t TREASURE_HUNT      = 0x0A19;
+#endif
+#ifdef ENABLE_12ZI
+    constexpr uint16_t SEPCIAL_ZODIAC_EFFECT = 0x0A1A;
+#endif
     constexpr uint16_t AFFECT_ADD         = 0x0A20;
     constexpr uint16_t AFFECT_REMOVE      = 0x0A21;
     constexpr uint16_t SEPCIAL_EFFECT     = 0x0A30;
@@ -406,6 +422,9 @@ namespace ShopSub {
         SOLD_OUT,
         START_EX,
         NOT_ENOUGH_MONEY_EX,
+#ifdef ENABLE_12ZI
+        LIMITED_PURCHASE_OVER,
+#endif
     }; }
 }
 
@@ -1469,6 +1488,11 @@ enum EChatType
 	CHAT_TYPE_SHOUT,	/* 외치기 */
 	CHAT_TYPE_WHISPER,	// 서버와는 연동되지 않는 Only Client Enum
 	CHAT_TYPE_BIG_NOTICE,
+#ifdef ENABLE_12ZI
+	CHAT_TYPE_MISSION,
+	CHAT_TYPE_SUB_MISSION,
+	CHAT_TYPE_CLEAR_MISSION,
+#endif
 	CHAT_TYPE_MAX_NUM,
 };
 
@@ -1878,6 +1902,9 @@ typedef struct packet_quickslot_swap
 typedef struct packet_shop_start
 {
 	struct packet_shop_item		items[SHOP_HOST_ITEM_MAX_NUM];
+#ifdef ENABLE_12ZI
+	bool						islimiteditemshop;
+#endif
 } TPacketGCShopStart;
 
 typedef struct packet_shop_start_ex // 다음에 TSubPacketShopTab* shop_tabs 이 따라옴.
@@ -2069,6 +2096,155 @@ static_assert(sizeof(TBattlePassGCLoadMissionInfos) == 36);
 static_assert(sizeof(TBattlePassGCLoadRewardItemInfos) == 9);
 static_assert(sizeof(TBattlePassGCLoadRewardInfos) == 6);
 static_assert(sizeof(TBattlePassGCPlayerValueUpdate) == 9);
+#endif
+
+#if defined(__BL_67_ATTR__)
+struct TPacketCG67Attr
+{
+	uint16_t header;
+	uint16_t length;
+	uint8_t  bMaterialCount;
+	uint8_t  bSupportCount;
+	int16_t  sSupportPos;
+	int16_t  sItemPos;
+};
+
+struct TPacket67AttrOpenClose
+{
+	uint16_t header;
+	uint16_t length;
+};
+
+static_assert(sizeof(TPacketCG67Attr) == 10);
+static_assert(sizeof(TPacket67AttrOpenClose) == 4);
+#endif
+
+#if defined(ENABLE_TREASURE_HUNT)
+enum
+{
+	TREASURE_HUNT_REWARD_LIST_COUNT = 25,
+	TREASURE_HUNT_MAX_ROUND = 10,
+	TREASURE_HUNT_ROUND_REWARD_MAX = 15,
+	TREASURE_HUNT_CG_REQUEST_INFO = 0,
+	TREASURE_HUNT_CG_LEAVE_DUNGEON = 1,
+	TREASURE_HUNT_CG_GOBLIN_ARRIVED = 2,
+	TREASURE_HUNT_CG_REQUEST_REWARD_SETTING = 3,
+	TREASURE_HUNT_CG_REQUEST_REWARD_RESET = 4,
+	TREASURE_HUNT_CG_REQUEST_TREASURE_HUNT = 5,
+	TREASURE_HUNT_CG_REQUEST_ACCUMULATED_REWARD_INFO = 6,
+	TREASURE_HUNT_CG_REQUEST_GET_ACCUMULATED_REWARD = 7,
+	TREASURE_HUNT_CG_REQUEST_RANKING = 8,
+};
+
+enum
+{
+	TREASURE_HUNT_GC_MESSAGE = 0,
+	TREASURE_HUNT_GC_UI_INFO = 1,
+	TREASURE_HUNT_GC_DUNGEON_STATE = 2,
+	TREASURE_HUNT_GC_OPEN_ACCUMULATED_REWARD_LIST = 3,
+	TREASURE_HUNT_GC_REWARD_SETTING_SUCCESS = 4,
+	TREASURE_HUNT_GC_GET_REWARD_SUCCESS = 5,
+	TREASURE_HUNT_GC_RESET_REWARD_LIST_SUCCESS = 6,
+	TREASURE_HUNT_GC_GET_ACCUMULATED_REWARD_SUCCESS = 7,
+};
+
+typedef struct SPacketCGTreasureHunt
+{
+	uint16_t bHeader;
+	uint16_t wSize;
+	uint8_t bSubHeader;
+} TPacketCGTreasureHunt;
+
+typedef struct SPacketGCTreasureHuntMessage
+{
+	uint16_t bHeader;
+	uint16_t wSize;
+	uint8_t bSubHeader;
+	uint8_t bChatType;
+	uint8_t bMessageType;
+	uint32_t dwData;
+} TPacketGCTreasureHuntMessage;
+
+typedef struct STreasureHuntUISlotEntry
+{
+	uint32_t dwVnum;
+	uint16_t wCount;
+	uint8_t bClaimed;
+	uint8_t bEnabled;
+} TTreasureHuntUISlotEntry;
+
+typedef struct SPacketGCTreasureHuntUIInfo
+{
+	uint16_t bHeader;
+	uint16_t wSize;
+	uint8_t bSubHeader;
+	uint8_t bIsEnable;
+	uint32_t dwGold;
+	uint32_t dwRound;
+	uint8_t bVirtualKeyCount;
+	uint8_t bClaimCount;
+	uint8_t bRewardListType;
+	uint8_t bIsRewardRevealed;
+	uint8_t bCanGetReward;
+	uint8_t bCanGetAccumulatedReward;
+	uint32_t dwClaimedMask;
+	TTreasureHuntUISlotEntry slots[TREASURE_HUNT_REWARD_LIST_COUNT];
+} TPacketGCTreasureHuntUIInfo;
+
+typedef struct SPacketGCTreasureHuntDungeonState
+{
+	uint16_t bHeader;
+	uint16_t wSize;
+	uint8_t bSubHeader;
+	uint8_t bIsEnable;
+	uint8_t bInDungeon;
+	uint8_t bDungeonPhase;
+	uint8_t bCurrentPath;
+	uint8_t bCorrectChestPath;
+	uint8_t bGoblinBuffMask;
+	uint32_t dwGold;
+	uint32_t dwRound;
+	int32_t iCheckpointCleared;
+	uint32_t dwGoblinHP;
+	uint32_t dwGoblinMaxHP;
+} TPacketGCTreasureHuntDungeonState;
+
+typedef struct SPacketGCTreasureHuntGetRewardSuccess
+{
+	uint16_t bHeader;
+	uint16_t wSize;
+	uint8_t bSubHeader;
+	uint8_t bSlotIndex;
+	uint32_t dwVnum;
+	uint16_t wCount;
+	uint8_t bVirtualKeyCount;
+} TPacketGCTreasureHuntGetRewardSuccess;
+
+typedef struct STreasureHuntRoundRewardEntry
+{
+	uint32_t dwVnum;
+	uint16_t wCount;
+	uint8_t bGuaranteed;
+	uint8_t bGlobalLimited;
+	int32_t iRemaining;
+} TTreasureHuntRoundRewardEntry;
+
+typedef struct STreasureHuntRoundInfo
+{
+	uint8_t bRewardCount;
+	uint8_t bRandomPick;
+	TTreasureHuntRoundRewardEntry rewards[TREASURE_HUNT_ROUND_REWARD_MAX];
+} TTreasureHuntRoundInfo;
+
+typedef struct SPacketGCTreasureHuntAccumulatedList
+{
+	uint16_t bHeader;
+	uint16_t wSize;
+	uint8_t bSubHeader;
+	uint8_t bCurrentRound;
+	uint8_t bCanClaim;
+	TTreasureHuntRoundInfo rounds[TREASURE_HUNT_MAX_ROUND];
+} TPacketGCTreasureHuntAccumulatedList;
 #endif
 
 #ifdef ENABLE_SHOW_CHEST_DROP
@@ -2579,6 +2755,23 @@ enum SPECIAL_EFFECT
 	SE_EQUIP_HALLOWEEN_CANDY,		// 할로윈 사탕을 착용(-_-;)한 순간에 발동하는 이펙트
 	SE_EQUIP_HAPPINESS_RING,		// 크리스마스 행복의 반지를 착용하는 순간에 발동하는 이펙트
 	SE_EQUIP_LOVE_PENDANT,		// 발렌타인 사랑의 팬던트(71145) 착용할 때 이펙트 (발동이펙트임, 지속이펙트 아님),
+#ifdef ENABLE_12ZI
+	SE_SKILL_DAMAGE_ZONE,
+	SE_SKILL_SAFE_ZONE,
+	SE_METEOR,
+	SE_BEAD_RAIN,
+	SE_FALL_ROCK,
+	SE_ARROW_RAIN,
+	SE_HORSE_DROP,
+	SE_EGG_DROP,
+	SE_DEAPO_BOOM,
+	SE_SKILL_DAMAGE_ZONE_BIG,
+	SE_SKILL_DAMAGE_ZONE_MIDDLE,
+	SE_SKILL_DAMAGE_ZONE_SMALL,
+	SE_SKILL_SAFE_ZONE_BIG,
+	SE_SKILL_SAFE_ZONE_MIDDLE,
+	SE_SKILL_SAFE_ZONE_SMALL,
+#endif
 #ifdef ENABLE_NEW_EFFECT_AMULET
 	SE_EQUIP_HALLOWEEN_CANDY2,
 	SE_EQUIP_CHOCOLATE_AMULET,
@@ -2598,6 +2791,19 @@ typedef struct SPacketGCSpecialEffect
     uint8_t type;
     uint32_t vid;
 } TPacketGCSpecialEffect;
+
+#ifdef ENABLE_12ZI
+typedef struct SPacketGCSpecialZodiacEffect
+{
+	uint16_t header;
+	uint16_t length;
+	uint8_t type;
+	uint8_t type2;
+	uint32_t vid;
+	int32_t x;
+	int32_t y;
+} TPacketGCSpecialZodiacEffect;
+#endif
 
 typedef struct SPacketGCNPCPosition
 {

@@ -1469,6 +1469,9 @@ void initchr()
 	PyModule_AddIntConstant(poModule, "AFFECT_PABEOP",						CInstanceBase::AFFECT_PABEOP);
 	PyModule_AddIntConstant(poModule, "AFFECT_FALLEN_CHEONGEUN",			CInstanceBase::AFFECT_FALLEN_CHEONGEUN);
 	PyModule_AddIntConstant(poModule, "AFFECT_CHINA_FIREWORK",				CInstanceBase::AFFECT_CHINA_FIREWORK);
+#ifdef ENABLE_12ZI
+	PyModule_AddIntConstant(poModule, "AFFECT_CZ_UNLIMIT_ENTER",			CInstanceBase::AFFECT_CZ_UNLIMIT_ENTER);
+#endif
 	PyModule_AddIntConstant(poModule, "NEW_AFFECT_MALL",					CInstanceBase::NEW_AFFECT_MALL);
 	PyModule_AddIntConstant(poModule, "NEW_AFFECT_NO_DEATH_PENALTY",		CInstanceBase::NEW_AFFECT_NO_DEATH_PENALTY);
 	PyModule_AddIntConstant(poModule, "NEW_AFFECT_SKILL_BOOK_BONUS",		CInstanceBase::NEW_AFFECT_SKILL_BOOK_BONUS);
@@ -1490,5 +1493,8 @@ void initchr()
 
 	PyModule_AddIntConstant(poModule, "NEW_AFFECT_DRAGON_SOUL_DECK1",		CInstanceBase::NEW_AFFECT_DRAGON_SOUL_DECK1);
 	PyModule_AddIntConstant(poModule, "NEW_AFFECT_DRAGON_SOUL_DECK2",		CInstanceBase::NEW_AFFECT_DRAGON_SOUL_DECK2);
+#ifdef ENABLE_12ZI
+	PyModule_AddIntConstant(poModule, "NEW_AFFECT_CZ_UNLIMIT_ENTER",		CInstanceBase::NEW_AFFECT_CZ_UNLIMIT_ENTER);
+#endif
 
 }

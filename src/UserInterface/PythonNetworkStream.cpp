@@ -900,6 +900,15 @@ void CPythonNetworkStream::RegisterGameHandlers()
 #ifdef ENABLE_NEW_BATTLE_PASS
 	h[GC::BATTLE_PASS]  = { &CPythonNetworkStream::RecvBattlePassPacket, sizeof(TPacketGCBattlePass), true };
 #endif
+#if defined(__BL_67_ATTR__)
+	h[GC::ATTR67_OPEN]  = { &CPythonNetworkStream::Recv67AttrOpenPacket, sizeof(TPacket67AttrOpenClose), false };
+#endif
+#if defined(ENABLE_TREASURE_HUNT)
+	h[GC::TREASURE_HUNT] = { &CPythonNetworkStream::RecvTreasureHuntPacket, sizeof(TPacketGCTreasureHuntUIInfo), true };
+#endif
+#ifdef ENABLE_12ZI
+	h[GC::SEPCIAL_ZODIAC_EFFECT] = { &CPythonNetworkStream::RecvSpecialZodiacEffect, sizeof(TPacketGCSpecialZodiacEffect), false };
+#endif
 #ifdef ENABLE_SHOW_CHEST_DROP
 	h[GC::CHEST_DROP_INFO]        = { &CPythonNetworkStream::RecvChestDropInfo,            sizeof(TPacketGCChestDropInfo),              true  };
 #endif

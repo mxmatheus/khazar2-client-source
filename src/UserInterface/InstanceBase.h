@@ -117,6 +117,9 @@ class CInstanceBase
 			AFFECT_PREMIUM_SILVER,
 			AFFECT_PREMIUM_GOLD,
 			AFFECT_RAMADAN_RING,			// 41 초승달 반지 착용 Affect
+#ifdef ENABLE_12ZI
+			AFFECT_CZ_UNLIMIT_ENTER,
+#endif
 
 			AFFECT_NUM = 64,
 
@@ -185,6 +188,9 @@ class CInstanceBase
 			NEW_AFFECT_RAMADAN_RING    = 301,			// 라마단 이벤트용 특수아이템 초승달의 반지 착용 유무
 
 			NEW_AFFECT_NOG_POCKET_ABILITY = 302,
+#ifdef ENABLE_12ZI
+			NEW_AFFECT_CZ_UNLIMIT_ENTER = 600,
+#endif
 
 			NEW_AFFECT_QUEST_START_IDX   = 1000,
 		};
@@ -397,6 +403,23 @@ class CInstanceBase
 #endif
 			EFFECT_TEMP,
 			EFFECT_AGGREGATE_MONSTER,
+#ifdef ENABLE_12ZI
+			EFFECT_SKILL_DAMAGE_ZONE,
+			EFFECT_SKILL_SAFE_ZONE,
+			EFFECT_METEOR,
+			EFFECT_BEAD_RAIN,
+			EFFECT_FALL_ROCK,
+			EFFECT_ARROW_RAIN,
+			EFFECT_HORSE_DROP,
+			EFFECT_EGG_DROP,
+			EFFECT_DEAPO_BOOM,
+			EFFECT_SKILL_DAMAGE_ZONE_BIG,
+			EFFECT_SKILL_DAMAGE_ZONE_MIDDLE,
+			EFFECT_SKILL_DAMAGE_ZONE_SMALL,
+			EFFECT_SKILL_SAFE_ZONE_BIG,
+			EFFECT_SKILL_SAFE_ZONE_MIDDLE,
+			EFFECT_SKILL_SAFE_ZONE_SMALL,
+#endif
 			EFFECT_NUM,
 		};
 
@@ -444,6 +467,9 @@ class CInstanceBase
 	public:		
 		void CreateSpecialEffect(DWORD iEffectIndex);
 		void AttachSpecialEffect(DWORD effect);
+#ifdef ENABLE_12ZI
+		void AttachSpecialZodiacEffect(uint32_t eEftType, long GetX, long GetY);
+#endif
 
 	protected:
 		static std::string ms_astAffectEffectAttachBone[EFFECT_NUM];

@@ -359,6 +359,23 @@ void CInstanceBase::AttachSpecialEffect(DWORD effect)
 	__AttachEffect(effect);
 }
 
+#ifdef ENABLE_12ZI
+void CInstanceBase::AttachSpecialZodiacEffect(uint32_t eEftType, long GetX, long GetY)
+{
+	const D3DXMATRIX & c_rmatGlobal = m_GraphicThingInstance.GetTransform();
+	D3DXMATRIX matrix;
+	D3DXMatrixIdentity(&matrix);
+	matrix._41 = float(GetX);
+	matrix._42 = -float(GetY);
+	matrix._43 = c_rmatGlobal._43;
+	uint32_t dwEffectCRC = ms_adwCRCAffectEffect[eEftType];
+	uint32_t dwEffectIndex = CEffectManager::Instance().GetEmptyIndex();
+	CEffectManager::Instance().CreateEffectInstance(dwEffectIndex, dwEffectCRC);
+	CEffectManager::Instance().SelectEffectInstance(dwEffectIndex);
+	CEffectManager::Instance().SetEffectInstanceGlobalMatrix(matrix);
+}
+#endif
+
 void CInstanceBase::LevelUp()
 {
 	__AttachEffect(EFFECT_LEVELUP);

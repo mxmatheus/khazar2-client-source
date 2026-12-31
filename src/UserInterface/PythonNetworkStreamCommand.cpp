@@ -326,6 +326,37 @@ void CPythonNetworkStream::ServerCommand(char * c_szCommand)
 	else if (!strcmpi(szCmd, "ObserverTeamInfo"))
 	{		
 	}
+#ifdef ENABLE_12ZI
+	else if (!strcmpi(szCmd, "ZodiacTime"))
+	{
+		if (5 == TokenVector.size())
+			PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "Refresh12ziTimer",
+				Py_BuildValue("(bbii)", (uint8_t)atoi(TokenVector[1].c_str()), (uint8_t)atoi(TokenVector[2].c_str()), atoi(TokenVector[3].c_str()), atoi(TokenVector[4].c_str())));
+	}
+	else if (!strcmpi(szCmd, "ZodiacTimeClear"))
+		PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "Hide12ziTimer", Py_BuildValue("()"));
+	else if (!strcmpi(szCmd, "Bead_count"))
+	{
+		if (2 == TokenVector.size())
+			PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "SetBeadCount", Py_BuildValue("(i)", atoi(TokenVector[1].c_str())));
+	}
+	else if (!strcmpi(szCmd, "Bead_time"))
+	{
+		if (2 == TokenVector.size())
+			PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "NextBeadUpdateTime", Py_BuildValue("(i)", atoi(TokenVector[1].c_str())));
+	}
+	else if (!strcmpi(szCmd, "OpenReviveDialog"))
+	{
+		if (3 == TokenVector.size())
+			PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "OpenReviveDialog",
+				Py_BuildValue("(ib)", (uint32_t)atoi(TokenVector[1].c_str()), (uint8_t)atoi(TokenVector[2].c_str())));
+	}
+	else if (!strcmpi(szCmd, "NotEnoughPrism"))
+	{
+		if (2 == TokenVector.size())
+			PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "NotEnoughPrism", Py_BuildValue("(b)", (uint8_t)atoi(TokenVector[1].c_str())));
+	}
+#endif
 	else if (!strcmpi(szCmd, "StoneDetect"))
 	{
 		if (4 != TokenVector.size())

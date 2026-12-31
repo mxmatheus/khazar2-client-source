@@ -1084,6 +1084,23 @@ bool CPythonNetworkStream::RecvChatPacket()
 					__FilterInsult(p, strlen(p));
 			}
 		}
+#ifdef ENABLE_12ZI
+		else if (CHAT_TYPE_MISSION == kChat.type)
+		{
+			PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "BINARY_SetMissionMessage", Py_BuildValue("(s)", buf));
+			return true;
+		}
+		else if (CHAT_TYPE_SUB_MISSION == kChat.type)
+		{
+			PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "BINARY_SetSubMissionMessage", Py_BuildValue("(s)", buf));
+			return true;
+		}
+		else if (CHAT_TYPE_CLEAR_MISSION == kChat.type)
+		{
+			PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "BINARY_CleanMissionMessage", Py_BuildValue("()"));
+			return true;
+		}
+#endif
 
 		CPythonChat::Instance().AppendChat(kChat.type, buf);
 		
@@ -1402,6 +1419,9 @@ bool CPythonNetworkStream::RecvShopSub_Start(const std::vector<char>& buf)
 	{
 		CPythonShop::Instance().SetItemData(iItemIndex, pShopStartPacket->items[iItemIndex]);
 	}
+#ifdef ENABLE_12ZI
+	CPythonShop::Instance().SetLimitedItemShop(pShopStartPacket->islimiteditemshop);
+#endif
 
 	PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "StartShop", Py_BuildValue("(i)", dwVID));
 	return true;
@@ -2706,6 +2726,145 @@ bool CPythonNetworkStream::SendBattlePassEndPacket(uint8_t missionID)
 	p.uiMissionID = missionID;
 
 	return Send(sizeof(p), &p);
+}
+#endif
+
+#if defined(__BL_67_ATTR__)
+bool CPythonNetworkStream::Recv67AttrOpenPacket()
+{
+	TPacket67AttrOpenClose p{};
+	if (!Recv(sizeof(p), &p))
+		return false;
+
+	PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "OpenAttr67AddDlg", Py_BuildValue("()"));
+	return true;
+}
+
+bool CPythonNetworkStream::Send67AttrPacket(int iMaterialCount, int iSupportCount, int iSupportPos, int iItemPos)
+{
+	TPacketCG67Attr p{};
+	p.header = CG::ATTR67_ADD;
+	p.length = sizeof(p);
+	p.bMaterialCount = static_cast<uint8_t>(iMaterialCount);
+	p.bSupportCount = static_cast<uint8_t>(iSupportCount);
+	p.sSupportPos = static_cast<int16_t>(iSupportPos);
+	p.sItemPos = static_cast<int16_t>(iItemPos);
+	return Send(sizeof(p), &p);
+}
+
+bool CPythonNetworkStream::Send67AttrClosePacket()
+{
+	TPacket67AttrOpenClose p{};
+	p.header = CG::ATTR67_CLOSE;
+	p.length = sizeof(p);
+	return Send(sizeof(p), &p);
+}
+#endif
+
+#if defined(ENABLE_TREASURE_HUNT)
+static bool SendTreasureHuntSub(CPythonNetworkStream* stream, uint8_t bSub)
+{
+	TPacketCGTreasureHunt p{};
+	p.bHeader = CG::TREASURE_HUNT;
+	p.wSize = sizeof(p);
+	p.bSubHeader = bSub;
+	return stream->Send(sizeof(p), &p);
+}
+bool CPythonNetworkStream::SendTreasureHuntRequestInfo() { return SendTreasureHuntSub(this, TREASURE_HUNT_CG_REQUEST_INFO); }
+bool CPythonNetworkStream::SendTreasureHuntLeaveDungeon() { return SendTreasureHuntSub(this, TREASURE_HUNT_CG_LEAVE_DUNGEON); }
+bool CPythonNetworkStream::SendTreasureHuntGoblinArrived()
+{
+	static DWORD s_dwLastSendMs = 0;
+	const DWORD dwNow = ELTimer_GetMSec();
+	if (dwNow - s_dwLastSendMs < 800) return true;
+	s_dwLastSendMs = dwNow;
+	return SendTreasureHuntSub(this, TREASURE_HUNT_CG_GOBLIN_ARRIVED);
+}
+bool CPythonNetworkStream::SendTreasureHuntRewardSetting() { return SendTreasureHuntSub(this, TREASURE_HUNT_CG_REQUEST_REWARD_SETTING); }
+bool CPythonNetworkStream::SendTreasureHuntRewardReset() { return SendTreasureHuntSub(this, TREASURE_HUNT_CG_REQUEST_REWARD_RESET); }
+bool CPythonNetworkStream::SendTreasureHuntClaim() { return SendTreasureHuntSub(this, TREASURE_HUNT_CG_REQUEST_TREASURE_HUNT); }
+bool CPythonNetworkStream::SendTreasureHuntRequestAccumulatedInfo() { return SendTreasureHuntSub(this, TREASURE_HUNT_CG_REQUEST_ACCUMULATED_REWARD_INFO); }
+bool CPythonNetworkStream::SendTreasureHuntGetAccumulatedReward() { return SendTreasureHuntSub(this, TREASURE_HUNT_CG_REQUEST_GET_ACCUMULATED_REWARD); }
+bool CPythonNetworkStream::SendTreasureHuntRequestRanking() { return SendTreasureHuntSub(this, TREASURE_HUNT_CG_REQUEST_RANKING); }
+
+bool CPythonNetworkStream::RecvTreasureHuntPacket()
+{
+	uint16_t hdr[2]{};
+	if (!Peek(sizeof(hdr), hdr))
+		return false;
+
+	const uint16_t wSize = hdr[1];
+	char buffer[sizeof(TPacketGCTreasureHuntAccumulatedList)];
+	if (wSize < 5 || wSize > sizeof(buffer))
+	{
+		TraceError("RecvTreasureHuntPacket invalid size %u", wSize);
+		const int iDrain = (wSize > 0 && wSize <= sizeof(buffer)) ? wSize : (int)sizeof(buffer);
+		Recv(iDrain, buffer);
+		return true;
+	}
+	if (!Recv(wSize, buffer))
+		return false;
+
+	const uint8_t bSubHeader = reinterpret_cast<const TPacketGCTreasureHuntUIInfo*>(buffer)->bSubHeader;
+	if (bSubHeader == TREASURE_HUNT_GC_MESSAGE)
+	{
+		const auto* packet = reinterpret_cast<const TPacketGCTreasureHuntMessage*>(buffer);
+		PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "TreasureHuntProcess",
+			Py_BuildValue("(i(iii))", packet->bSubHeader, packet->bChatType, packet->bMessageType, packet->dwData));
+	}
+	else if (bSubHeader == TREASURE_HUNT_GC_UI_INFO)
+	{
+		const auto* packet = reinterpret_cast<const TPacketGCTreasureHuntUIInfo*>(buffer);
+		PyObject* poSlotList = PyList_New(TREASURE_HUNT_REWARD_LIST_COUNT);
+		for (int i = 0; i < TREASURE_HUNT_REWARD_LIST_COUNT; ++i)
+		{
+			const auto& slot = packet->slots[i];
+			PyList_SetItem(poSlotList, i, Py_BuildValue("(iiii)", slot.dwVnum, slot.wCount, slot.bClaimed, slot.bEnabled));
+		}
+		PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "TreasureHuntProcess",
+			Py_BuildValue("(i(iiiiiiiiiiO))", packet->bSubHeader, packet->bIsEnable, packet->dwGold, packet->dwRound,
+				packet->bVirtualKeyCount, packet->bClaimCount, packet->bRewardListType, packet->bIsRewardRevealed,
+				packet->bCanGetReward, packet->bCanGetAccumulatedReward, packet->dwClaimedMask, poSlotList));
+		Py_DECREF(poSlotList);
+	}
+	else if (bSubHeader == TREASURE_HUNT_GC_DUNGEON_STATE)
+	{
+		const auto* packet = reinterpret_cast<const TPacketGCTreasureHuntDungeonState*>(buffer);
+		PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "TreasureHuntProcess",
+			Py_BuildValue("(i(iiiiiiiiii))", packet->bSubHeader, packet->bIsEnable, packet->bInDungeon, packet->bDungeonPhase,
+				packet->dwGold, packet->dwRound, packet->bCurrentPath, packet->iCheckpointCleared,
+				packet->bGoblinBuffMask, packet->dwGoblinHP, packet->dwGoblinMaxHP));
+	}
+	else if (bSubHeader == TREASURE_HUNT_GC_GET_REWARD_SUCCESS)
+	{
+		const auto* packet = reinterpret_cast<const TPacketGCTreasureHuntGetRewardSuccess*>(buffer);
+		PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "TreasureHuntProcess",
+			Py_BuildValue("(i(iiii))", packet->bSubHeader, packet->bSlotIndex, packet->dwVnum, packet->wCount, packet->bVirtualKeyCount));
+	}
+	else if (bSubHeader == TREASURE_HUNT_GC_OPEN_ACCUMULATED_REWARD_LIST)
+	{
+		const auto* packet = reinterpret_cast<const TPacketGCTreasureHuntAccumulatedList*>(buffer);
+		PyObject* poRoundList = PyList_New(TREASURE_HUNT_MAX_ROUND);
+		for (int r = 0; r < TREASURE_HUNT_MAX_ROUND; ++r)
+		{
+			const auto& round = packet->rounds[r];
+			int iRewardCount = round.bRewardCount;
+			if (iRewardCount < 0) iRewardCount = 0;
+			if (iRewardCount > TREASURE_HUNT_ROUND_REWARD_MAX) iRewardCount = TREASURE_HUNT_ROUND_REWARD_MAX;
+			PyObject* poRewardList = PyList_New(iRewardCount);
+			for (int k = 0; k < iRewardCount; ++k)
+			{
+				const auto& e = round.rewards[k];
+				PyList_SetItem(poRewardList, k, Py_BuildValue("(iiiii)", e.dwVnum, e.wCount, e.bGuaranteed, e.bGlobalLimited, e.iRemaining));
+			}
+			PyList_SetItem(poRoundList, r, Py_BuildValue("(iO)", round.bRandomPick, poRewardList));
+			Py_DECREF(poRewardList);
+		}
+		PyCallClassMemberFunc(m_apoPhaseWnd[PHASE_WINDOW_GAME], "TreasureHuntProcess",
+			Py_BuildValue("(i(iiO))", packet->bSubHeader, packet->bCurrentRound, packet->bCanClaim, poRoundList));
+		Py_DECREF(poRoundList);
+	}
+	return true;
 }
 #endif
 

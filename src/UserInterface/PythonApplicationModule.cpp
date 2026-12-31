@@ -1646,6 +1646,22 @@ void initapp()
 	PyModule_AddIntConstant(poModule, "ENABLE_REWARD_SYSTEM",		0);
 #endif
 
+#if defined(__BL_67_ATTR__)
+	PyModule_AddIntConstant(poModule, "BL_67_ATTR",					1);
+#else
+	PyModule_AddIntConstant(poModule, "BL_67_ATTR",					0);
+#endif
+#if defined(ENABLE_TREASURE_HUNT)
+	PyModule_AddIntConstant(poModule, "ENABLE_TREASURE_HUNT",		1);
+#else
+	PyModule_AddIntConstant(poModule, "ENABLE_TREASURE_HUNT",		0);
+#endif
+#ifdef ENABLE_12ZI
+	PyModule_AddIntConstant(poModule, "ENABLE_12ZI",					1);
+#else
+	PyModule_AddIntConstant(poModule, "ENABLE_12ZI",					0);
+#endif
+
 #ifdef ENABLE_ENERGY_SYSTEM
 	PyModule_AddIntConstant(poModule, "ENABLE_ENERGY_SYSTEM",	1);
 #else

@@ -525,6 +525,27 @@ class CPythonNetworkStream : public CNetworkStream, public CSingleton<CPythonNet
 		bool SendBattlePassEndPacket(uint8_t missionID);
 	protected:
 #endif
+#if defined(__BL_67_ATTR__)
+		bool Recv67AttrOpenPacket();
+	public:
+		bool Send67AttrPacket(int iMaterialCount, int iSupportCount, int iSupportPos, int iItemPos);
+		bool Send67AttrClosePacket();
+	protected:
+#endif
+#if defined(ENABLE_TREASURE_HUNT)
+		bool RecvTreasureHuntPacket();
+	public:
+		bool SendTreasureHuntRequestInfo();
+		bool SendTreasureHuntLeaveDungeon();
+		bool SendTreasureHuntGoblinArrived();
+		bool SendTreasureHuntRewardSetting();
+		bool SendTreasureHuntRewardReset();
+		bool SendTreasureHuntClaim();
+		bool SendTreasureHuntRequestAccumulatedInfo();
+		bool SendTreasureHuntGetAccumulatedReward();
+		bool SendTreasureHuntRequestRanking();
+	protected:
+#endif
 #ifdef ENABLE_SHOW_CHEST_DROP
 		bool RecvChestDropInfo();
 	public:
@@ -608,6 +629,9 @@ class CPythonNetworkStream : public CNetworkStream, public CSingleton<CPythonNet
 
 		// Use Potion
 		bool RecvSpecialEffect();
+#ifdef ENABLE_12ZI
+		bool RecvSpecialZodiacEffect();
+#endif
 
 		// 서버에서 지정한 이팩트 발동 패킷.
 		bool RecvSpecificEffect();

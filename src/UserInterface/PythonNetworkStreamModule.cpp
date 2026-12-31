@@ -1707,6 +1707,45 @@ PyObject* netSendBattlePassEndPacket(PyObject* poSelf, PyObject* poArgs)
 }
 #endif
 
+#if defined(__BL_67_ATTR__)
+PyObject* netSend67AttrPacket(PyObject* poSelf, PyObject* poArgs)
+{
+	int iMaterialCount = 0;
+	if (!PyTuple_GetInteger(poArgs, 0, &iMaterialCount))
+		return Py_BuildException();
+	int iSupportCount = 0;
+	if (!PyTuple_GetInteger(poArgs, 1, &iSupportCount))
+		return Py_BuildException();
+	int iSupportPos = -1;
+	if (!PyTuple_GetInteger(poArgs, 2, &iSupportPos))
+		return Py_BuildException();
+	int iItemPos = -1;
+	if (!PyTuple_GetInteger(poArgs, 3, &iItemPos))
+		return Py_BuildException();
+
+	CPythonNetworkStream::Instance().Send67AttrPacket(iMaterialCount, iSupportCount, iSupportPos, iItemPos);
+	return Py_BuildNone();
+}
+
+PyObject* netSend67AttrClosePacket(PyObject* poSelf, PyObject* poArgs)
+{
+	CPythonNetworkStream::Instance().Send67AttrClosePacket();
+	return Py_BuildNone();
+}
+#endif
+
+#if defined(ENABLE_TREASURE_HUNT)
+PyObject* netSendTreasureHuntRequestInfo(PyObject* poSelf, PyObject* poArgs) { CPythonNetworkStream::Instance().SendTreasureHuntRequestInfo(); return Py_BuildNone(); }
+PyObject* netSendTreasureHuntLeaveDungeon(PyObject* poSelf, PyObject* poArgs) { CPythonNetworkStream::Instance().SendTreasureHuntLeaveDungeon(); return Py_BuildNone(); }
+PyObject* netSendTreasureHuntRewardSetting(PyObject* poSelf, PyObject* poArgs) { CPythonNetworkStream::Instance().SendTreasureHuntRewardSetting(); return Py_BuildNone(); }
+PyObject* netSendTreasureHuntRewardReset(PyObject* poSelf, PyObject* poArgs) { CPythonNetworkStream::Instance().SendTreasureHuntRewardReset(); return Py_BuildNone(); }
+PyObject* netSendTreasureHuntRequestAccumulatedInfo(PyObject* poSelf, PyObject* poArgs) { CPythonNetworkStream::Instance().SendTreasureHuntRequestAccumulatedInfo(); return Py_BuildNone(); }
+PyObject* netSendTreasureHuntGetAccumulatedReward(PyObject* poSelf, PyObject* poArgs) { CPythonNetworkStream::Instance().SendTreasureHuntGetAccumulatedReward(); return Py_BuildNone(); }
+PyObject* netSendTreasureHuntClaim(PyObject* poSelf, PyObject* poArgs) { CPythonNetworkStream::Instance().SendTreasureHuntClaim(); return Py_BuildNone(); }
+PyObject* netSendTreasureHuntGoblinArrived(PyObject* poSelf, PyObject* poArgs) { CPythonNetworkStream::Instance().SendTreasureHuntGoblinArrived(); return Py_BuildNone(); }
+PyObject* netSendTreasureHuntRequestRanking(PyObject* poSelf, PyObject* poArgs) { CPythonNetworkStream::Instance().SendTreasureHuntRequestRanking(); return Py_BuildNone(); }
+#endif
+
 #ifdef ENABLE_SEND_TARGET_INFO
 PyObject* netRequestTargetInfo(PyObject* poSelf, PyObject* poArgs)
 {
@@ -1919,6 +1958,21 @@ void initnet()
 #ifdef ENABLE_NEW_BATTLE_PASS
 		{ "SendBattlePassOpenPacket",				netSendBattlePassOpenPacket,				METH_VARARGS },
 		{ "SendBattlePassEndPacket",				netSendBattlePassEndPacket,					METH_VARARGS },
+#endif
+#if defined(__BL_67_ATTR__)
+		{ "Send67AttrPacket",						netSend67AttrPacket,						METH_VARARGS },
+		{ "Send67AttrClosePacket",					netSend67AttrClosePacket,					METH_VARARGS },
+#endif
+#if defined(ENABLE_TREASURE_HUNT)
+		{ "SendTreasureHuntRequestInfo",			netSendTreasureHuntRequestInfo,				METH_VARARGS },
+		{ "SendTreasureHuntLeaveDungeon",			netSendTreasureHuntLeaveDungeon,			METH_VARARGS },
+		{ "SendTreasureHuntRewardSetting",			netSendTreasureHuntRewardSetting,			METH_VARARGS },
+		{ "SendTreasureHuntRewardReset",			netSendTreasureHuntRewardReset,				METH_VARARGS },
+		{ "SendTreasureHuntClaim",					netSendTreasureHuntClaim,					METH_VARARGS },
+		{ "SendTreasureHuntRequestAccumulatedInfo",	netSendTreasureHuntRequestAccumulatedInfo,	METH_VARARGS },
+		{ "SendTreasureHuntGetAccumulatedReward",	netSendTreasureHuntGetAccumulatedReward,	METH_VARARGS },
+		{ "SendTreasureHuntGoblinArrived",			netSendTreasureHuntGoblinArrived,			METH_VARARGS },
+		{ "SendTreasureHuntRequestRanking",			netSendTreasureHuntRequestRanking,			METH_VARARGS },
 #endif
 #ifdef ENABLE_SHOW_CHEST_DROP
 		{ "SendChestDropInfo",						netSendChestDropInfo,						METH_VARARGS },

@@ -44,6 +44,10 @@ class CPythonShop : public CSingleton<CPythonShop>
 		//BOOL GetSlotItemID(DWORD dwSlotPos, DWORD* pdwItemID);
 
 		void Open(BOOL isPrivateShop, BOOL isMainPrivateShop);
+#ifdef ENABLE_12ZI
+		void SetLimitedItemShop(bool isLimitedItemShop);
+		BOOL IsLimitedItemShop();
+#endif
 		void Close();
 		BOOL IsOpen();
 		BOOL IsPrivateShop();
@@ -62,6 +66,9 @@ class CPythonShop : public CSingleton<CPythonShop>
 		BOOL				m_isShoping;
 		BOOL				m_isPrivateShop;
 		BOOL				m_isMainPlayerPrivateShop;
+#ifdef ENABLE_12ZI
+		BOOL				m_isLimitedItemShop;
+#endif
 
 		struct ShopTab
 		{

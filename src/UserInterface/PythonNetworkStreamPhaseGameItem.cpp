@@ -975,6 +975,23 @@ bool CPythonNetworkStream::RecvSpecialEffect()
 		case SE_AGGREGATE_MONSTER:
 			effect = CInstanceBase::EFFECT_AGGREGATE_MONSTER;
 			break;
+#ifdef ENABLE_12ZI
+		case SE_SKILL_DAMAGE_ZONE: effect = CInstanceBase::EFFECT_SKILL_DAMAGE_ZONE; break;
+		case SE_SKILL_SAFE_ZONE: effect = CInstanceBase::EFFECT_SKILL_SAFE_ZONE; break;
+		case SE_METEOR: effect = CInstanceBase::EFFECT_METEOR; break;
+		case SE_BEAD_RAIN: effect = CInstanceBase::EFFECT_BEAD_RAIN; break;
+		case SE_FALL_ROCK: effect = CInstanceBase::EFFECT_FALL_ROCK; break;
+		case SE_ARROW_RAIN: effect = CInstanceBase::EFFECT_ARROW_RAIN; break;
+		case SE_HORSE_DROP: effect = CInstanceBase::EFFECT_HORSE_DROP; break;
+		case SE_EGG_DROP: effect = CInstanceBase::EFFECT_EGG_DROP; break;
+		case SE_DEAPO_BOOM: effect = CInstanceBase::EFFECT_DEAPO_BOOM; break;
+		case SE_SKILL_DAMAGE_ZONE_BIG: effect = CInstanceBase::EFFECT_SKILL_DAMAGE_ZONE_BIG; break;
+		case SE_SKILL_DAMAGE_ZONE_MIDDLE: effect = CInstanceBase::EFFECT_SKILL_DAMAGE_ZONE_MIDDLE; break;
+		case SE_SKILL_DAMAGE_ZONE_SMALL: effect = CInstanceBase::EFFECT_SKILL_DAMAGE_ZONE_SMALL; break;
+		case SE_SKILL_SAFE_ZONE_BIG: effect = CInstanceBase::EFFECT_SKILL_SAFE_ZONE_BIG; break;
+		case SE_SKILL_SAFE_ZONE_MIDDLE: effect = CInstanceBase::EFFECT_SKILL_SAFE_ZONE_MIDDLE; break;
+		case SE_SKILL_SAFE_ZONE_SMALL: effect = CInstanceBase::EFFECT_SKILL_SAFE_ZONE_SMALL; break;
+#endif
 		
 		default:
 			TraceError("%d 는 없는 스페셜 이펙트 번호입니다.TPacketGCSpecialEffect",kSpecialEffect.type);
@@ -1054,3 +1071,40 @@ bool CPythonNetworkStream::RecvDragonSoulRefine()
 
 	return true;
 }
+
+#ifdef ENABLE_12ZI
+bool CPythonNetworkStream::RecvSpecialZodiacEffect()
+{
+	TPacketGCSpecialZodiacEffect kSpecialEffect{};
+	if (!Recv(sizeof(kSpecialEffect), &kSpecialEffect))
+		return false;
+
+	DWORD effect = static_cast<DWORD>(-1);
+	switch (kSpecialEffect.type)
+	{
+		case SE_SKILL_DAMAGE_ZONE: effect = CInstanceBase::EFFECT_SKILL_DAMAGE_ZONE; break;
+		case SE_SKILL_SAFE_ZONE: effect = CInstanceBase::EFFECT_SKILL_SAFE_ZONE; break;
+		case SE_METEOR: effect = CInstanceBase::EFFECT_METEOR; break;
+		case SE_BEAD_RAIN: effect = CInstanceBase::EFFECT_BEAD_RAIN; break;
+		case SE_FALL_ROCK: effect = CInstanceBase::EFFECT_FALL_ROCK; break;
+		case SE_ARROW_RAIN: effect = CInstanceBase::EFFECT_ARROW_RAIN; break;
+		case SE_HORSE_DROP: effect = CInstanceBase::EFFECT_HORSE_DROP; break;
+		case SE_EGG_DROP: effect = CInstanceBase::EFFECT_EGG_DROP; break;
+		case SE_DEAPO_BOOM: effect = CInstanceBase::EFFECT_DEAPO_BOOM; break;
+		case SE_SKILL_DAMAGE_ZONE_BIG: effect = CInstanceBase::EFFECT_SKILL_DAMAGE_ZONE_BIG; break;
+		case SE_SKILL_DAMAGE_ZONE_MIDDLE: effect = CInstanceBase::EFFECT_SKILL_DAMAGE_ZONE_MIDDLE; break;
+		case SE_SKILL_DAMAGE_ZONE_SMALL: effect = CInstanceBase::EFFECT_SKILL_DAMAGE_ZONE_SMALL; break;
+		case SE_SKILL_SAFE_ZONE_BIG: effect = CInstanceBase::EFFECT_SKILL_SAFE_ZONE_BIG; break;
+		case SE_SKILL_SAFE_ZONE_MIDDLE: effect = CInstanceBase::EFFECT_SKILL_SAFE_ZONE_MIDDLE; break;
+		case SE_SKILL_SAFE_ZONE_SMALL: effect = CInstanceBase::EFFECT_SKILL_SAFE_ZONE_SMALL; break;
+		default: break;
+	}
+
+	if (effect != static_cast<DWORD>(-1))
+	{
+		if (CInstanceBase* pInstance = CPythonCharacterManager::Instance().GetInstancePtr(kSpecialEffect.vid))
+			pInstance->AttachSpecialZodiacEffect(effect, kSpecialEffect.x, kSpecialEffect.y);
+	}
+	return true;
+}
+#endif

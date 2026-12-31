@@ -444,6 +444,10 @@ typedef struct packet_shop_item
 	uint8_t		display_pos;
 	int32_t		alSockets[ITEM_SOCKET_SLOT_MAX_NUM];
     TPlayerItemAttribute aAttr[ITEM_ATTRIBUTE_SLOT_MAX_NUM];
+#ifdef ENABLE_12ZI
+	uint32_t	getLimitedCount;
+	uint32_t	getLimitedPurchaseCount;
+#endif
 } TShopItemData;
 
 #pragma pack(pop)

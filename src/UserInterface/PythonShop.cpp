@@ -170,6 +170,9 @@ void CPythonShop::Close()
 	m_isShoping = FALSE;
 	m_isPrivateShop = FALSE;
 	m_isMainPlayerPrivateShop = FALSE;
+#ifdef ENABLE_12ZI
+	m_isLimitedItemShop = FALSE;
+#endif
 }
 
 BOOL CPythonShop::IsOpen()
@@ -187,11 +190,19 @@ BOOL CPythonShop::IsMainPlayerPrivateShop()
 	return m_isMainPlayerPrivateShop;
 }
 
+#ifdef ENABLE_12ZI
+void CPythonShop::SetLimitedItemShop(bool isLimitedItemShop) { m_isLimitedItemShop = isLimitedItemShop; }
+BOOL CPythonShop::IsLimitedItemShop() { return m_isLimitedItemShop; }
+#endif
+
 void CPythonShop::Clear()
 {
 	m_isShoping = FALSE;
 	m_isPrivateShop = FALSE;
 	m_isMainPlayerPrivateShop = FALSE;
+#ifdef ENABLE_12ZI
+	m_isLimitedItemShop = FALSE;
+#endif
 	ClearPrivateShopStock();
 	m_bTabCount = 1;
 
@@ -399,6 +410,26 @@ PyObject * shopGetTabCoinType(PyObject * poSelf, PyObject * poArgs)
 	return Py_BuildValue("i", CPythonShop::instance().GetTabCoinType(bTabIdx));
 }
 
+#ifdef ENABLE_12ZI
+PyObject * shopIsLimitedItemShop(PyObject * poSelf, PyObject * poArgs) { return Py_BuildValue("i", CPythonShop::Instance().IsLimitedItemShop()); }
+PyObject * shopGetLimitedCount(PyObject * poSelf, PyObject * poArgs)
+{
+	int iIndex;
+	if (!PyTuple_GetInteger(poArgs, 0, &iIndex)) return Py_BuildException();
+	const TShopItemData * c_pItemData;
+	if (CPythonShop::Instance().GetItemData(iIndex, &c_pItemData)) return Py_BuildValue("i", c_pItemData->getLimitedCount);
+	return Py_BuildValue("i", 0);
+}
+PyObject * shopGetLimitedPurchaseCount(PyObject * poSelf, PyObject * poArgs)
+{
+	int iIndex;
+	if (!PyTuple_GetInteger(poArgs, 0, &iIndex)) return Py_BuildException();
+	const TShopItemData * c_pItemData;
+	if (CPythonShop::Instance().GetItemData(iIndex, &c_pItemData)) return Py_BuildValue("i", c_pItemData->getLimitedPurchaseCount);
+	return Py_BuildValue("i", 0);
+}
+#endif
+
 void initshop()
 {
 	static PyMethodDef s_methods[] =
@@ -424,6 +455,11 @@ void initshop()
 		{ "DelPrivateShopItemStock",	shopDelPrivateShopItemStock,	METH_VARARGS },
 		{ "GetPrivateShopItemPrice",	shopGetPrivateShopItemPrice,	METH_VARARGS },
 		{ "BuildPrivateShop",			shopBuildPrivateShop,			METH_VARARGS },
+#ifdef ENABLE_12ZI
+		{ "IsLimitedItemShop",			shopIsLimitedItemShop,			METH_VARARGS },
+		{ "GetLimitedCount",			shopGetLimitedCount,			METH_VARARGS },
+		{ "GetLimitedPurchaseCount",	shopGetLimitedPurchaseCount,	METH_VARARGS },
+#endif
 		{ NULL,							NULL,							NULL },
 	};
 	PyObject * poModule = Py_InitModule("shop", s_methods);
