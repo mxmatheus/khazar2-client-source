@@ -2115,8 +2115,19 @@ PyObject* ikashopGetFirstEmptyCell(PyObject* poSelf, PyObject* poArgs)
 	if (!PyTuple_GetObject(poArgs, 1, &items) || !PyList_Check(items))
 		return Py_BadArgument();
 
+#ifdef EXTEND_IKASHOP_ULTIMATE
+	int lockIndex = ikashop::OFFLINESHOP_PAGE_COUNT * ikashop::OFFLINESHOP_PAGE_SIZE;
+	if (PyTuple_Size(poArgs) >= 3)
+		PyTuple_GetInteger(poArgs, 2, &lockIndex);
+	if (lockIndex <= 0)
+		lockIndex = CPythonIkarusShop::OFFSHOP_LOCK_INDEX_INIT;
+#endif
+
 	constexpr auto width = ikashop::OFFLINESHOP_GRID_WIDTH;
 	constexpr auto height = ikashop::OFFLINESHOP_GRID_HEIGHT;
+
+	if (size <= 0 || size > height)
+		size = 1;
 
 #ifdef EXTEND_IKASHOP_ULTIMATE
 	constexpr auto pageSize = ikashop::OFFLINESHOP_PAGE_SIZE;
@@ -2129,24 +2140,24 @@ PyObject* ikashopGetFirstEmptyCell(PyObject* poSelf, PyObject* poArgs)
 	{
 		auto info = PyList_GetItem(items, i);
 		if(!PyTuple_Check(info) || PyTuple_Size(info) != 2)
-			return Py_BadArgument();
+			continue;
 
 		DWORD vnum = 0;
 		if(!PyTuple_GetUnsignedLong(info, 0, &vnum))
-			return Py_BadArgument();
+			continue;
 		int cell = 0;
 		if(!PyTuple_GetInteger(info, 1, &cell))
-			return Py_BadArgument();
+			continue;
 
 		CItemData* data = nullptr;
 		if(!CItemManager::instance().GetItemDataPointer(vnum, &data))
-			return Py_BadArgument();
+			continue;
 
 #ifdef EXTEND_IKASHOP_ULTIMATE
 		const auto page = cell / pageSize;
 		const auto localCell = cell % pageSize;
 		if(page < 0 || page >= ikashop::OFFLINESHOP_PAGE_COUNT)
-			return Py_BuildNone();
+			continue;
 
 		grid[page].RegisterItem(localCell, data->GetSize());
 #else
@@ -2155,6 +2166,15 @@ PyObject* ikashopGetFirstEmptyCell(PyObject* poSelf, PyObject* poArgs)
 	}
 
 #ifdef EXTEND_IKASHOP_ULTIMATE
+	// locking cells beyond lockIndex so auto-placement never picks a locked slot
+	for (int i = lockIndex; i < pageSize * ikashop::OFFLINESHOP_PAGE_COUNT; i++)
+	{
+		if (i < 0) continue;
+		const auto page = i / pageSize;
+		const auto local = i % pageSize;
+		grid[page].RegisterItem(local, 1);
+	}
+
 	std::optional<int> cell;
 	int page = 0;
 	for(; page < ikashop::OFFLINESHOP_PAGE_COUNT; page++)
@@ -2164,7 +2184,10 @@ PyObject* ikashopGetFirstEmptyCell(PyObject* poSelf, PyObject* poArgs)
 	const auto cell = grid.FindSpace(size);
 #endif
 	if(!cell)
+	{
+		TraceError("ikashopGetFirstEmptyCell: no space (size=%d, items=%d, lockIndex=%d)", size, (int)PyList_Size(items), lockIndex);
 		return Py_BuildNone();
+	}
 
 #ifdef EXTEND_IKASHOP_ULTIMATE
 	const auto global = pageSize * page + *cell;

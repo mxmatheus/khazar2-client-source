@@ -983,20 +983,37 @@ void CInstanceBase::DismountHorse()
 	if (!IsMountingHorse())
 		return;
 
+	TPixelPosition kPrevPos = m_GraphicThingInstance.NEW_GetCurPixelPositionRef();
+	kPrevPos.z = __GetBackgroundHeight(kPrevPos.x, kPrevPos.y);
 	__DetachHorseSaddle();
 	m_GraphicThingInstance.MountHorse(nullptr);
 	m_kHorse.Destroy();
 	__InitializeRotationSpeed();
+	m_GraphicThingInstance.SetCurPixelPosition(kPrevPos);
+	m_GraphicThingInstance.RefreshActorInstance();
 }
 
 void CInstanceBase::ChangeMount(UINT race)
 {
 	const bool moving = IsWalking();
+	const DWORD dwTargetMotion = moving ? CRaceMotionData::NAME_RUN : CRaceMotionData::NAME_WAIT;
+	TPixelPosition kGroundPos = m_GraphicThingInstance.NEW_GetCurPixelPositionRef();
+	kGroundPos.z = __GetBackgroundHeight(kGroundPos.x, kGroundPos.y);
+
 	DismountHorse();
 	if (race)
 	{
 		MountHorse(race);
 		__AttachHorseSaddle();
+		if (m_kHorse.m_pkActor)
+		{
+			m_kHorse.m_pkActor->SetCurPixelPosition(kGroundPos);
+			m_kHorse.m_pkActor->SetAlphaValue(1.0f);
+			m_kHorse.m_pkActor->InterceptLoopMotion(dwTargetMotion, 0.0f);
+			m_kHorse.m_pkActor->INSTANCEBASE_Transform();
+			m_kHorse.m_pkActor->INSTANCEBASE_Deform();
+			m_kHorse.m_pkActor->INSTANCEBASE_Transform();
+		}
 	}
 
 	// Only re-attach the weapon when the model ID is not already bound, avoiding trace/effect flicker on dismount.
@@ -1004,9 +1021,15 @@ void CInstanceBase::ChangeMount(UINT race)
 	if (dwWeapon && dwWeapon != m_GraphicThingInstance.GetPartItemID(CRaceData::PART_WEAPON))
 		SetWeapon(dwWeapon);
 
-	// Rebind motion directly to the target state with zero blend to prevent weapon/cloak whip on mount/dismount.
-	RefreshState(moving ? CRaceMotionData::NAME_RUN : CRaceMotionData::NAME_WAIT, true);
-	m_GraphicThingInstance.InterceptLoopMotion(moving ? CRaceMotionData::NAME_RUN : CRaceMotionData::NAME_WAIT, 0.0f);
+	// Rebind motion directly to the target state with zero blend and deform horse before rider to eliminate height pop.
+	RefreshState(dwTargetMotion, true);
+	m_GraphicThingInstance.InterceptLoopMotion(dwTargetMotion, 0.0f);
+	if (!race)
+		m_GraphicThingInstance.SetCurPixelPosition(kGroundPos);
+	m_GraphicThingInstance.INSTANCEBASE_Transform();
+	if (race && m_kHorse.m_pkActor)
+		m_kHorse.Deform();
+	m_GraphicThingInstance.INSTANCEBASE_Deform();
 }
 
 void CInstanceBase::GetInfo(std::string* pstInfo)
@@ -2005,9 +2028,10 @@ void CInstanceBase::Deform()
 
 	++ms_dwDeformCounter;
 
-	m_GraphicThingInstance.INSTANCEBASE_Deform();
-
+	// Deform the horse BEFORE the rider so the rider always attaches to this frame's saddle bone matrix.
 	m_kHorse.Deform();
+
+	m_GraphicThingInstance.INSTANCEBASE_Deform();
 }
 
 void CInstanceBase::RenderTrace()

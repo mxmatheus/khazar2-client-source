@@ -3164,6 +3164,9 @@ namespace ikashop
 		long alSockets[ITEM_SOCKET_SLOT_MAX_NUM];
 		TPlayerItemAttribute aAttr[ITEM_ATTRIBUTE_SLOT_MAX_NUM];
 		uint32_t owner;
+#ifdef SILAH_EVRIM_SISTEMI
+		uint32_t evolution;
+#endif
 	} TPlayerItem;
 
 	enum class ExpirationType : uint8_t
