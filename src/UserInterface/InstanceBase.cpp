@@ -1009,7 +1009,6 @@ void CInstanceBase::ChangeMount(UINT race)
 		{
 			m_kHorse.m_pkActor->SetCurPixelPosition(kGroundPos);
 			m_kHorse.m_pkActor->SetAlphaValue(1.0f);
-			m_kHorse.m_pkActor->InterceptLoopMotion(dwTargetMotion, 0.0f);
 			m_kHorse.m_pkActor->INSTANCEBASE_Transform();
 			m_kHorse.m_pkActor->INSTANCEBASE_Deform();
 			m_kHorse.m_pkActor->INSTANCEBASE_Transform();
@@ -1023,7 +1022,10 @@ void CInstanceBase::ChangeMount(UINT race)
 
 	// Rebind motion directly to the target state with zero blend and deform horse before rider to eliminate height pop.
 	RefreshState(dwTargetMotion, true);
-	m_GraphicThingInstance.InterceptLoopMotion(dwTargetMotion, 0.0f);
+	if (moving)
+		m_GraphicThingInstance.Move();
+	else
+		m_GraphicThingInstance.Stop(0.0f);
 	if (!race)
 		m_GraphicThingInstance.SetCurPixelPosition(kGroundPos);
 	m_GraphicThingInstance.INSTANCEBASE_Transform();

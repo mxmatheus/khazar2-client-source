@@ -312,15 +312,6 @@ void CActorInstance::SetLoopMotion(DWORD dwMotion, float fBlendTime, float fSpee
 
 	__ClearMotion();
 
-	// Match the Manu's travel per second using each mount's motion distance and duration.
-	if (m_pkHorse && m_pkHorse->GetRace() == 29087)
-	{
-		if (dwMotion == CRaceMotionData::NAME_RUN)
-			fSpeedRatio *= (618.30f / 0.533333f) / (1380.0f / 0.766667f);
-		else if (dwMotion == CRaceMotionData::NAME_WALK)
-			fSpeedRatio *= (268.30f / 0.666667f) / (1380.0f / 0.766667f);
-	}
-
 	SSetMotionData kSetMotData;
 	kSetMotData.dwMotKey=dwMotionKey;
 	kSetMotData.fBlendTime=fBlendTime;
@@ -724,7 +715,17 @@ DWORD CActorInstance::__SetMotion(const SSetMotionData& c_rkSetMotData, DWORD dw
 		else
 			CGraphicThingInstance::SetMotion(dwMotKey, c_rkSetMotData.fBlendTime, c_rkSetMotData.iLoopCount, c_rkSetMotData.fSpeedRatio);
 
-		m_pkHorse->SetMotion(dwChildMotKey, c_rkSetMotData.fBlendTime, c_rkSetMotData.iLoopCount, c_rkSetMotData.fSpeedRatio);
+		float horseSpeed = c_rkSetMotData.fSpeedRatio;
+		// Match the Manu's travel per second using each mount's motion distance and duration.
+		if (m_pkHorse && m_pkHorse->GetRace() == 29087)
+		{
+			if (wMotionIndex == CRaceMotionData::NAME_RUN)
+				horseSpeed *= (618.30f / 0.533333f) / (1380.0f / 0.766667f);
+			else if (wMotionIndex == CRaceMotionData::NAME_WALK)
+				horseSpeed *= (268.30f / 0.666667f) / (1380.0f / 0.766667f);
+		}
+
+		m_pkHorse->SetMotion(dwChildMotKey, c_rkSetMotData.fBlendTime, c_rkSetMotData.iLoopCount, horseSpeed);
 		m_pkHorse->__BindMotionData(dwChildMotKey);
 
 		if (c_rkSetMotData.iLoopCount)
