@@ -312,6 +312,15 @@ void CActorInstance::SetLoopMotion(DWORD dwMotion, float fBlendTime, float fSpee
 
 	__ClearMotion();
 
+	// Match the Manu's travel per second using each mount's motion distance and duration.
+	if (m_pkHorse && m_pkHorse->GetRace() == 29087)
+	{
+		if (dwMotion == CRaceMotionData::NAME_RUN)
+			fSpeedRatio *= (618.30f / 0.533333f) / (1380.0f / 0.766667f);
+		else if (dwMotion == CRaceMotionData::NAME_WALK)
+			fSpeedRatio *= (268.30f / 0.666667f) / (1380.0f / 0.766667f);
+	}
+
 	SSetMotionData kSetMotData;
 	kSetMotData.dwMotKey=dwMotionKey;
 	kSetMotData.fBlendTime=fBlendTime;
