@@ -117,6 +117,7 @@ class CPythonSystem : public CSingleton<CPythonSystem>
 			bool			bGfxFXAA;           // 0/1 (Anlik FXAA)
 			bool			bGfxSSAO;           // 0/1 (Faz 4B)
 			bool			bGfxPointLights;    // 0/1 (Faz 4B)
+			int				iFPSLimit;          // 0: Sinirsiz, 60, 144, 240
 #endif
 		} TConfig;
 
@@ -237,6 +238,8 @@ class CPythonSystem : public CSingleton<CPythonSystem>
 		bool							IsGfxPointLights() const { return m_Config.bGfxPointLights; }
 		void							SetGfxPointLights(int v);
 #endif
+		int								GetFPSLimit() const { return m_Config.iFPSLimit; }
+		void							SetFPSLimit(int iLimit);
 
 		// Window
 		void							SaveWindowStatus(int iIndex, int iVisible, int iMinimized, int ix, int iy, int iHeight);

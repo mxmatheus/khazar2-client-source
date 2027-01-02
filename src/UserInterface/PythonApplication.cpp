@@ -49,7 +49,7 @@ m_IsMovingMainWindow(false)
 	SetEterExceptionHandler();
 #endif
 
-	CTimer::Instance().UseCustomTime();
+	// Real-time QPC timer enabled (UseCustomTime removed for true FPS independence)
 	m_dwWidth = 800;
 	m_dwHeight = 600;
 
@@ -62,7 +62,7 @@ m_IsMovingMainWindow(false)
 	m_tLocalStartTime = 0;
 
 	m_iPort = 0;
-	m_iFPS = 60;
+	m_iFPS = m_pySystem.GetFPSLimit();
 
 	m_isActivateWnd = false;
 	m_isMinimizedWnd = true;
@@ -623,9 +623,12 @@ bool CPythonApplication::Process()
 		s_uiLoad = s_dwFaceCount = s_dwUpdateFrameCount = s_dwRenderFrameCount = 0;
 	}
 
-	// Update Time
-	static BOOL s_bFrameSkip = false;
-	static UINT s_uiNextFrameTime = ELTimer_GetMSec();
+	// Update Time (true real-time QPC delta)
+	static LARGE_INTEGER s_liFrameFreq = {};
+	static LARGE_INTEGER s_liFrameStart = {};
+	if (s_liFrameFreq.QuadPart == 0)
+		QueryPerformanceFrequency(&s_liFrameFreq);
+	QueryPerformanceCounter(&s_liFrameStart);
 
 #ifdef __PERFORMANCE_CHECK__
 	DWORD dwUpdateTime1=ELTimer_GetMSec();
@@ -635,9 +638,6 @@ bool CPythonApplication::Process()
 
 	m_fGlobalTime = rkTimer.GetCurrentSecond();
 	m_fGlobalElapsedTime = rkTimer.GetElapsedSecond();
-
-	UINT uiFrameTime = rkTimer.GetElapsedMilliecond();
-	s_uiNextFrameTime += uiFrameTime;	//17 - 1ÃÊ´ç 60fps±âÁØ.
 
 	DWORD updatestart = ELTimer_GetMSec();
 #ifdef __PERFORMANCE_CHECK__
@@ -724,54 +724,7 @@ bool CPythonApplication::Process()
 	//UpdateÇÏ´Âµ¥ °É¸°½Ã°£.delta°ª
 	m_dwCurUpdateTime = ELTimer_GetMSec() - updatestart;
 
-	DWORD dwCurrentTime = ELTimer_GetMSec();
-	BOOL  bCurrentLateUpdate = FALSE;
-
-	s_bFrameSkip = false;
-
-	if (dwCurrentTime > s_uiNextFrameTime)
-	{
-		int dt = dwCurrentTime - s_uiNextFrameTime;
-		int nAdjustTime = ((float)dt / (float)uiFrameTime) * uiFrameTime; 
-
-		if ( dt >= 500 )
-		{
-			s_uiNextFrameTime += nAdjustTime; 
-			printf("FrameSkip º¸Á¤ %d\n",nAdjustTime);
-			CTimer::Instance().Adjust(nAdjustTime);
-		}
-
-		s_bFrameSkip = true;
-		bCurrentLateUpdate = TRUE;
-	}
-
-	//s_bFrameSkip = false;
-
-	//if (dwCurrentTime > s_uiNextFrameTime)
-	//{
-	//	int dt = dwCurrentTime - s_uiNextFrameTime;
-
-	//	//³Ê¹« ´Ê¾úÀ» °æ¿ì µû¶óÀâ´Â´Ù.
-	//	//±×¸®°í m_dwCurUpdateTime´Â deltaÀÎµ¥ delta¶û absolute timeÀÌ¶û ºñ±³ÇÏ¸é ¾îÂ¼ÀÚ´Â°Ü?
-	//	//if (dt >= 500 || m_dwCurUpdateTime > s_uiNextFrameTime)
-
-	//	//±âÁ¸ÄÚµå´ë·Î ÇÏ¸é 0.5ÃÊ ÀÌÇÏ Â÷ÀÌ³­ »óÅÂ·Î update°¡ Áö¼ÓµÇ¸é °è¼Ó rendering frame skip¹ß»ý
-	//	if (dt >= 500 || m_dwCurUpdateTime > s_uiNextFrameTime)
-	//	{
-	//		s_uiNextFrameTime += dt / uiFrameTime * uiFrameTime; 
-	//		printf("FrameSkip º¸Á¤ %d\n", dt / uiFrameTime * uiFrameTime);
-	//		CTimer::Instance().Adjust((dt / uiFrameTime) * uiFrameTime);
-	//		s_bFrameSkip = true;
-	//	}
-	//}
-
-	if (m_isFrameSkipDisable)
-		s_bFrameSkip = false;
-
-#ifdef __VTUNE__
-	s_bFrameSkip = false;
-#endif
-	if (!s_bFrameSkip)
+	if (true)
 	{
 		//		static double pos=0.0f;
 		//		CGrannyMaterial::TranslateSpecularMatrix(fabs(sin(pos)*0.005), fabs(cos(pos)*0.005), 0.0f);
@@ -894,13 +847,36 @@ bool CPythonApplication::Process()
 		}
 	}
 
-	int rest = s_uiNextFrameTime - ELTimer_GetMSec();
-
-	if (rest > 0 && !bCurrentLateUpdate )
+	if (m_iFPS > 0 && s_liFrameFreq.QuadPart > 0)
 	{
-		s_uiLoad -= rest;	// ½® ½Ã°£Àº ·Îµå¿¡¼­ »«´Ù..
-		Sleep(rest);
-	}	
+		const double dTargetFrameSec = 1.0 / static_cast<double>(m_iFPS);
+		LARGE_INTEGER liNow;
+		QueryPerformanceCounter(&liNow);
+		double dElapsed = static_cast<double>(liNow.QuadPart - s_liFrameStart.QuadPart) / static_cast<double>(s_liFrameFreq.QuadPart);
+		double dRemaining = dTargetFrameSec - dElapsed;
+
+		if (dRemaining > 0.0)
+		{
+			const DWORD dwSleepMs = static_cast<DWORD>(dRemaining * 1000.0);
+			if (dwSleepMs > 0)
+				s_uiLoad -= dwSleepMs;
+
+			while (dRemaining > 0.002)
+			{
+				Sleep(1);
+				QueryPerformanceCounter(&liNow);
+				dElapsed = static_cast<double>(liNow.QuadPart - s_liFrameStart.QuadPart) / static_cast<double>(s_liFrameFreq.QuadPart);
+				dRemaining = dTargetFrameSec - dElapsed;
+			}
+			while (dRemaining > 0.0)
+			{
+				SwitchToThread();
+				QueryPerformanceCounter(&liNow);
+				dElapsed = static_cast<double>(liNow.QuadPart - s_liFrameStart.QuadPart) / static_cast<double>(s_liFrameFreq.QuadPart);
+				dRemaining = dTargetFrameSec - dElapsed;
+			}
+		}
+	}
 
 	++s_dwUpdateFrameCount;
 

@@ -392,12 +392,12 @@ RETRY:
 
 	if (Windowed)
 	{
-		ms_d3dPresentParameter.PresentationInterval			= D3DPRESENT_INTERVAL_DEFAULT;
+		ms_d3dPresentParameter.PresentationInterval			= D3DPRESENT_INTERVAL_IMMEDIATE;
 		ms_d3dPresentParameter.FullScreen_RefreshRateInHz	= 0;
 	}
 	else
 	{
-		ms_d3dPresentParameter.PresentationInterval			= D3DPRESENT_INTERVAL_ONE;
+		ms_d3dPresentParameter.PresentationInterval			= D3DPRESENT_INTERVAL_IMMEDIATE;
 		ms_d3dPresentParameter.FullScreen_RefreshRateInHz	= D3DPRESENT_RATE_DEFAULT;
 	}
 

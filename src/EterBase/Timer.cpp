@@ -2,6 +2,9 @@
 #include "Timer.h"
 
 static LARGE_INTEGER gs_liTickCountPerSec;
+static LARGE_INTEGER gs_liBaseCounter;
+static bool gs_bUseQPC = false;
+static bool gs_bTimerPeriodSet = false;
 static DWORD gs_dwBaseTime=0;
 static DWORD gs_dwServerTime=0;
 static DWORD gs_dwClientTime=0;
@@ -10,27 +13,52 @@ static DWORD gs_dwFrameTime=0;
 #pragma comment(lib, "winmm.lib")
 
 BOOL ELTimer_Init()
-{	
-	/*
-	gs_liTickCountPerSec.QuadPart=0;
+{
+	if (!gs_bTimerPeriodSet)
+	{
+		timeBeginPeriod(1);
+		gs_bTimerPeriodSet = true;
+	}
 
-	if (!QueryPerformanceFrequency(&gs_liTickCountPerSec))
-		return 0;
-
-	LARGE_INTEGER liTickCount;
-	QueryPerformanceCounter(&liTickCount);
-	gs_dwBaseTime= (liTickCount.QuadPart*1000  / gs_liTickCountPerSec.QuadPart);	
-	*/
-	gs_dwBaseTime = timeGetTime();
+	gs_liTickCountPerSec.QuadPart = 0;
+	if (QueryPerformanceFrequency(&gs_liTickCountPerSec) && gs_liTickCountPerSec.QuadPart > 0)
+	{
+		QueryPerformanceCounter(&gs_liBaseCounter);
+		gs_bUseQPC = true;
+	}
+	else
+	{
+		gs_bUseQPC = false;
+		gs_dwBaseTime = timeGetTime();
+	}
 	return 1;
+}
+
+VOID ELTimer_Shutdown()
+{
+	if (gs_bTimerPeriodSet)
+	{
+		timeEndPeriod(1);
+		gs_bTimerPeriodSet = false;
+	}
+}
+
+static double ELTimer_GetSecondsDouble()
+{
+	if (gs_bUseQPC)
+	{
+		LARGE_INTEGER liNow;
+		QueryPerformanceCounter(&liNow);
+		return static_cast<double>(liNow.QuadPart - gs_liBaseCounter.QuadPart) / static_cast<double>(gs_liTickCountPerSec.QuadPart);
+	}
+	return static_cast<double>(timeGetTime() - gs_dwBaseTime) / 1000.0;
 }
 
 DWORD ELTimer_GetMSec()
 {
-	//assert(gs_dwBaseTime!=0 && "ELTimer_Init 를 먼저 실행하세요");
-	//LARGE_INTEGER liTickCount;
-	//QueryPerformanceCounter(&liTickCount);
-	return timeGetTime() - gs_dwBaseTime; //(liTickCount.QuadPart*1000  / gs_liTickCountPerSec.QuadPart)-gs_dwBaseTime;		
+	if (gs_bUseQPC)
+		return static_cast<DWORD>(ELTimer_GetSecondsDouble() * 1000.0);
+	return timeGetTime() - gs_dwBaseTime;
 }
 
 VOID	ELTimer_SetServerMSec(DWORD dwServerTime)
@@ -77,6 +105,9 @@ CTimer::CTimer()
 		m_index = 0;
 	
 		m_dwElapsedTime = 0;
+		m_dCurrentTime = 0.0;
+		m_dElapsedTime = 0.0;
+		m_liLastCounter.QuadPart = 0;
 
 		m_fCurrentTime = 0.0f;
 	}
@@ -85,11 +116,14 @@ CTimer::CTimer()
 
 CTimer::~CTimer()
 {
+	ELTimer_Shutdown();
 }
 
 void CTimer::SetBaseTime()
 {
 	m_dwCurrentTime = 0;
+	m_dCurrentTime = 0.0;
+	m_liLastCounter.QuadPart = 0;
 }
 
 void CTimer::Advance()
@@ -103,28 +137,57 @@ void CTimer::Advance()
 
 		m_dwCurrentTime += 16 + (m_index & 1);
 		m_fCurrentTime = m_dwCurrentTime / 1000.0f;
+		m_dCurrentTime = static_cast<double>(m_dwCurrentTime) / 1000.0;
+		m_dElapsedTime = static_cast<double>(16 + (m_index & 1)) / 1000.0;
 	}
 	else
 	{
-		DWORD currentTime = ELTimer_GetMSec();
+		double dNow = ELTimer_GetSecondsDouble();
+		if (gs_bUseQPC)
+		{
+			LARGE_INTEGER liNow;
+			QueryPerformanceCounter(&liNow);
+			if (m_liLastCounter.QuadPart == 0)
+			{
+				m_liLastCounter = liNow;
+				m_dElapsedTime = 0.0;
+			}
+			else
+			{
+				m_dElapsedTime = static_cast<double>(liNow.QuadPart - m_liLastCounter.QuadPart) / static_cast<double>(gs_liTickCountPerSec.QuadPart);
+				m_liLastCounter = liNow;
+			}
+		}
+		else
+		{
+			if (m_dCurrentTime == 0.0)
+				m_dElapsedTime = 0.0;
+			else
+				m_dElapsedTime = dNow - m_dCurrentTime;
+		}
 
-		if (m_dwCurrentTime == 0)
-			m_dwCurrentTime = currentTime;
+		// Clamp delta time to prevent Alt+Tab / stall teleport spikes (max 100ms)
+		if (m_dElapsedTime < 0.0)
+			m_dElapsedTime = 0.0;
+		else if (m_dElapsedTime > 0.1)
+			m_dElapsedTime = 0.1;
 
-		m_dwElapsedTime = currentTime - m_dwCurrentTime;
-		m_dwCurrentTime = currentTime;
+		m_dCurrentTime = dNow;
+		m_dwElapsedTime = static_cast<DWORD>(m_dElapsedTime * 1000.0);
+		m_dwCurrentTime = static_cast<DWORD>(m_dCurrentTime * 1000.0);
 	}
 }
 
 void CTimer::Adjust(int iTimeGap)
 {
 	m_dwCurrentTime += iTimeGap;
+	m_dCurrentTime += static_cast<double>(iTimeGap) / 1000.0;
 }
 
 float CTimer::GetCurrentSecond()
 {
 	if (m_bUseRealTime)
-		return ELTimer_GetMSec() / 1000.0f;
+		return static_cast<float>(ELTimer_GetSecondsDouble());
 
 	return m_fCurrentTime;
 }
@@ -132,14 +195,17 @@ float CTimer::GetCurrentSecond()
 DWORD CTimer::GetCurrentMillisecond()
 {
 	if (m_bUseRealTime)
-		return ELTimer_GetMSec();
+		return static_cast<DWORD>(ELTimer_GetSecondsDouble() * 1000.0);
 
 	return m_dwCurrentTime;
 }
 
 float CTimer::GetElapsedSecond()
 {
-	return GetElapsedMilliecond() / 1000.0f;
+	if (!m_bUseRealTime)
+		return GetElapsedMilliecond() / 1000.0f;
+
+	return static_cast<float>(m_dElapsedTime);
 }
 
 DWORD CTimer::GetElapsedMilliecond()

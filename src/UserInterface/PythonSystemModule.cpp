@@ -546,6 +546,20 @@ DEF_GFX_BOOL_API(GfxPointLights)
 #undef DEF_GFX_BOOL_API
 #endif
 
+static PyObject* systemGetFPSLimit(PyObject*, PyObject*)
+{
+	return Py_BuildValue("i", CPythonSystem::Instance().GetFPSLimit());
+}
+
+static PyObject* systemSetFPSLimit(PyObject*, PyObject* poArgs)
+{
+	int v;
+	if (!PyTuple_GetInteger(poArgs, 0, &v))
+		return Py_BuildException();
+	CPythonSystem::Instance().SetFPSLimit(v);
+	return Py_BuildNone();
+}
+
 void initsystem()
 {
 	static PyMethodDef s_methods[] =
@@ -553,6 +567,8 @@ void initsystem()
 		// MR-14: Fog update by Alaric
 		{ "GetFogLevel",				systemGetFogLevel,				METH_VARARGS },
 		{ "SetFogLevel",				systemSetFogLevel,				METH_VARARGS },
+		{ "GetFPSLimit",				systemGetFPSLimit,				METH_VARARGS },
+		{ "SetFPSLimit",				systemSetFPSLimit,				METH_VARARGS },
 		// MR-14: -- END OF -- Fog update by Alaric
 
 		{ "GetWidth",					systemGetWidth,					METH_VARARGS },

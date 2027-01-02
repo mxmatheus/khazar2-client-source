@@ -358,6 +358,7 @@ void CPythonSystem::SetDefaultConfig()
 	m_Config.iGfxWeather        = 0;
 	m_Config.bGfxHeightFog      = false;
 	m_Config.bGfxFXAA           = false;
+	m_Config.iFPSLimit          = 144;
 	m_Config.bGfxSSAO           = false;
 	m_Config.bGfxPointLights    = false;
 #endif
@@ -472,6 +473,14 @@ void CPythonSystem::SetGfxHeightFog(int v)     { bool b = (v != 0); if (m_Config
 void CPythonSystem::SetGfxFXAA(int v)          { bool b = (v != 0); if (m_Config.bGfxFXAA != b) { m_Config.bGfxFXAA = b; m_Config.iGfxProfile = GFX_PROFILE_CUSTOM; } }
 void CPythonSystem::SetGfxSSAO(int v)          { bool b = (v != 0); if (m_Config.bGfxSSAO != b) { m_Config.bGfxSSAO = b; m_Config.iGfxProfile = GFX_PROFILE_CUSTOM; } }
 void CPythonSystem::SetGfxPointLights(int v)   { bool b = (v != 0); if (m_Config.bGfxPointLights != b) { m_Config.bGfxPointLights = b; m_Config.iGfxProfile = GFX_PROFILE_CUSTOM; } }
+
+void CPythonSystem::SetFPSLimit(int iLimit)
+{
+	if (iLimit != 0 && iLimit != 60 && iLimit != 144 && iLimit != 240)
+		iLimit = 144;
+	m_Config.iFPSLimit = iLimit;
+	CPythonApplication::Instance().SetFPS(iLimit);
+}
 #endif
 
 void CPythonSystem::SetShowSalesTextFlag(int iFlag)
@@ -704,6 +713,13 @@ bool CPythonSystem::LoadConfig()
 		else if (!stricmp(command, "GFX_POINTLIGHTS"))
 			m_Config.bGfxPointLights = (atoi(value) == 1);
 #endif
+		else if (!stricmp(command, "FPS_LIMIT"))
+		{
+			int iLim = atoi(value);
+			if (iLim != 0 && iLim != 60 && iLim != 144 && iLim != 240)
+				iLim = 144;
+			m_Config.iFPSLimit = iLim;
+		}
 #if defined(__BL_HIDE_EFFECT__)
 		else if (!stricmp(command, "BUFF_EFFECT"))
 			SetBLEffectOption(0, (atoi(value) == 1));
@@ -850,6 +866,7 @@ bool CPythonSystem::SaveConfig()
 	fprintf(fp, "GFX_SSAO			%d\n", m_Config.bGfxSSAO ? 1 : 0);
 	fprintf(fp, "GFX_POINTLIGHTS		%d\n", m_Config.bGfxPointLights ? 1 : 0);
 #endif
+	fprintf(fp, "FPS_LIMIT			%d\n", m_Config.iFPSLimit);
 
 	fprintf(fp, "USE_DEFAULT_IME		%d\n", m_Config.bUseDefaultIME);
 	fprintf(fp, "SOFTWARE_TILING		%d\n", m_Config.bSoftwareTiling);

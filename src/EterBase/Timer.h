@@ -27,10 +27,14 @@ class CTimer : public CSingleton<CTimer>
 		DWORD	m_dwCurrentTime;
 		float	m_fCurrentTime;
 		DWORD	m_dwElapsedTime;
+		double	m_dCurrentTime;
+		double	m_dElapsedTime;
+		LARGE_INTEGER m_liLastCounter;
 		int		m_index;
 };
 
 BOOL	ELTimer_Init();
+VOID	ELTimer_Shutdown();
 
 DWORD	ELTimer_GetMSec();
 

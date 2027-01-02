@@ -63,12 +63,13 @@ void CPythonApplication::__UpdateCamera()
 		m_pyGraphic.SetPositionCamera(m_v3CenterPosition.x, m_v3CenterPosition.y, m_v3CenterPosition.z + pMainCamera->GetTargetHeight(), fDistance, fPitch, fRotation);
 	}
 
+	const float fCamScale = m_fGlobalElapsedTime * 60.0f;
 	if (0.0f != m_fRotationSpeed)
-		pMainCamera->Roll(m_fRotationSpeed);
+		pMainCamera->Roll(m_fRotationSpeed * fCamScale);
 	if (0.0f != m_fPitchSpeed)
-		pMainCamera->Pitch(m_fPitchSpeed);
+		pMainCamera->Pitch(m_fPitchSpeed * fCamScale);
 	if (0.0f != m_fZoomSpeed)
-		pMainCamera->Zoom(m_fZoomSpeed);
+		pMainCamera->Zoom(powf(m_fZoomSpeed, fCamScale));
 
 	if (0.0f !=m_kCmrSpd.m_fViewDir)
 		m_kCmrPos.m_fViewDir+=m_kCmrSpd.m_fViewDir;
