@@ -109,6 +109,7 @@ class CMapOutdoor : public CMapBase
 		void			SetShadowTextureSize(WORD size);
 
 		bool			BeginRenderCharacterShadowToTexture();
+		void			RenderEnvironmentShadowToTexture();
 		void			EndRenderCharacterShadowToTexture();
 		void			RenderWater();
 		void			RenderMarkedArea();

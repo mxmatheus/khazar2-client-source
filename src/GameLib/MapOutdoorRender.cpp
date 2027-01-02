@@ -1,4 +1,7 @@
 #include "StdAfx.h"
+#ifdef ENABLE_NEXTGEN_GRAPHICS
+#include "EterLib/PostProcessManager.h"
+#endif
 #include "MapOutdoor.h"
 #include "TerrainPatch.h"
 #include "AreaTerrain.h"
@@ -255,10 +258,31 @@ void CMapOutdoor::SetInverseViewAndDynamicShaodwMatrices()
 	D3DXVECTOR3 v3LightEye(v3Target.x - 1.732f * 1250.0f,
 						   v3Target.y - 1250.0f,
 						   v3Target.z + 2.0f * 1.732f * 1250.0f);
+	D3DXMATRIX matDynScale = m_matDynamicShadowScale;
+#ifdef ENABLE_NEXTGEN_GRAPHICS
+	{
+		auto& pp = CPostProcessManager::Instance();
+		if (pp.GetSettings().iSkyMode > 0)
+		{
+			D3DXVECTOR3 vSun = pp.GetSunDir();
+			if (vSun.z < 0.30f)
+				vSun.z = 0.30f; // matches BeginRenderCharacterShadowToTexture
+			D3DXVec3Normalize(&vSun, &vSun);
+			v3LightEye = v3Target + vSun * 4000.0f;
+
+			if (pp.IsDynamicEnvShadows())
+			{
+				D3DXMatrixScaling(&matDynScale, 1.0f / 4800.0f, -1.0f / 4800.0f, 1.0f);
+				matDynScale._41 = 0.5f;
+				matDynScale._42 = 0.5f;
+			}
+		}
+	}
+#endif
 
 	const auto vv = D3DXVECTOR3(0.0f, 0.0f, 1.0f);
 	D3DXMatrixLookAtRH(&m_matLightView, &v3LightEye, &v3Target, &vv);
-	m_matDynamicShadow = m_matViewInverse * m_matLightView * m_matDynamicShadowScale;
+	m_matDynamicShadow = m_matViewInverse * m_matLightView * matDynScale;
 }
 
 void CMapOutdoor::OnRender()

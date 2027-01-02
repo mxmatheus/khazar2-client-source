@@ -454,6 +454,8 @@ void CInstanceBase::AttackProcess()
 		}
 	}
 
+	m_GraphicThingInstance.CommitAttackHitTime();
+
 	if (pkInstLast)
 	{
 		m_dwLastDmgActorVID=pkInstLast->GetVirtualID();

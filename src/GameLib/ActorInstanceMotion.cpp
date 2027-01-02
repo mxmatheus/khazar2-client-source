@@ -757,6 +757,7 @@ DWORD CActorInstance::__SetMotion(const SSetMotionData& c_rkSetMotData, DWORD dw
 			__ShowWeaponTrace();
 
 			m_HitDataMap.clear();
+			m_fLastAttackHitTime = 0.0f;
 			//PreAttack();
 		}
 

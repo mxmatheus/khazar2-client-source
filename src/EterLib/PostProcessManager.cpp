@@ -62,9 +62,9 @@ float4 main(float2 uv : TEXCOORD0) : COLOR0
 }
 )";
 
-	// Pass 3: Next-Gen Procedural Skydome (5-octave FBM clouds with self-shadowing/silver-lining,
-	// dark navy night clouds, cratered moon with halo, multi-layer twinkling stars masked by clouds,
-	// sharp sun core with Mie scattering halo)
+	// Pass 3: Atmospheric Procedural Skydome (Rayleigh/Mie scattering, anti-solar sunset transition,
+	// 2-layer cumulus + cirrus clouds with perspective projection & 2-tap directional self-shadow,
+	// cratered moon with halo, twinkling stars masked by clouds, rain storm overcast)
 	static const char* s_szPSSkydome = R"(
 float4 cSkyParams : register(c0); // x=skyMode(1=day,2=sunset,3=night), y=time, z=rainIntensity(0..1)
 float4 cSunDir    : register(c1); // xyz=normalized direction toward sun/moon
@@ -88,20 +88,23 @@ float noise2(float2 p)
     return lerp(lerp(a, b, f.x), lerp(c, d, f.x), f.y);
 }
 
-float fbm5(float2 p)
+float fbmN(float2 p, int oct)
 {
     float v = 0.0;
     float a = 0.50;
     float2x2 rot = float2x2(0.80, 0.60, -0.60, 0.80);
-    [unroll]
-    for (int i = 0; i < 5; ++i)
+    [loop]
+    for (int i = 0; i < oct; ++i)
     {
         v += a * noise2(p);
-        p = mul(rot, p) * 2.05 + float2(17.1, 31.7);
+        p = mul(rot, p) * 2.04 + float2(17.1, 31.7);
         a *= 0.50;
     }
     return v;
 }
+
+float fbm4(float2 p) { return fbmN(p, 4); }
+float fbm3(float2 p) { return fbmN(p, 3); }
 
 float4 main(float3 viewDir : TEXCOORD0) : COLOR0
 {
@@ -113,35 +116,47 @@ float4 main(float3 viewDir : TEXCOORD0) : COLOR0
     float t = cSkyParams.y;
     float rainInt = saturate(cSkyParams.z);
 
-    float3 zenith, horizon, sunCol;
+    // Horizontal alignment toward sun (1 = facing sun, 0 = anti-solar opposite side)
+    float2 dirXY = normalize(dir.xy + float2(1e-4, 1e-4));
+    float2 sunXY = normalize(sunDir.xy + float2(1e-4, 1e-4));
+    float sunAzimuth = saturate(dot(dirXY, sunXY) * 0.5 + 0.5);
+
+    float3 zenith, horizonBase, horizon, sunCol;
     float3 sky;
     if (mode > 1.5 && mode < 2.5)
     {
-        // Epic Witcher 3-style Twilight Sunset: deep violet-navy zenith -> crimson-pink mid -> fiery orange-gold horizon
-        zenith  = float3(0.118, 0.106, 0.227);
-        float3 midBand = float3(0.78, 0.28, 0.42);
-        horizon = float3(0.98, 0.46, 0.18);
-        sunCol  = float3(1.00, 0.78, 0.40);
-        float tMid = smoothstep(0.0, 0.34, h);
-        float tTop = smoothstep(0.28, 0.92, h);
-        sky = lerp(horizon, midBand, tMid);
-        sky = lerp(sky, zenith, tTop);
+        // Golden Hour Sunset: warm gold-peach toward sun, cool plum-navy anti-solar side
+        zenith      = float3(0.110, 0.132, 0.275);
+        horizonBase = float3(0.851, 0.502, 0.322); // synced with fog (217, 128, 82)
+        float3 solarHoriz = float3(0.980, 0.580, 0.310);
+        float3 antiHoriz  = float3(0.380, 0.315, 0.465);
+        float3 azHoriz    = lerp(antiHoriz, solarHoriz, pow(sunAzimuth, 1.15));
+        // Keep exact fog-matching base right at horizon (h -> 0), bloom into directional band just above
+        horizon = lerp(horizonBase, azHoriz, smoothstep(0.0, 0.14, h) * 0.85);
+        float3 midBand = lerp(float3(0.36, 0.28, 0.44), float3(0.84, 0.42, 0.34), pow(sunAzimuth, 1.35));
+        sky = lerp(horizon, midBand, smoothstep(0.02, 0.32, h));
+        sky = lerp(sky, zenith, smoothstep(0.24, 0.88, h));
+        sunCol = float3(1.00, 0.80, 0.46);
     }
     else if (mode > 2.5)
     {
-        // Night: deep midnight navy matching fog color (15, 28, 60)
-        zenith  = float3(0.010, 0.020, 0.060);
-        horizon = float3(0.059, 0.110, 0.235);
-        sunCol  = float3(0.78, 0.88, 1.00);
-        sky = lerp(horizon, zenith, pow(h, 0.58));
+        // Night: subtle cold navy airglow + soft horizon haze matching fog (15, 28, 60)
+        zenith      = float3(0.016, 0.028, 0.072);
+        horizonBase = float3(0.059, 0.110, 0.235);
+        horizon     = horizonBase;
+        sunCol      = float3(0.76, 0.86, 1.00);
+        sky = lerp(horizon, zenith, pow(h, 0.60));
     }
     else
     {
-        // Realistic Day: rich azure zenith -> crisp sky-blue horizon matching fog (178, 217, 250)
-        zenith  = float3(0.12, 0.38, 0.82);
-        horizon = float3(0.698, 0.851, 0.980);
-        sunCol  = float3(1.00, 0.96, 0.86);
-        sky = lerp(horizon, zenith, pow(h, 0.58));
+        // Natural Rayleigh Day: deep natural azure zenith -> humid sky-blue-white horizon matching fog (178, 217, 250)
+        zenith      = float3(0.145, 0.375, 0.760);
+        horizonBase = float3(0.698, 0.851, 0.980);
+        horizon     = horizonBase;
+        sunCol      = float3(1.00, 0.96, 0.88);
+        sky = lerp(horizon, zenith, pow(h, 0.54));
+        // Slight warm horizon scatter toward sun
+        sky += float3(0.16, 0.11, 0.05) * pow(sunAzimuth, 3.0) * exp(-h * 5.0) * (1.0 - rainInt * 0.85);
     }
 
     // Subtle diagonal Milky Way band behind clouds at night
@@ -151,33 +166,33 @@ float4 main(float3 viewDir : TEXCOORD0) : COLOR0
         float planeDist = abs(dot(dir, mwAxis));
         float bandMask = exp(-planeDist * planeDist * 18.0) * smoothstep(0.04, 0.26, dir.z);
         float2 mwUV = dir.xy / (dir.z + 0.42) * 2.6;
-        float mwDust = fbm5(mwUV * 1.4 + float2(3.2, 8.7));
-        float mwRift = smoothstep(0.32, 0.72, fbm5(mwUV * 2.8 - float2(1.1, 4.3)));
-        float3 mwColor = lerp(float3(0.14, 0.20, 0.38), float3(0.32, 0.38, 0.58), mwDust);
-        sky += mwColor * bandMask * mwRift * 0.42;
+        float mwDust = noise2(mwUV * 1.4 + float2(3.2, 8.7));
+        float mwRift = smoothstep(0.32, 0.72, noise2(mwUV * 2.8 - float2(1.1, 4.3)));
+        float3 mwColor = lerp(float3(0.12, 0.18, 0.34), float3(0.28, 0.34, 0.52), mwDust);
+        sky += mwColor * bandMask * mwRift * 0.38 * (1.0 - rainInt);
     }
 
-    // Mie scattering atmospheric glow around sun (subtle silver halo for moon to avoid milky bloom)
+    // Mie scattering glow around sun (or subtle cool halo for moon)
+    float skyGlowAtten = 1.0 - rainInt * 0.82;
     if (mode > 2.5)
     {
-        float moonHalo = pow(sunDot, 22.0) * 0.10 + pow(sunDot, 96.0) * 0.18;
-        sky += float3(0.58, 0.72, 0.94) * moonHalo;
+        float moonHalo = pow(sunDot, 20.0) * 0.09 + pow(sunDot, 96.0) * 0.16;
+        sky += float3(0.56, 0.70, 0.94) * moonHalo * skyGlowAtten;
     }
     else
     {
-        float mie = pow(sunDot, 10.0) * ((mode > 1.5) ? 0.42 : 0.22);
-        float coreGlow = pow(sunDot, 180.0) * 0.68;
-        sky += sunCol * (mie + coreGlow);
+        float mieBroad = pow(sunDot, 8.0) * ((mode > 1.5) ? 0.36 : 0.20);
+        float mieCore  = pow(sunDot, 128.0) * 0.52;
+        sky += sunCol * (mieBroad + mieCore) * skyGlowAtten;
     }
 
-    // Multi-layer Stars (random size, brightness, color temperature, twinkle)
+    // Twinkling Stars (Night only, masked by horizon & cloud density)
     float3 starAccum = float3(0.0, 0.0, 0.0);
     if (mode > 2.5 && dir.z > 0.03)
     {
-        float horizonFade = smoothstep(0.03, 0.28, dir.z);
+        float starHoriz = smoothstep(0.04, 0.26, dir.z);
         float2 sp = dir.xy / (dir.z + 0.35);
 
-        // Layer 1: dense dim background stars
         float2 g1 = sp * 220.0;
         float2 id1 = floor(g1);
         float2 f1 = frac(g1) - 0.5;
@@ -185,14 +200,13 @@ float4 main(float3 viewDir : TEXCOORD0) : COLOR0
         if (r1 > 0.968)
         {
             float d = length(f1 - (float2(hash21(id1 + 3.1), hash21(id1 + 7.7)) - 0.5) * 0.6);
-            float sz = lerp(0.04, 0.14, frac(r1 * 43.7));
+            float sz = lerp(0.04, 0.13, frac(r1 * 43.7));
             float br = smoothstep(sz, 0.0, d) * lerp(0.18, 0.55, frac(r1 * 91.3));
             float tw = 0.78 + 0.22 * sin(t * 2.2 + r1 * 500.0);
             float3 sc = lerp(float3(0.75, 0.85, 1.0), float3(1.0, 0.94, 0.80), hash21(id1 + 19.3));
-            starAccum += sc * br * tw * horizonFade;
+            starAccum += sc * br * tw * starHoriz;
         }
 
-        // Layer 2: sparse brighter hero stars
         float2 g2 = sp * 95.0;
         float2 id2 = floor(g2);
         float2 f2 = frac(g2) - 0.5;
@@ -200,14 +214,14 @@ float4 main(float3 viewDir : TEXCOORD0) : COLOR0
         if (r2 > 0.985)
         {
             float d = length(f2 - (float2(hash21(id2 + 11.2), hash21(id2 + 29.4)) - 0.5) * 0.5);
-            float br = smoothstep(0.18, 0.0, d) * lerp(0.55, 1.0, frac(r2 * 17.9));
-            float tw = 0.72 + 0.28 * sin(t * 3.1 + r2 * 800.0);
+            float br = smoothstep(0.16, 0.0, d) * lerp(0.50, 0.95, frac(r2 * 17.9));
+            float tw = 0.74 + 0.26 * sin(t * 3.1 + r2 * 800.0);
             float3 sc = lerp(float3(0.68, 0.84, 1.0), float3(1.0, 0.90, 0.72), hash21(id2 + 53.7));
-            starAccum += sc * br * tw * horizonFade;
+            starAccum += sc * br * tw * starHoriz;
         }
     }
 
-    // Larger Dramatic Cratered Moon (Night) or Sharp Sun Core (Day/Sunset)
+    // Cratered Moon (Night) or Crisp Non-Blown-Out Sun Disc (Day/Sunset)
     if (mode > 2.5)
     {
         float moonEdge = smoothstep(0.9960, 0.9968, sunDot);
@@ -216,80 +230,90 @@ float4 main(float3 viewDir : TEXCOORD0) : COLOR0
             float3 right = normalize(cross(float3(0.0, 0.0, 1.0), sunDir));
             float3 up = cross(sunDir, right);
             float2 muv = float2(dot(dir - sunDir, right), dot(dir - sunDir, up)) * 20.0;
-            float craters = fbm5(muv * 2.8 + 4.2);
-            float maria = smoothstep(0.36, 0.66, fbm5(muv * 1.2 + 1.5));
+            float craters = noise2(muv * 2.8 + 4.2) * 0.65 + noise2(muv * 6.1 - 1.3) * 0.35;
+            float maria = smoothstep(0.36, 0.66, noise2(muv * 1.4 + 1.5));
             float limb = saturate(1.0 - dot(muv, muv) * 0.22);
             float3 moonCol = lerp(float3(0.36, 0.42, 0.52), float3(0.80, 0.84, 0.92), maria * 0.68 + craters * 0.32);
             moonCol *= (0.70 + 0.30 * limb);
-            sky = lerp(sky, moonCol, moonEdge);
+            sky = lerp(sky, moonCol, moonEdge * skyGlowAtten);
         }
     }
     else
     {
         float sunDisc = smoothstep(0.9986, 0.9994, sunDot);
-        sky += sunCol * sunDisc * 1.55;
+        sky += sunCol * sunDisc * 1.15 * skyGlowAtten;
     }
 
-    // Procedural Volumetric 5-Octave FBM Clouds (ray-plane perspective + self-shadowing + silver lining)
-    float cloudAlpha = 0.0;
-    if (dir.z > 0.025)
+    // 2-Layer Volumetric-Feel Clouds (Perspective Planar Projection + Cirrus + 2-tap Self-Shadow)
+    if (dir.z > 0.02)
     {
-        float invZ = 1.0 / (dir.z + 0.14);
-        float2 cuv = dir.xy * invZ * 0.72 + float2(t * 0.011, t * 0.004);
-        float nBase = fbm5(cuv);
-        float nDetail = fbm5(cuv * 2.15 - float2(t * 0.006, 0.0));
-        float density = nBase * 0.76 + nDetail * 0.24;
+        float horizFade = smoothstep(0.02, 0.22, dir.z);
 
-        float coverage = (mode > 2.5) ? 0.52 : ((mode > 1.5) ? 0.46 : 0.48);
-        float shape = smoothstep(coverage, coverage + 0.28, density);
-        float horizFade = smoothstep(0.025, 0.22, dir.z);
-        cloudAlpha = shape * horizFade;
+        // Layer A: High-altitude wispy cirrus streaks
+        float invZCir = 1.0 / (max(dir.z, 0.0) + 0.30);
+        float2 cirUV = dir.xy * invZCir * 1.35 + float2(t * 0.005, t * 0.002);
+        float cirrusNoise = noise2(float2(cirUV.x * 0.55, cirUV.y * 1.85)) * 0.65 + noise2(float2(cirUV.x * 1.25, cirUV.y * 3.70)) * 0.35;
+        float cirrusAlpha = smoothstep(0.56, 0.82, cirrusNoise) * horizFade * ((mode > 2.5) ? 0.16 : 0.28) * (1.0 - rainInt * 0.8);
+        float3 cirrusCol = (mode > 2.5) ? float3(0.11, 0.15, 0.26) : ((mode > 1.5) ? float3(0.98, 0.72, 0.54) : float3(0.92, 0.95, 0.99));
+        sky = lerp(sky, cirrusCol, cirrusAlpha);
 
-        // Directional self-shadowing toward sun/moon
-        float2 sStep = normalize(sunDir.xy + float2(0.001, 0.001)) * 0.09;
-        float shadowSample = fbm5(cuv + sStep);
-        float lightTerm = saturate((density - shadowSample) * 2.8 + 0.58);
-        float silverLining = pow(sunDot, 8.0) * (1.0 - shape * 0.55) * (1.0 - rainInt * 0.85);
+        // Layer B: Main fluffy cumulus clouds (perspective-corrected plane in Metin2 Z-up space)
+        float invZ = 1.0 / (max(dir.z, 0.0) + 0.18);
+        float2 cuv = dir.xy * invZ * 0.68 + float2(t * 0.010, t * 0.004);
+        float nBase = fbm4(cuv);
+        float nDetail = noise2(cuv * 2.35 - float2(t * 0.005, 0.0));
+        float density = nBase * 0.80 + nDetail * 0.20;
+
+        float coverage = (mode > 2.5) ? 0.52 : ((mode > 1.5) ? 0.47 : 0.49);
+        float shape = smoothstep(coverage, coverage + 0.27, density);
+        float cloudAlpha = shape * horizFade;
+
+        // 2-tap directional derivative self-shadow toward sun/moon
+        float2 sDir2 = sunXY;
+        float s1 = noise2(cuv + sDir2 * 0.075);
+        float s2 = noise2(cuv + sDir2 * 0.185);
+        float shadowSample = s1 * 0.68 + s2 * 0.32;
+        float lightTerm = saturate((density - shadowSample) * 3.1 + 0.56);
+        float silverLining = pow(sunDot, 7.0) * (1.0 - shape * 0.52) * (1.0 - rainInt * 0.88);
 
         float3 cDark, cLit;
         if (mode > 2.5)
         {
-            // NIGHT: deep charcoal/navy clouds — NEVER white! Only faint silver edge near moon
-            cDark = float3(0.022, 0.036, 0.082);
-            cLit  = float3(0.095, 0.128, 0.215) + float3(0.28, 0.36, 0.52) * silverLining * 0.75;
+            cDark = float3(0.024, 0.038, 0.084);
+            cLit  = float3(0.100, 0.134, 0.225) + float3(0.28, 0.36, 0.52) * silverLining * 0.70;
             cloudAlpha *= 0.78;
         }
         else if (mode > 1.5)
         {
-            // SUNSET: dark purple-grey underside, glowing gold-orange rim-lit edges
-            cDark = float3(0.20, 0.14, 0.25);
-            cLit  = float3(1.00, 0.68, 0.34) + float3(1.00, 0.84, 0.46) * silverLining * 0.72;
+            cDark = float3(0.24, 0.18, 0.28);
+            cLit  = float3(0.98, 0.69, 0.40) + float3(1.00, 0.84, 0.52) * silverLining * 0.72;
             cloudAlpha *= 0.84;
         }
         else
         {
-            // DAY: soft cool blue-grey base, crisp bright sunlit tops
-            cDark = float3(0.58, 0.68, 0.80);
-            cLit  = float3(0.98, 0.98, 1.00) + float3(1.00, 0.96, 0.85) * silverLining * 0.35;
+            cDark = float3(0.56, 0.66, 0.78);
+            cLit  = float3(0.97, 0.97, 0.99) + float3(1.00, 0.96, 0.88) * silverLining * 0.35;
             cloudAlpha *= 0.80;
         }
 
-        // Rain: automatic heavy dark storm clouds across ALL sky modes (Day / Sunset / Night)
+        // Rain overcast storm clouds
         if (rainInt > 0.005)
         {
-            float stormShape = smoothstep(lerp(coverage, 0.18, rainInt), lerp(coverage + 0.28, 0.56, rainInt), density);
+            float stormShape = smoothstep(lerp(coverage, 0.18, rainInt), lerp(coverage + 0.27, 0.56, rainInt), density);
             cloudAlpha = lerp(cloudAlpha, max(stormShape * horizFade, 0.88 * horizFade), rainInt);
-            float3 stormDark = (mode > 2.5) ? float3(0.020, 0.026, 0.042) : ((mode > 1.5) ? float3(0.09, 0.09, 0.12) : float3(0.11, 0.13, 0.17));
-            float3 stormLit  = (mode > 2.5) ? float3(0.055, 0.068, 0.098) : ((mode > 1.5) ? float3(0.20, 0.19, 0.23) : float3(0.26, 0.30, 0.36));
+            float3 stormDark = (mode > 2.5) ? float3(0.022, 0.028, 0.044) : ((mode > 1.5) ? float3(0.10, 0.10, 0.13) : float3(0.13, 0.15, 0.19));
+            float3 stormLit  = (mode > 2.5) ? float3(0.060, 0.072, 0.102) : ((mode > 1.5) ? float3(0.22, 0.21, 0.25) : float3(0.28, 0.32, 0.38));
             cDark = lerp(cDark, stormDark, rainInt);
             cLit  = lerp(cLit, stormLit, rainInt);
-            // Dim sky/sun/stars heavily behind storm clouds
             sky = lerp(sky, stormDark * 1.15, rainInt * 0.72);
         }
 
         float3 cloudCol = lerp(cDark, cLit, lightTerm);
-        // Stars only visible where clouds do NOT cover them
-        sky += starAccum * (1.0 - saturate(cloudAlpha * 1.45)) * (1.0 - rainInt);
+        // Fade clouds smoothly into horizon base color
+        cloudCol = lerp(horizonBase, cloudCol, smoothstep(0.02, 0.16, dir.z));
+
+        // Mask stars behind clouds & rain
+        sky += starAccum * (1.0 - saturate(cloudAlpha * 1.45 + cirrusAlpha * 0.6)) * (1.0 - rainInt);
         sky = lerp(sky, cloudCol, saturate(cloudAlpha));
     }
     else
@@ -434,7 +458,7 @@ float4 main(float3 worldPos : TEXCOORD0, float4 diff : COLOR0) : COLOR0
     float3 H = normalize(L + V);
     float NdotH = saturate(dot(N, H));
     float specPow   = (mode > 1.5 && mode < 2.5) ? 260.0 : ((mode > 2.5) ? 180.0 : 200.0);
-    float specGain  = (mode > 1.5 && mode < 2.5) ? 1.65  : ((mode > 2.5) ? 0.90  : 1.40);
+    float specGain  = (mode > 1.5 && mode < 2.5) ? 1.25  : ((mode > 2.5) ? 0.90  : 1.05);
     float specSharp = pow(NdotH, specPow) * specGain;
     float specSoft  = pow(NdotH, 64.0)    * ((mode > 1.5 && mode < 2.5) ? 0.22 : 0.16);
     float crestFoam = smoothstep(0.64, 0.84, waveCrest) * 0.10;
@@ -466,13 +490,13 @@ float4 cGodrays   : register(c1); // xy=sunUV, z=strength, w=rimStrength
 float4 cGrading   : register(c2); // x=mode(0/1/2), y=dofStrength, z=skyMode, w=sunVisible
 float4 cExtra     : register(c3); // x=rainIntensity(0..1), y=time, z=ssaoEnabled(0/1), w=0
 
-float3 ACESFilmDeep(float3 x)
+float3 ACESFilm(float3 x)
 {
-    const float a = 2.70;
-    const float b = 0.025;
-    const float c = 2.45;
-    const float d = 0.58;
-    const float e = 0.11;
+    const float a = 2.51;
+    const float b = 0.03;
+    const float c = 2.43;
+    const float d = 0.59;
+    const float e = 0.14;
     return saturate((x * (a * x + b)) / (x * (c * x + d) + e));
 }
 
@@ -481,7 +505,7 @@ float4 main(float2 uv : TEXCOORD0) : COLOR0
     float2 tx = cTexel.xy;
     float3 col = tex2D(sScene, uv).rgb;
 
-    // Texture-safe sharpening
+    // Texture-safe sharpening (used when FXAA is off; FXAA applies post-AA sharpen otherwise)
     if (cTexel.w > 0.001)
     {
         float3 n = tex2D(sScene, uv + float2(0.0, -tx.y)).rgb;
@@ -489,21 +513,8 @@ float4 main(float2 uv : TEXCOORD0) : COLOR0
         float3 e = tex2D(sScene, uv + float2( tx.x, 0.0)).rgb;
         float3 w = tex2D(sScene, uv + float2(-tx.x, 0.0)).rgb;
         float3 blur = (n + s + e + w) * 0.25;
-        float3 detail = clamp(col - blur, -0.09, 0.09);
+        float3 detail = clamp(col - blur, -0.04, 0.04);
         col = saturate(col + detail * cTexel.w);
-    }
-
-    // Subtle Rim-Light edge contrast
-    if (cGodrays.w > 0.001)
-    {
-        float lC = dot(col, float3(0.299, 0.587, 0.114));
-        float lN = dot(tex2D(sScene, uv + float2(0.0, -tx.y)).rgb, float3(0.299, 0.587, 0.114));
-        float lE = dot(tex2D(sScene, uv + float2( tx.x, 0.0)).rgb, float3(0.299, 0.587, 0.114));
-        float edge = saturate((abs(lC - lN) + abs(lC - lE)) * 2.8);
-        float3 rimCol = (cGrading.z > 1.5 && cGrading.z < 2.5)
-            ? float3(1.0, 0.72, 0.42)
-            : (cGrading.z > 2.5 ? float3(0.50, 0.68, 1.0) : float3(1.0, 0.96, 0.88));
-        col += rimCol * edge * smoothstep(0.08, 0.60, lC) * cGodrays.w;
     }
 
     // Light peripheral DoF blur
@@ -564,7 +575,7 @@ float4 main(float2 uv : TEXCOORD0) : COLOR0
         float rInt = saturate(cExtra.x);
         float groundMask = smoothstep(0.42, 0.96, uv.y);
         float luma = dot(col, float3(0.299, 0.587, 0.114));
-        float wetSpec = pow(saturate(luma * 1.15), 2.4) * groundMask * 0.18 * rInt;
+        float wetSpec = pow(saturate(luma * 1.15), 2.4) * groundMask * 0.10 * rInt;
         col = col * lerp(1.0, lerp(0.84, 0.91, groundMask), rInt) + float3(0.62, 0.72, 0.86) * wetSpec;
     }
 
@@ -581,30 +592,28 @@ float4 main(float2 uv : TEXCOORD0) : COLOR0
     if (cExtra.z > 0.5)
     {
         float ao = tex2D(sSSAO, uv).r;
-        col *= lerp(1.0, ao, 0.42);
+        col *= lerp(1.0, ao, 0.20);
     }
 
-    // Deep ACES Filmic Tone Mapping & Color Grading
+    // Natural Narkowicz ACES Filmic Tone Mapping & Color Grading
     if (cGrading.x > 0.5)
     {
-        col = max(col - 0.018, 0.0);
-        float3 mapped = ACESFilmDeep(col * 1.18);
+        float3 mapped = ACESFilm(col * 1.04);
         float lum = dot(mapped, float3(0.2126, 0.7152, 0.0722));
         if (cGrading.x < 1.5)
         {
-            col = lerp(float3(lum, lum, lum), mapped, 1.15);
-            col = pow(max(col, 0.0), 1.06);
+            col = lerp(float3(lum, lum, lum), mapped, 1.06);
         }
         else
         {
-            col = lerp(float3(lum, lum, lum), mapped, 1.08);
-            col *= lerp(float3(0.93, 0.97, 1.05), float3(1.07, 1.00, 0.92), smoothstep(0.18, 0.82, lum));
-            col = pow(max(col, 0.0), 1.10);
+            col = lerp(float3(lum, lum, lum), mapped, 1.01);
+            col *= lerp(float3(0.96, 0.98, 1.03), float3(1.04, 1.00, 0.95), smoothstep(0.20, 0.80, lum));
+            col = pow(max(col, 0.0), 1.02);
         }
 
-        // Subtle cinematic vignette (12-14% outermost corners only, keeps gameplay bright)
+        // Subtle cinematic vignette (8% outermost corners only)
         float vigDist = length((uv - float2(0.5, 0.5)) * float2(1.16, 1.02));
-        float vig = 1.0 - smoothstep(0.52, 1.08, vigDist) * 0.14;
+        float vig = 1.0 - smoothstep(0.52, 1.08, vigDist) * 0.08;
         col *= vig;
     }
 
@@ -615,7 +624,7 @@ float4 main(float2 uv : TEXCOORD0) : COLOR0
 	// Pass 6: Instant FXAA 3.11 edge smoothing (applied right before 2D UI)
 	static const char* s_szPSFXAA = R"(
 sampler2D sInput : register(s0);
-float4 cInvScreen : register(c0); // xy=1/width, 1/height
+float4 cInvScreen : register(c0); // xy=1/width, 1/height, z=post-FXAA sharpen strength
 
 float fxaaLuma(float3 rgb)
 {
@@ -642,7 +651,15 @@ float4 main(float2 uv : TEXCOORD0) : COLOR0
     float lumaRange = lumaMax - lumaMin;
 
     if (lumaRange < max(0.0312, lumaMax * 0.125))
-        return float4(rgbM, 1.0);
+    {
+        float3 flatCol = rgbM;
+        if (cInvScreen.z > 0.001)
+        {
+            float3 avgFlat = (rgbNW + rgbNE + rgbSW + rgbSE) * 0.25;
+            flatCol = saturate(flatCol + clamp(flatCol - avgFlat, -0.04, 0.04) * cInvScreen.z);
+        }
+        return float4(flatCol, 1.0);
+    }
 
     float2 dir;
     dir.x = -((lumaNW + lumaNE) - (lumaSW + lumaSE));
@@ -661,6 +678,14 @@ float4 main(float2 uv : TEXCOORD0) : COLOR0
 
     float lumaB = fxaaLuma(rgbB);
     float3 finalCol = (lumaB < lumaMin || lumaB > lumaMax) ? rgbA : rgbB;
+    if (cInvScreen.z > 0.001)
+    {
+        // Edge-aware light CAS-like sharpen after FXAA (zero extra render pass)
+        float3 avgNb = (rgbNW + rgbNE + rgbSW + rgbSE) * 0.25;
+        float casWeight = 1.0 - saturate(lumaRange * 1.25);
+        float3 detail = clamp(finalCol - avgNb, -0.04, 0.04);
+        finalCol = saturate(finalCol + detail * (cInvScreen.z * casWeight));
+    }
     return float4(finalCol, 1.0);
 }
 )";
@@ -964,7 +989,7 @@ float4 main(float3 worldPos : TEXCOORD0, float edgeFade : TEXCOORD1) : COLOR0
 
     // Distance fade to prevent sharp rings near camera
     float dist = length(worldPos - cFogCam.xyz);
-    float nearFade = smoothstep(600.0, 2800.0, dist);
+    float nearFade = smoothstep(800.0, 3200.0, dist);
     float scatter  = pow(saturate(dot(V, L)), 4.0);
 
     float3 baseCol, scatterCol;
@@ -985,7 +1010,7 @@ float4 main(float3 worldPos : TEXCOORD0, float edgeFade : TEXCOORD1) : COLOR0
     }
 
     float3 col = lerp(baseCol, scatterCol, scatter * 0.62);
-    float alpha = density * nearFade * edgeFade * ((mode > 2.5) ? 0.34 : 0.42);
+    float alpha = density * nearFade * edgeFade * ((mode > 2.5) ? 0.26 : 0.30);
     return float4(saturate(col), alpha);
 }
 )";
@@ -1919,10 +1944,10 @@ void CPostProcessManager::EndScene3D(LPDIRECT3DDEVICE9EX pDevice)
 
 	if (m_Settings.iBloom > 0)
 	{
-		const float fNightBump = (m_Settings.iSkyMode == 3) ? 0.03f : 0.0f;
-		const float fThreshold = ((m_Settings.iBloom >= 2) ? 0.56f : 0.68f) + fNightBump;
-		const float fIntensity = (m_Settings.iBloom >= 2) ? 1.15f : 0.72f;
-		const float brightParams[4] = { fThreshold, 0.22f, fIntensity, 0.0f };
+		const float fNightOffset = (m_Settings.iSkyMode == 3) ? -0.04f : 0.0f;
+		const float fThreshold = ((m_Settings.iBloom >= 2) ? 0.72f : 0.80f) + fNightOffset;
+		const float fIntensity = (m_Settings.iBloom >= 2) ? 0.90f : 0.65f;
+		const float brightParams[4] = { fThreshold, 0.25f, fIntensity, 0.0f };
 
 		pDevice->SetRenderTarget(0, m_pBloomSurfA);
 		pDevice->SetPixelShader(m_pPSBright);
@@ -1931,17 +1956,22 @@ void CPostProcessManager::EndScene3D(LPDIRECT3DDEVICE9EX pDevice)
 		DrawFullscreenQuad(pDevice, bw, bh);
 
 		const float blurH[4] = { 1.0f / static_cast<float>(bw), 0.0f, 0.0f, 0.0f };
-		pDevice->SetRenderTarget(0, m_pBloomSurfB);
-		pDevice->SetPixelShader(m_pPSBlur);
-		pDevice->SetPixelShaderConstantF(0, blurH, 1);
-		pDevice->SetTexture(0, m_pBloomTexA);
-		DrawFullscreenQuad(pDevice, bw, bh);
-
 		const float blurV[4] = { 0.0f, 1.0f / static_cast<float>(bh), 0.0f, 0.0f };
-		pDevice->SetRenderTarget(0, m_pBloomSurfA);
-		pDevice->SetPixelShaderConstantF(0, blurV, 1);
-		pDevice->SetTexture(0, m_pBloomTexB);
-		DrawFullscreenQuad(pDevice, bw, bh);
+		pDevice->SetPixelShader(m_pPSBlur);
+
+		// 2-iteration ping-pong blur (H -> V -> H -> V) for wider, smoother atmospheric bloom
+		for (int iPass = 0; iPass < 2; ++iPass)
+		{
+			pDevice->SetRenderTarget(0, m_pBloomSurfB);
+			pDevice->SetPixelShaderConstantF(0, blurH, 1);
+			pDevice->SetTexture(0, m_pBloomTexA);
+			DrawFullscreenQuad(pDevice, bw, bh);
+
+			pDevice->SetRenderTarget(0, m_pBloomSurfA);
+			pDevice->SetPixelShaderConstantF(0, blurV, 1);
+			pDevice->SetTexture(0, m_pBloomTexB);
+			DrawFullscreenQuad(pDevice, bw, bh);
+		}
 	}
 
 	const bool bUseSSAO = (m_Settings.bSSAO && m_pPSSSAO && m_pSSAOSurf && m_pSSAOTex);
@@ -1959,15 +1989,15 @@ void CPostProcessManager::EndScene3D(LPDIRECT3DDEVICE9EX pDevice)
 	pDevice->SetRenderTarget(0, bUseFXAA ? m_pPostSurf : m_pSavedBackBuffer);
 	pDevice->SetPixelShader(m_pPSComposite);
 
-	const float bloomStr   = (m_Settings.iBloom == 2) ? 0.82f : (m_Settings.iBloom == 1 ? 0.48f : 0.0f);
-	const float sharpenStr = (m_Settings.iSharpen == 2) ? 0.55f : (m_Settings.iSharpen == 1 ? 0.28f : 0.0f);
-	float godrayStr        = (m_Settings.iGodrays == 2) ? 0.78f : (m_Settings.iGodrays == 1 ? 0.44f : 0.0f);
+	const float bloomStr   = (m_Settings.iBloom == 2) ? 0.44f : (m_Settings.iBloom == 1 ? 0.28f : 0.0f);
+	const float sharpenStr = (m_Settings.iSharpen == 2) ? 0.22f : (m_Settings.iSharpen == 1 ? 0.10f : 0.0f);
+	float godrayStr        = (m_Settings.iGodrays == 2) ? 0.46f : (m_Settings.iGodrays == 1 ? 0.26f : 0.0f);
 	if (m_Settings.iSkyMode == 3)
 		godrayStr *= 0.38f; // Night mode: keep moonlit rays crisp and low
-	const float rimStr     = m_Settings.bRimLight ? 0.14f : 0.0f;
+	const float rimStr     = 0.0f; // Screen-space rim disabled to eliminate shimmering; character 3D specular only
 	const float dofStr     = (m_Settings.iDoF == 1) ? 0.30f : 0.0f;
 
-	const float cTexel[4]   = { 1.0f / static_cast<float>(m_uWidth), 1.0f / static_cast<float>(m_uHeight), bloomStr, sharpenStr };
+	const float cTexel[4]   = { 1.0f / static_cast<float>(m_uWidth), 1.0f / static_cast<float>(m_uHeight), bloomStr, bUseFXAA ? 0.0f : sharpenStr };
 	const float cGodrays[4] = { m_Settings.fSunScreenX, m_Settings.fSunScreenY, godrayStr, rimStr };
 	const float cGrading[4] = { static_cast<float>(m_Settings.iColorGrading), dofStr, static_cast<float>(m_Settings.iSkyMode), m_Settings.fSunVisible };
 	const float cExtra[4]   = { m_fWetness, m_Settings.fTime, bUseSSAO ? 1.0f : 0.0f, 0.0f };
@@ -1987,7 +2017,7 @@ void CPostProcessManager::EndScene3D(LPDIRECT3DDEVICE9EX pDevice)
 
 	if (bUseFXAA)
 	{
-		const float cInv[4] = { 1.0f / static_cast<float>(m_uWidth), 1.0f / static_cast<float>(m_uHeight), 0.0f, 0.0f };
+		const float cInv[4] = { 1.0f / static_cast<float>(m_uWidth), 1.0f / static_cast<float>(m_uHeight), sharpenStr, 0.0f };
 		pDevice->SetRenderTarget(0, m_pSavedBackBuffer);
 		pDevice->SetPixelShader(m_pPSFXAA);
 		pDevice->SetPixelShaderConstantF(0, cInv, 1);

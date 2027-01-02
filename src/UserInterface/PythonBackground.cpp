@@ -518,6 +518,11 @@ void CPythonBackground::RenderCharacterShadowToTexture()
 				rkChrMgr.RenderShadowMainInstance();
 			else
 				rkChrMgr.RenderShadowAllInstances();
+
+#ifdef ENABLE_NEXTGEN_GRAPHICS
+			if (m_eShadowLevel >= SHADOW_ALL)
+				rkMap.RenderEnvironmentShadowToTexture();
+#endif
 		}
 		rkMap.EndRenderCharacterShadowToTexture();
 

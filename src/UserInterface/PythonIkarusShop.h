@@ -562,6 +562,7 @@ public:
 	void RemoveEntity(DWORD vid);
 
 	void RenderEntities();
+	void RenderEntityTexts();
 	void UpdateEntities();
 
 	bool GetShowNameFlag();

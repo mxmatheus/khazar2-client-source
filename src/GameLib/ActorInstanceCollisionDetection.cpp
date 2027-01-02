@@ -348,7 +348,7 @@ BOOL CActorInstance::__NormalAttackProcess(CActorInstance & rVictim)
 	// Check Distance
 	// NOTE - 일단 근접 체크만 하고 있음
 	// Optimized: Already using squared distance comparison
-	D3DXVECTOR3 v3Distance(rVictim.m_x - m_x, rVictim.m_z - m_z, rVictim.m_z - m_z);
+	D3DXVECTOR3 v3Distance(rVictim.m_x - m_x, rVictim.m_y - m_y, rVictim.m_z - m_z);
 	float fDistanceSq = D3DXVec3LengthSq(&v3Distance);
 
 	extern bool IS_HUGE_RACE(unsigned int vnum);
@@ -391,7 +391,8 @@ BOOL CActorInstance::__NormalAttackProcess(CActorInstance & rVictim)
 		}
 
 		NRaceData::THitTimePositionMap::const_iterator range_start, range_end;
-		range_start = c_rHitData.mapHitPosition.lower_bound(motiontime-CTimer::Instance().GetElapsedSecond());
+		const float fPrevHitTime = (motiontime < m_fLastAttackHitTime) ? 0.0f : m_fLastAttackHitTime;
+		range_start = c_rHitData.mapHitPosition.lower_bound(fPrevHitTime);
 		range_end = c_rHitData.mapHitPosition.upper_bound(motiontime);
 		float c = cosf(D3DXToRadian(GetRotation()));
 		float s = sinf(D3DXToRadian(GetRotation()));

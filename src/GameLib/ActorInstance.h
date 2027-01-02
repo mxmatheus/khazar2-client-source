@@ -343,6 +343,7 @@ class CActorInstance : public IActorInstance, public IFlyTargetableObject
 		BOOL TestPhysicsBlendingCollision(CActorInstance & rVictim);
 
 		BOOL AttackingProcess(CActorInstance & rVictim);
+		void CommitAttackHitTime() { m_fLastAttackHitTime = GetAttackingElapsedTime(); }
 
 		void PreAttack();
 		/////////////////////////////////////////////////////////////////////////////////////
@@ -818,6 +819,7 @@ class CActorInstance : public IActorInstance, public IFlyTargetableObject
 		TPixelPosition				m_kPPosLast;
 
 		THitDataMap					m_HitDataMap;
+		float						m_fLastAttackHitTime;
 
 		CActorInstance *			m_pkHorse;
 		CSpeedTreeForest::SpeedTreeWrapperPtr	m_pkTree;

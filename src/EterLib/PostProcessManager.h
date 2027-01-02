@@ -41,6 +41,16 @@ public:
 	void SetSettings(const Settings& s) { m_Settings = s; }
 	const Settings& GetSettings() const { return m_Settings; }
 
+	// Sun/Moon direction & sky mode synced before shadow map rendering
+	void SetSunContext(int iSkyMode, const D3DXVECTOR3& vSunDir, bool bDynamicEnvShadows = false)
+	{
+		m_Settings.iSkyMode = iSkyMode;
+		m_vSunDir = vSunDir;
+		m_bDynamicEnvShadows = bDynamicEnvShadows;
+	}
+	const D3DXVECTOR3& GetSunDir() const { return m_vSunDir; }
+	bool IsDynamicEnvShadows() const { return m_bDynamicEnvShadows; }
+
 	bool IsActive() const;
 
 	// Global fog override enforced inside CStateManager::SetRenderState
@@ -140,6 +150,8 @@ private:
 
 	UINT  m_uWidth          = 0;
 	UINT  m_uHeight         = 0;
+	D3DXVECTOR3 m_vSunDir   = D3DXVECTOR3(0.35f, 0.65f, 0.62f);
+	bool  m_bDynamicEnvShadows = false;
 	float m_fRainIntensity  = 0.0f;
 	float m_fWetness        = 0.0f;
 	float m_fLastRainTime   = -1.0f;

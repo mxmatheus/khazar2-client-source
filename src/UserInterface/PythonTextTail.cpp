@@ -135,15 +135,25 @@ void CPythonTextTail::UpdateTextTail(TTextTail * pTextTail)
 	rpyGraphic.Identity();
 
 	const D3DXVECTOR3 & c_rv3Position = pTextTail->pOwner->GetPosition();
+	float fProjZ = 0.0f;
 	rpyGraphic.ProjectPosition(c_rv3Position.x,
 							   c_rv3Position.y,
 							   c_rv3Position.z + pTextTail->fHeight,
 							   &pTextTail->x,
 							   &pTextTail->y,
-							   &pTextTail->z);
+							   &fProjZ);
+
+	if (fProjZ < 0.0f || fProjZ > 1.0f)
+	{
+		pTextTail->x = -99999.0f;
+		pTextTail->y = -99999.0f;
+		pTextTail->z = -99999.0f;
+		return;
+	}
 
 	pTextTail->x = floorf(pTextTail->x);
 	pTextTail->y = floorf(pTextTail->y);
+	pTextTail->z = fProjZ;
 
 	// NOTE : 13m 밖에 있을때만 깊이를 넣습니다 - [levites]
 	if (pTextTail->fDistanceFromPlayer < 1300.0f)
@@ -291,6 +301,8 @@ void CPythonTextTail::Render()
 	for (itor = m_CharacterTextTailList.begin(); itor != m_CharacterTextTailList.end(); ++itor)
 	{
 		TTextTail * pTextTail = *itor;
+		if (pTextTail->y < -9000.0f)
+			continue;
 		pTextTail->pTextInstance->Render();
 		if (pTextTail->pMarkInstance && pTextTail->pGuildNameTextInstance)
 		{
@@ -310,6 +322,8 @@ void CPythonTextTail::Render()
 	for (itor = m_ItemTextTailList.begin(); itor != m_ItemTextTailList.end(); ++itor)
 	{
 		TTextTail * pTextTail = *itor;
+		if (pTextTail->y < -9000.0f)
+			continue;
 
 		RenderTextTailBox(pTextTail);
 		pTextTail->pTextInstance->Render();

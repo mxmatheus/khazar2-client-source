@@ -450,6 +450,9 @@ void CInstanceBase::__AttachEmpireEffect(DWORD eEmpire)
 	if (!__IsExistMainInstance())
 		return;	
 	
+	if (!IsPC())
+		return;
+
 	CInstanceBase* pkInstMain=__GetMainInstancePtr();
 
 	if (IsWarp())

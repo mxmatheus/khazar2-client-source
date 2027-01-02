@@ -850,6 +850,7 @@ void CActorInstance::Destroy()
 	ClearFlyTargeter();
 
 	m_HitDataMap.clear();
+	m_fLastAttackHitTime = 0.0f;
 	m_MotionDeque.clear();
 
 	if (m_pAttributeInstance)
@@ -924,6 +925,7 @@ void CActorInstance::__InitializeMotionData()
 	m_fAtkSpd=1.0f;
 
 	m_fInvisibleTime = 0.0f;
+	m_fLastAttackHitTime = 0.0f;
 
 	m_kSplashArea.isEnableHitProcess=TRUE;
 	m_kSplashArea.uSkill=0;

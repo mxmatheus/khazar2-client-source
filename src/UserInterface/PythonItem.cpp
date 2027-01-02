@@ -502,7 +502,7 @@ void CPythonItem::CreateItem(DWORD dwVirtualID, DWORD dwVirtualNumber, float x, 
 			itemName = skill->strName + " " + itemName;
 	}
 
-	if (dwCount > 1)
+	if (dwCount > 1 && dwVirtualNumber != 1) // VNUM 1 = Yang (show only "Yang" on ground)
 		itemName += " x" + std::to_string(dwCount);
 
 	bool bHasAttr = false;

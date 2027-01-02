@@ -282,7 +282,7 @@ namespace ikashop
 
 		m_TextHeight = m_GraphicThing.GetHeight() + 10;
 		if (!IsSkin())
-			m_TextHeight -= 50;
+			m_TextHeight += 20;
 
 #ifdef EXTEND_IKASHOP_ULTIMATE
 		auto _AttachEffect = [&](const std::string& script, const std::string& bone, const auto& position, const auto& rotation){
@@ -394,6 +394,11 @@ namespace ikashop
 		float x = 0, y = 0, z = 0;
 		const D3DXVECTOR3& c_rv3Position = m_GraphicThing.GetPosition();
 		rpyGraphic.ProjectPosition(c_rv3Position.x, c_rv3Position.y, c_rv3Position.z + m_TextHeight, &x, &y, &z);
+		if (z < 0.0f || z > 1.0f)
+		{
+			m_Text.SetPosition(-99999.0f, -99999.0f, -99999.0f);
+			return;
+		}
 		x = floorf(x);
 		y = floorf(y);
 		z *= CPythonGraphic::Instance().GetOrthoDepth() * -1.0f;
@@ -1445,7 +1450,13 @@ void CPythonIkarusShop::RenderEntities()
 		iter->Render();
 		iter->BlendRender();
 	}
+}
 
+void CPythonIkarusShop::RenderEntityTexts()
+{
+#ifdef EXTEND_IKASHOP_PRO
+	auto mainInstance = CPythonCharacterManager::instance().GetMainInstancePtr();
+#endif
 	if (CPythonSystem::Instance().IsShowSalesText()) {
 		auto& graphic = CPythonGraphic::Instance();
 		graphic.PushState();
@@ -1458,7 +1469,6 @@ void CPythonIkarusShop::RenderEntities()
 			instance->RenderText();
 		}
 		graphic.PopState();
-		graphic.SetGameRenderState();
 	}
 }
 

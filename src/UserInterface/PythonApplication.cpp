@@ -186,7 +186,9 @@ void CPythonApplication::RenderGame()
 		if (iShadowQ != s_iLastShadowQ)
 		{
 			s_iLastShadowQ = iShadowQ;
-			const int eMapped = (iShadowQ >= 3) ? CPythonBackground::SHADOW_ALL_MAX : iShadowQ;
+			const int eMapped = (iShadowQ >= 3) ? CPythonBackground::SHADOW_ALL_MAX
+							  : (iShadowQ == 2) ? CPythonBackground::SHADOW_ALL_HIGH
+							  : iShadowQ;
 			m_pyBackground.SetShadowLevel(eMapped);
 		}
 	}
@@ -210,6 +212,21 @@ void CPythonApplication::RenderGame()
 	CPythonItemPreviewManager::Instance().DeformModel();
 #endif
 
+#ifdef ENABLE_NEXTGEN_GRAPHICS
+	{
+		// Sync sky mode, sun/moon vector & rain intensity BEFORE shadow map rendering (zero 1-frame lag)
+		auto& sysPre = CPythonSystem::Instance();
+		const int iSkyPre = sysPre.GetGfxSky();
+		D3DXVECTOR3 vSunPre(0.35f, 0.65f, 0.62f);
+		if (iSkyPre == 2) vSunPre = D3DXVECTOR3(0.45f, 0.85f, 0.24f);
+		else if (iSkyPre == 3) vSunPre = D3DXVECTOR3(-0.35f, 0.72f, 0.58f);
+		D3DXVec3Normalize(&vSunPre, &vSunPre);
+		const int iShadowQPre = sysPre.GetGfxShadowQuality();
+		const bool bDynEnvShadows = (iSkyPre > 0 && iShadowQPre >= 2);
+		CPostProcessManager::Instance().SetSunContext(iSkyPre, vSunPre, bDynEnvShadows);
+		CPostProcessManager::Instance().UpdateRainIntensity(sysPre.GetGfxWeather(), static_cast<float>(CTimer::Instance().GetCurrentSecond()));
+	}
+#endif
 	m_pyBackground.RenderCharacterShadowToTexture();
 
 	m_pyGraphic.SetGameRenderState();
@@ -258,8 +275,8 @@ void CPythonApplication::RenderGame()
 			}
 		}
 
-		// Smooth rain intensity ramp (0->1 over ~7s)
-		CPostProcessManager::Instance().UpdateRainIntensity(sys.GetGfxWeather(), fTime);
+		// Smooth rain intensity ramp already updated before shadow pass; keep consistent with fTime
+		// (SetFogOverride horizon color synced exactly with s_szPSSkydome horizonBase)
 
 		CPostProcessManager::Settings pp{};
 		pp.iGodrays      = sys.GetGfxGodrays();
@@ -304,7 +321,7 @@ void CPythonApplication::RenderGame()
 			float fFogEnd   = (iViewDist == 0) ? 13500.0f : (iViewDist == 1 ? 22000.0f : 34000.0f);
 			const float fRInt = CPostProcessManager::Instance().GetRainIntensity();
 			int fr = 178, fg = 217, fb = 250;
-			if (iSkyMode == 2) { fr = 217; fg = 112; fb = 68; }
+			if (iSkyMode == 2) { fr = 217; fg = 128; fb = 82; }
 			else if (iSkyMode == 3) { fr = 15; fg = 28; fb = 60; }
 			if (fRInt > 0.005f)
 			{
@@ -335,11 +352,11 @@ void CPythonApplication::RenderGame()
 			light.Direction = D3DXVECTOR3(-vSunDir.x, -vSunDir.y, -vSunDir.z);
 			DWORD dwAmbient = D3DCOLOR_XRGB(98, 108, 124);
 
-			if (iSkyMode == 2) // Sunset
+			if (iSkyMode == 2) // Sunset (natural golden hour)
 			{
-				light.Diffuse = D3DXCOLOR(1.18f, 0.62f, 0.34f, 1.0f);
-				light.Specular = D3DXCOLOR(1.0f, 0.68f, 0.38f, 1.0f);
-				dwAmbient = D3DCOLOR_XRGB(88, 62, 72);
+				light.Diffuse = D3DXCOLOR(1.08f, 0.74f, 0.48f, 1.0f);
+				light.Specular = D3DXCOLOR(1.0f, 0.74f, 0.46f, 1.0f);
+				dwAmbient = D3DCOLOR_XRGB(92, 72, 78);
 			}
 			else if (iSkyMode == 3) // Night
 			{
@@ -347,11 +364,11 @@ void CPythonApplication::RenderGame()
 				light.Specular = D3DXCOLOR(0.45f, 0.60f, 0.90f, 1.0f);
 				dwAmbient = D3DCOLOR_XRGB(32, 42, 68);
 			}
-			else // Day
+			else // Day (balanced, prevents blown-out grass)
 			{
-				light.Diffuse = D3DXCOLOR(1.05f, 1.00f, 0.92f, 1.0f);
+				light.Diffuse = D3DXCOLOR(1.00f, 0.98f, 0.93f, 1.0f);
 				light.Specular = D3DXCOLOR(0.95f, 0.92f, 0.85f, 1.0f);
-				dwAmbient = D3DCOLOR_XRGB(98, 108, 124);
+				dwAmbient = D3DCOLOR_XRGB(104, 112, 124);
 			}
 			if (iSkyMode > 0)
 			{
@@ -361,13 +378,14 @@ void CPythonApplication::RenderGame()
 			}
 		}
 
-		if (pDev && sys.IsGfxRimLight())
-			pDev->SetRenderState(D3DRS_SPECULARENABLE, TRUE);
+		// Never apply hardware specular to terrain/environment (prevents plastic grass/ground)
+		if (pDev)
+			pDev->SetRenderState(D3DRS_SPECULARENABLE, FALSE);
 
-		// Faz 4B: Dynamic Point Lights (warm torch/ambient accent, strongest at Night)
+		// Faz 4B: Dynamic Point Lights (OFF in Day, subtle in Sunset, warm torch at Night)
 		if (pDev)
 		{
-			if (sys.IsGfxPointLights())
+			if (sys.IsGfxPointLights() && (iSkyMode == 2 || iSkyMode == 3))
 			{
 				CCamera* pCamPL = CCameraManager::Instance().GetCurrentCamera();
 				D3DXVECTOR3 vFocusPL = pCamPL ? pCamPL->GetTarget() : D3DXVECTOR3(0, 0, 0);
@@ -376,7 +394,7 @@ void CPythonApplication::RenderGame()
 				pl.Type = D3DLIGHT_POINT;
 				pl.Position = D3DXVECTOR3(vFocusPL.x + sinf(fTime * 0.35f) * 90.0f, vFocusPL.y + cosf(fTime * 0.28f) * 90.0f, vFocusPL.z + 180.0f);
 				pl.Range = (iSkyMode == 3) ? 1450.0f : 900.0f;
-				float pStr = (iSkyMode == 3) ? (0.95f * fFlicker) : (0.32f * fFlicker);
+				float pStr = (iSkyMode == 3) ? (0.85f * fFlicker) : (0.15f * fFlicker);
 				pl.Diffuse = D3DXCOLOR(1.0f * pStr, 0.68f * pStr, 0.34f * pStr, 1.0f);
 				pl.Specular = D3DXCOLOR(0.8f * pStr, 0.56f * pStr, 0.28f * pStr, 1.0f);
 				pl.Attenuation0 = 0.25f;
@@ -435,6 +453,10 @@ void CPythonApplication::RenderGame()
 	CPythonItemPreviewManager::Instance().RenderModel();
 #endif
 	m_kChrMgr.Render();
+#ifdef ENABLE_NEXTGEN_GRAPHICS
+	if (LPDIRECT3DDEVICE9EX pDev = CGraphicBase::GetD3DDevice())
+		pDev->SetRenderState(D3DRS_SPECULARENABLE, FALSE);
+#endif
 
 	m_pyBackground.SetBackgroundDirLight();
 #ifdef ENABLE_NEXTGEN_GRAPHICS
@@ -545,6 +567,9 @@ void CPythonApplication::RenderGame()
 	CPostProcessManager::Instance().EndScene3D(CGraphicBase::GetD3DDevice());
 #else
 	m_pyBackground.RenderAfterLensFlare();
+#endif
+#ifdef ENABLE_IKASHOP_RENEWAL
+	m_pyOfflineshop.RenderEntityTexts();
 #endif
 }
 
@@ -730,7 +755,8 @@ bool CPythonApplication::Process()
 		//		CGrannyMaterial::TranslateSpecularMatrix(fabs(sin(pos)*0.005), fabs(cos(pos)*0.005), 0.0f);
 		//		pos+=0.01f;
 
-		CGrannyMaterial::TranslateSpecularMatrix(g_specularSpd, g_specularSpd, 0.0f);
+		const float fSpecDelta = g_specularSpd * (m_fGlobalElapsedTime * 60.0f);
+		CGrannyMaterial::TranslateSpecularMatrix(fSpecDelta, fSpecDelta, 0.0f);
 
 		DWORD dwRenderStartTime = ELTimer_GetMSec();		
 
