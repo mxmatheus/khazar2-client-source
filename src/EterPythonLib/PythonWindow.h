@@ -466,6 +466,7 @@ namespace UI
 			BYTE m_bycurDelay;
 			BYTE m_byDelay;
 			BYTE m_bycurIndex;
+			float m_fFrameElapsed;
 			std::vector<CGraphicExpandedImageInstance*> m_ImageVector;
 	};
 

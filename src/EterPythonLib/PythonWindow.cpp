@@ -4,6 +4,7 @@
 #include "../EterLib/RenderTargetManager.h"
 #endif
 #include "EterBase/CRC32.h"
+#include "EterBase/Timer.h"
 #include "PythonWindow.h"
 #include "PythonSlotWindow.h"
 #include "PythonWindowManager.h"
@@ -1725,7 +1726,8 @@ namespace UI
 		:	CWindow(ppyObject),
 			m_bycurDelay(0),
 			m_byDelay(4),
-			m_bycurIndex(0)
+			m_bycurIndex(0),
+			m_fFrameElapsed(0.0f)
 	{
 		m_ImageVector.clear();
 	}
@@ -1802,22 +1804,29 @@ namespace UI
 	void CAniImageBox::ResetFrame()
 	{
 		m_bycurIndex = 0;
+		m_bycurDelay = 0;
+		m_fFrameElapsed = 0.0f;
 	}
 
 	void CAniImageBox::OnUpdate()
 	{
-		++m_bycurDelay;
-		if (m_bycurDelay < m_byDelay)
+		if (m_ImageVector.empty())
 			return;
 
-		m_bycurDelay = 0;
+		const float fFrameInterval = (m_byDelay > 0 ? static_cast<float>(m_byDelay) : 1.0f) / 60.0f;
+		m_fFrameElapsed += CTimer::Instance().GetElapsedSecond();
+		if (m_fFrameElapsed < fFrameInterval)
+			return;
 
-		++m_bycurIndex;
-		if (m_bycurIndex >= m_ImageVector.size())
+		while (m_fFrameElapsed >= fFrameInterval)
 		{
-			m_bycurIndex = 0;
-
-			OnEndFrame();
+			m_fFrameElapsed -= fFrameInterval;
+			++m_bycurIndex;
+			if (m_bycurIndex >= m_ImageVector.size())
+			{
+				m_bycurIndex = 0;
+				OnEndFrame();
+			}
 		}
 	}
 	void CAniImageBox::OnRender()
