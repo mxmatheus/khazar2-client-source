@@ -1772,6 +1772,9 @@ PyObject * playerCanAttachMetin(PyObject* poSelf, PyObject* poArgs)
 	for (int i = 0; i < ITEM_SOCKET_SLOT_MAX_NUM; ++i)
 	{
 		DWORD dwSocketType = CPythonPlayer::Instance().GetItemMetinSocket(TargetSlotIndex, i);
+		if (dwSocketType == 0 && ((dwTargetItemIndex >= 3800 && dwTargetItemIndex <= 3869)
+			|| (dwTargetItemIndex >= 3900 && dwTargetItemIndex <= 3959)))
+			dwSocketType = CPythonPlayer::METIN_SOCKET_TYPE_SILVER;
 		if (CItemData::METIN_NORMAL == iSubType)
 		{
 			if (CPythonPlayer::METIN_SOCKET_TYPE_SILVER == dwSocketType ||
