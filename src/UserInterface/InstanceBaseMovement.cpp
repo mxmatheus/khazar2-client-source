@@ -17,8 +17,8 @@ void CInstanceBase::SetMoveSpeed(UINT uMovSpd)
 	if (uMovSpd > 1100)
 		uMovSpd = 0;
 
-	m_GraphicThingInstance.SetMoveSpeed(uMovSpd/100.0f);	
 	m_kHorse.SetMoveSpeed(uMovSpd);
+	m_GraphicThingInstance.SetMoveSpeed(uMovSpd/100.0f);
 }
 
 

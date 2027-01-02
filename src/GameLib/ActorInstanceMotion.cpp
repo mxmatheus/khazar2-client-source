@@ -716,8 +716,10 @@ DWORD CActorInstance::__SetMotion(const SSetMotionData& c_rkSetMotData, DWORD dw
 			CGraphicThingInstance::SetMotion(dwMotKey, c_rkSetMotData.fBlendTime, c_rkSetMotData.iLoopCount, c_rkSetMotData.fSpeedRatio);
 
 		float horseSpeed = c_rkSetMotData.fSpeedRatio;
+		if (wMotionIndex == CRaceMotionData::NAME_RUN || wMotionIndex == CRaceMotionData::NAME_WALK)
+			horseSpeed = m_fMovSpd;
 		// Match the Manu's travel per second using each mount's motion distance and duration.
-		if (m_pkHorse && m_pkHorse->GetRace() == 29087)
+		if (m_pkHorse->GetRace() == 29087)
 		{
 			if (wMotionIndex == CRaceMotionData::NAME_RUN)
 				horseSpeed *= (618.30f / 0.533333f) / (1380.0f / 0.766667f);

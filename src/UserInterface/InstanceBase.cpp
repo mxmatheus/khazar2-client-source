@@ -1022,10 +1022,6 @@ void CInstanceBase::ChangeMount(UINT race)
 
 	// Rebind motion directly to the target state with zero blend and deform horse before rider to eliminate height pop.
 	RefreshState(dwTargetMotion, true);
-	if (moving)
-		m_GraphicThingInstance.Move();
-	else
-		m_GraphicThingInstance.Stop(0.0f);
 	if (!race)
 		m_GraphicThingInstance.SetCurPixelPosition(kGroundPos);
 	m_GraphicThingInstance.INSTANCEBASE_Transform();
